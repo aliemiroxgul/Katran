@@ -61,7 +61,7 @@ func _draw() -> void:
 				var x := cos(t) * 3.4 * s
 				var y := sin(t) * 1.5 * s * ac * (1.0 - 0.35 * absf(cos(t)))
 				if x * yon < 0.0:
-					y += 0.5 * s   # iç köşe
+					y += 0.5 * s * ac   # iç köşe (kırpışta göz boyuyla birlikte kapanır)
 				pts.append(m + Vector2(x, y))
 			draw_colored_polygon(pts, Pal.g(parlak, a * lerpf(0.55, 1.0, uzak)))
 			draw_line(m + Vector2(-3.6 * s, -1.2 * s * ac), m + Vector2(3.6 * s, -1.9 * s * ac), Pal.g(0.25, a), maxf(1.0, s * 0.6), true)

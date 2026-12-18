@@ -395,6 +395,7 @@ text = "Feneri söndür"
 script = ExtResource("birikinti")
 position = Vector2(1712, -783)
 width = 140.0
+derin = 22.0
 son = true
 
 [node name="MainSwitch" type="Area2D" parent="World"]
@@ -541,7 +542,7 @@ mouse_filter = 2
 [node name="SonGozler" type="Node2D" parent="World"]
 script = ExtResource("gozler")
 position = Vector2(1390, -800)
-alan = Rect2(-150, -230, 250, 380)
+alan = Rect2(-100, -230, 190, 360)
 adet = 11
 gecikme = 1.8
 z_index = -6

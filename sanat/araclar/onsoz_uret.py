@@ -70,20 +70,20 @@ node("Level00", "Node2D", None, **{"metadata/ters_baslar": "true"})
 node("WorldEnvironment", "WorldEnvironment", ".", environment='SubResource("env")')
 # normal bir mahalle gecesi: çok pencere yanık, şimşek yok, yağmur yok
 node("FarCity", "Parallax2D", ".", scroll_scale=v2(0.2, 1))
-node("City", "Node2D", "FarCity", script='ExtResource("city")', seed_value=11, x_from=-1200, x_to=2600,
+node("City", "Node2D", "FarCity", script='ExtResource("city")', seed_value=11, x_from=-1200, x_to=4200,
      h_min=240, h_max=520, shade=0.05, lit_chance=0.32, sky="true", moon=v2(1400, -560), z_index=-20)
 node("NearCity", "Parallax2D", ".", scroll_scale=v2(0.55, 1))
 node("City", "Node2D", "NearCity", script='ExtResource("city")', painted="true", painted_height=620.0,
-     seed_value=5, x_from=-900, x_to=3000, h_min=150, h_max=360, shade=0.08, lit_chance=0.4, z_index=-15)
-node("Haze", "Node2D", "NearCity", script='ExtResource("fog")', position=v2(-900, -600), size=v2(4000, 600),
+     seed_value=5, x_from=-900, x_to=4200, h_min=150, h_max=360, shade=0.08, lit_chance=0.4, z_index=-15)
+node("Haze", "Node2D", "NearCity", script='ExtResource("fog")', position=v2(-900, -600), size=v2(5200, 600),
      density=0.3, value=0.3, noise_scale=0.0022, drift=v2(6, 0), fade_top=0.85, fade_bottom=0.02, z_index=-15)
 node("World", "Node2D", ".")
 
 # zemin: ızgaranın altında boşluk + kısa logar boşluğu
-blok("WallL", SOL - 40, -700, 40, 800, 3)
-blok("WallR", SAG, -700, 40, 800, 3)
-blok("StreetL", SOL, 0, IZGARA_X - 50 - SOL, 40, 0)
-blok("StreetR", IZGARA_X + 50, 0, SAG - IZGARA_X - 50, 40, 0)
+blok("WallL", SOL - 360, -700, 40, 800, 3)
+blok("WallR", SAG + 320, -700, 40, 800, 3)   # kadraj dışı: sokak devam ediyor gibi
+blok("StreetL", SOL - 320, 0, IZGARA_X - 50 - SOL + 320, 40, 0)
+blok("StreetR", IZGARA_X + 50, 0, SAG + 320 - IZGARA_X - 50, 40, 0)
 blok("ShaftL", IZGARA_X - 90, 40, 40, 120, 3)
 blok("ShaftR", IZGARA_X + 50, 40, 40, 120, 3)
 blok("ShaftFloor", IZGARA_X - 90, 160, 180, 40, 3)
@@ -125,12 +125,12 @@ node("Birikinti", "Node2D", "World", script='ExtResource("birikinti")', position
 
 node("Katran", "CharacterBody2D", "World", script='ExtResource("creature")', position=v2(120, 0), z_index=2)
 node("Camera2D", "Camera2D", "World/Katran", position=v2(0, -70), zoom=v2(1.3, 1.3), position_smoothing_enabled="true",
-     position_smoothing_speed=6.0, limit_left=SOL - 40, limit_top=-700, limit_right=SAG + 40, limit_bottom=260)
+     position_smoothing_speed=6.0, limit_left=SOL, limit_top=-700, limit_right=SAG, limit_bottom=260)
 
 node("FX", "CanvasLayer", ".", layer=10)
 node("Vignette", "ColorRect", "FX", material='SubResource("vigmat")', anchors_preset=15, anchor_right=1.0,
      anchor_bottom=1.0, grow_horizontal=2, grow_vertical=2, mouse_filter=2)
-node("HUD", "Control", "FX", script='ExtResource("hud")', title='"YANSIMA"', subtitle='""', end_title='""', end_sub='""',
+node("HUD", "Control", "FX", script='ExtResource("hud")', title='"YANSIMA"', subtitle='""', title_sure=2.6, end_title='""', end_sub='""',
      anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, grow_horizontal=2, grow_vertical=2, mouse_filter=2)
 
 with open(os.path.join(KOK, "scenes", "level_00.tscn"), "w", encoding="utf-8", newline="\n") as f:

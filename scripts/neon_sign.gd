@@ -36,17 +36,25 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(700)
+	# kutu yok: duvara iki ince askı rayıyla tutturulmuş, ince cam tüp harfler
+	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(300, 2)
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var box := Rect2(-w * 0.5 - 14, -font_size - 4, w + 28, font_size + 18)
 	var hum := 1.0 + 0.04 * sin(_t * 9.0) * sin(_t * 2.3)
 	var on := _on * hum
-	# tabelanın duvara vurduğu yumuşak hale
-	for k in 4:
-		var g := box.grow(10.0 + k * 12.0)
-		draw_rect(g, Pal.g(1.0, 0.012 * on))
-	draw_rect(box, Pal.g(0.05))
-	draw_rect(box, Pal.g(0.25 + 0.6 * on), false, 1.5, true)
 	var p := Vector2(-w * 0.5, 0)
-	draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Pal.g(0.4 + 1.6 * on))
-	draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Pal.g(0.05 + 0.25 * on))
+	var orta := Vector2(0, -font_size * 0.35)
+	# duvara vuran hale: yumuşak elips (köşeli kutu değil)
+	draw_set_transform(orta, 0.0, Vector2(1.0, 0.45))
+	for k in 5:
+		draw_circle(Vector2.ZERO, w * 0.5 + 18.0 + k * 16.0, Pal.g(1.0, 0.018 * on), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	# askı rayları + kablolar
+	for y in [-font_size * 0.78, -font_size * 0.05]:
+		draw_line(Vector2(-w * 0.5 - 8, y), Vector2(w * 0.5 + 8, y), Pal.g(0.16), 2.0, true)
+	for x in [-w * 0.32, w * 0.32]:
+		draw_line(Vector2(x, -font_size * 0.78), Vector2(x, -font_size * 1.25), Pal.g(0.12), 1.0, true)
+	# tüp: geniş sönük parıltı, ince HDR çekirdek; sönükken gri cam görünür
+	draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 10, Pal.g(1.0, 0.06 * on))
+	draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Pal.g(1.2, 0.16 * on))
+	draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 2, Pal.g(0.3 + 2.0 * on))
+	draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Pal.g(0.08 + 1.4 * on, 0.9))

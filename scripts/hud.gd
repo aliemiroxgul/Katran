@@ -10,6 +10,8 @@ class_name Hud
 @export var end_sub := "Bölüm 1 bitti  ·  R  tekrar"
 ## Bir sonraki bölüme geçilecekse bölüm sonu kartı yerine karanlığa kararma + bu yazı.
 @export var next_title := ""
+## Açılış başlığının ekranda kalma süresi.
+@export var title_sure := 4.5
 
 static var _uyari := ""
 static var _uyari_t := 0.0
@@ -96,8 +98,8 @@ func _draw() -> void:
 		_yazi(f_kalin, Vector2(0, y), _uyari, 26, Pal.g(1.5 * nab, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
 	# açılış başlığı
-	if _t < 4.5:
-		var a := clampf(_t / 0.8, 0.0, 1.0) * (1.0 - smoothstep(2.4, 4.5, _t))
+	if _t < title_sure:
+		var a := clampf(_t / 0.8, 0.0, 1.0) * (1.0 - smoothstep(title_sure * 0.53, title_sure, _t))
 		_yazi(Pal.font(700, 8), Vector2(0, sz.y * 0.42), title, 52, Pal.g(1.4, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 		_yazi(f_ince, Vector2(0, sz.y * 0.42 + 38), subtitle, 24, Pal.g(0.8, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
