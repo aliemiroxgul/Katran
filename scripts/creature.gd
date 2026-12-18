@@ -41,6 +41,7 @@ var form := Form.SOLID
 var heat := 0.0
 var liquid_left := 0.0
 var in_light := false
+var light_burn := 0.0     # ısınma çarpanı: en güçlü aydınlatan lambanın `burn` değeri
 var facing := 1.0
 var respawn_point := Vector2.ZERO
 var finished := false
@@ -227,15 +228,16 @@ func _physics_process(delta: float) -> void:
 
 func _check_light() -> bool:
 	var p := global_position + Vector2(0, -_shape.size.y * 0.5)
+	light_burn = 0.0
 	for l in get_tree().get_nodes_in_group("lamps"):
 		if l.illuminates(p):
-			return true
-	return false
+			light_burn = maxf(light_burn, l.burn)
+	return light_burn > 0.0
 
 func _update_heat(delta: float) -> void:
 	if form == Form.SOLID:
 		if in_light:
-			heat = minf(1.0, heat + delta / melt_time)
+			heat = minf(1.0, heat + delta * light_burn / melt_time)
 		else:
 			heat = maxf(0.0, heat - delta / cool_time)
 		if heat >= 1.0:

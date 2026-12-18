@@ -76,6 +76,16 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 - Bulmaca: paratonerin dibinde iki çakma bekle (eri, buharlaş), gaz balkon ızgarasından yüksek çatıya çıkar.
 - Pano altında sallanan ampul, yanıp sönen çatı lambaları, bulut aralığından inen ay ışığı -> Bölüm 5.
 
+## Bölüm 5: deniz feneri (`scenes/level_05.tscn`) — son
+- İskele: dönen liman projektörü (`lamp.gd`: `spin_speed`, `burn` = ısıtma gücü) açıkta kalanı hızla eritir;
+  kasaların ışın izlemeli gölgesine sığın. Suya düşen (`sea.gd`) kontrol noktasına döner.
+- Kule kesiti (`tower_back.gd`): basamaklar, kafes lamba + ızgara gaz merdiveni, çözücüyle eriyip
+  alttan sızılan bölme, sallanan lambalar.
+- Son şalter (`lever.gd`: `finish_level`, `cascade`): fener dahil tüm ışıklar sırayla söner, oyun biter.
+- Kule tepesindeki fener gökyüzünü tarar (eritmez); kule pencereleri ışın geçerken parlar.
+
+Sıra: Bölüm 1 → 2 → 3 → 4 → 5 (her çıkış `next_scene` ile bir sonrakine bağlı).
+Üretilecek sanatın tam listesi: **`sanat/GEREKEN_ASSETLER.md`**.
 ## Ana menü, duraklatma, ilerleme
 - Oyun `scenes/menu.tscn` ile açılır: Devam / Yeni oyun / Bölümler / Ayarlar / Çıkış.
 - **Bölümler kendiliğinden bulunur:** `scenes/level_NN.tscn` adlı her sahne listeye girer, sırası addan gelir.

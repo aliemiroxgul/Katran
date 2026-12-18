@@ -46,3 +46,34 @@ Sütunlar: **Dosya** = `sanat/` altındaki yol · **Oran** = genişlik:yüksekli
 | `kare/baca.png` | 1:2.2 | Tuğla baca, metal şapka, tepesi isli | `decor.gd` smoke (Chim1-3) |
 
 Not: tabelalar (`OTEL`) yazı olarak çizilir, görsel gerekmez. Arka plan şehir `doku/sehir` mevcut.
+
+## Bölüm 5 — deniz feneri — `sanat/codex_bolum5/`
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/fener_mercek.png` | 1:1.6 | Fresnel mercek: prizma halkalı cam silindir, pirinç çerçeve, ortada sönük ampul (**ampul dokunun ~%55 yüksekliğinde**) | `lamp.gd` fixture 6 (Lighthouse) |
+| `kare/fener_kubbe.png` | ~2:1 | Fener odası: dökme demir çerçeveli cam paneller + kubbe + havalandırma topu; **camlar boş (yeşil)**, mercek arkadan görünsün | `tower_back.gd` |
+| `kare/fener_pencere.png` | 1:1.8 | Kalın taşta küçük kemerli pencere, demir parmaklık, dışarısı gece | `tower_back.gd` (8 pencere, ışın geçince parlar) |
+| `doku/fener_tas.png` | kare, 4 yönde dikişsiz | Fener kulesinin kavisli taş örgüsü | `tower_back.gd` (yoksa `doku/tas`) |
+| `kare/liman_direk.png` | 1:12 | İnce çelik kafes liman direği, tepede küçük platform (lamba yok, projektör oyunda) | `decor.gd` (Mast) |
+| `kare/baba.png` | 1:1 | Dökme demir iskele babası | `decor.gd` (Bollard1-2) |
+| `kare/can_simidi.png` | 1:1 | Can simidi, halat ilmekli, tam karşıdan | `decor.gd` (Ring) |
+| `kare/halat.png` | 4:1 | Yerde kangal halat | `decor.gd` (Rope) |
+| `kare/kaya.png` | ~2:1 | Islak, koyu deniz kayası, düz taban | `decor.gd` (Rock1-2) |
+
+Deniz (`sea.gd`), dalgalar ve yansımalar prosedüreldir; görsel gerekmez.
+
+---
+
+## Özet: toplam 27 dosya
+
+| Bölüm | Prop (`kare/`) | Doku (`doku/`) |
+|---|---|---|
+| 2 revize | metro_vagon | tunel |
+| 3 | ocak, disli, pota, kalip, zincir, kanca, fabrika_pencere | fabrika_duvar, celik, bant |
+| 4 | su_deposu, tente, klima, anten, paratoner, baca | — |
+| 5 | fener_mercek, fener_kubbe, fener_pencere, liman_direk, baba, can_simidi, halat, kaya | fener_tas |
+
+İçe aktarma: Codex çıktısını `python -I sanat/araclar/kes.py ...` ile kes, dosyayı tablodaki yola koy,
+Godot'yu bir kez aç (içe aktarır). Ölçü/oran farklı olursa oyun genişliğe göre ölçekler; dönen dişli ve
+fener merceği **ortalı**, ocağın ağzı **üst ortada** olmalı.

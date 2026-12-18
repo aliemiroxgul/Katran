@@ -9,6 +9,11 @@ class_name Lever
 @export var power_on := false
 ## "salter": trafo şalteri görünümü (kare/salter_kutu + kare/salter_kol).
 @export var look := ""
+## Son şalter: çekilince lambalar sırayla söner, sonra bölüm (oyun) biter.
+@export var finish_level := false
+@export var finish_delay := 2.4
+## Sırayla sönme aralığı (sn). 0 ise hepsi birden.
+@export var cascade := 0.0
 
 var pulled := false
 var _player: Creature = null
@@ -48,11 +53,21 @@ func _process(_delta: float) -> void:
 		var d := get_node_or_null(door_path)
 		if d and d.has_method("open"):
 			d.open()
-		for lp in lamp_paths:
-			var l := get_node_or_null(lp)
-			if l and l.has_method("set_power"):
-				l.set_power(power_on)
+		_switch_lamps()
 	queue_redraw()
+
+func _switch_lamps() -> void:
+	var p := _player
+	for lp in lamp_paths:
+		var l := get_node_or_null(lp)
+		if l and l.has_method("set_power"):
+			l.set_power(power_on)
+			if cascade > 0.0:
+				Pal.add_shake(1.2)
+				await get_tree().create_timer(cascade).timeout
+	if finish_level and p:
+		await get_tree().create_timer(finish_delay).timeout
+		p.finish()
 
 func _draw() -> void:
 	if look == "salter" and Pal.tex("kare/salter_kutu"):
