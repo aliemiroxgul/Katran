@@ -60,9 +60,13 @@ func _process(delta: float) -> void:
 	_kontrol_a = move_toward(_kontrol_a, 1.0 if _t < 10.0 else 0.0, delta * 0.6)
 	if _done_t >= 0.0:
 		_done_t += delta
-		if next_title == "" and Input.is_action_just_pressed("restart"):
+		if not _gecis() and Input.is_action_just_pressed("restart"):
 			get_tree().reload_current_scene()
 	queue_redraw()
+
+## Sonraki bölüme yükselerek mi geçiliyor (karanlığa kararma), yoksa bölüm sonu kartı mı?
+func _gecis() -> bool:
+	return next_title != "" and _player != null and _player.ascending
 
 func _yazi(font: Font, p: Vector2, s: String, boy: int, c: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0) -> void:
 	# okunurluk: hafif koyu gölge
@@ -95,7 +99,7 @@ func _draw() -> void:
 		_yazi(Pal.font(700, 8), Vector2(0, sz.y * 0.42), title, 52, Pal.g(1.4, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 		_yazi(f_ince, Vector2(0, sz.y * 0.42 + 38), subtitle, 24, Pal.g(0.8, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
-	if _done_t >= 0.0 and next_title != "":
+	if _done_t >= 0.0 and _gecis():
 		# yükseliş: önce bir an ışıkta izle, sonra karanlığa karar
 		var b := smoothstep(1.0, 2.6, _done_t)
 		draw_rect(Rect2(Vector2.ZERO, sz), Pal.g(0.0, b))

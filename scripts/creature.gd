@@ -47,6 +47,7 @@ var respawn_point := Vector2.ZERO
 var finished := false
 var vapor := 0.0          # sıvının buharlaşma ilerlemesi (0..1)
 var gas_left := 0.0
+var kilitli := false     # final: kontroller kapalı (ışıklar sönerken)
 var ascending := false    # bölüm sonu: ışık sütununda yükseliş
 var _ascend_x := 0.0
 
@@ -167,12 +168,12 @@ func _physics_process(delta: float) -> void:
 	if ascending:
 		_ascend_step(delta)
 		return
-	if Input.is_action_just_pressed("restart") and not finished:
+	if Input.is_action_just_pressed("restart") and not finished and not kilitli:
 		respawn()
 	in_light = _check_light()
 	_update_heat(delta)
 
-	var dir := 0.0 if finished else Input.get_axis("move_left", "move_right")
+	var dir := 0.0 if (finished or kilitli) else Input.get_axis("move_left", "move_right")
 	if _demo:
 		dir = 1.0
 	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else (speed_liquid if form == Form.LIQUID else speed_gas)
@@ -192,7 +193,7 @@ func _physics_process(delta: float) -> void:
 		_coyote -= delta
 		velocity.y = minf(velocity.y + gravity * delta, 1100.0)
 	_jump_buf -= delta
-	if Input.is_action_just_pressed("jump") and not finished:
+	if Input.is_action_just_pressed("jump") and not finished and not kilitli:
 		_jump_buf = 0.12
 	if form == Form.SOLID and _jump_buf > 0.0 and _coyote > 0.0:
 		velocity.y = jump_velocity * lerpf(1.0, 0.8, heat)
@@ -222,15 +223,19 @@ func _physics_process(delta: float) -> void:
 				_adim = 0.0
 				Ses.cal("adim" if form == Form.SOLID else "sivi_adim", global_position)
 	_was_floor = is_on_floor()
-	if global_position.y > 1400.0:
+	var olum_y := 1400.0
+	if _cam and _cam.limit_bottom < 100000:
+		olum_y = minf(olum_y, float(_cam.limit_bottom) + 160.0)
+	if global_position.y > olum_y:
 		respawn()
 	_update_camera(delta)
 
 func _check_light() -> bool:
 	var p := global_position + Vector2(0, -_shape.size.y * 0.5)
+	var tepe := global_position + Vector2(0, -_shape.size.y * 0.9)
 	light_burn = 0.0
 	for l in get_tree().get_nodes_in_group("lamps"):
-		if l.illuminates(p):
+		if l.illuminates(p) or l.illuminates(tepe):
 			light_burn = maxf(light_burn, l.burn)
 	return light_burn > 0.0
 
@@ -262,7 +267,32 @@ func _update_heat(delta: float) -> void:
 		if gas_left <= 0.0:
 			_condense()
 
+## Yeni gövde boyu burada sığıyor mu (katı/sıvı maskesiyle)?
+func _sigar(boy: Vector2, maske: int, poz: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	var r := RectangleShape2D.new()
+	r.size = boy - Vector2(2, 2)
+	q.shape = r
+	q.transform = Transform2D(0.0, poz + Vector2(0, -boy.y * 0.5 - 1.0))
+	q.collision_mask = maske
+	q.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+## Dönüşümden önce: büyüyen gövde duvara/tavana gömülmesin, en yakın boş yere kaydır.
+func _yer_ac(boy: Vector2, maske: int) -> void:
+	if not is_inside_tree():
+		return
+	var o := global_position
+	for dx in [0.0, 4.0, -4.0, 8.0, -8.0, 13.0, -13.0, 18.0, -18.0, 26.0, -26.0]:
+		for dy in [0.0, 6.0, 12.0, 18.0]:
+			if _sigar(boy, maske, o + Vector2(dx, dy)):
+				if dx != 0.0 or dy != 0.0:
+					global_position = o + Vector2(dx, dy)
+					reset_physics_interpolation()
+				return
+
 func _to_gas() -> void:
+	_yer_ac(GAS_SIZE, MASK_LIQUID)
 	form = Form.GAS
 	vapor = 0.0
 	gas_left = gas_duration
@@ -282,7 +312,7 @@ func _condense() -> void:
 	# tavana yapışık gaz: katı beden sığacak kadar aşağıda yer ara
 	var y0 := global_position.y
 	var ok := false
-	for dy in [0.0, 12.0, 24.0, 36.0, 48.0]:
+	for dy in [0.0, -14.0, 12.0, -28.0, 24.0, -42.0, 36.0, 48.0]:
 		global_position.y = y0 + dy
 		if _try_solid():
 			ok = true
@@ -303,6 +333,7 @@ func _condense() -> void:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-30, -6)), Vector2(randf_range(-60, 60), randf_range(-40, 40)), randf_range(1.2, 2.6))
 
 func _to_liquid() -> void:
+	_yer_ac(LIQUID_SIZE, MASK_LIQUID)
 	form = Form.LIQUID
 	heat = 1.0
 	liquid_left = liquid_duration
@@ -421,6 +452,8 @@ func _frame_v2(moving: bool) -> String:
 	return "bekleme_%d" % (int(_t * 4.0) % 6)
 
 func respawn() -> void:
+	if finished or ascending or kilitli:
+		return   # bölüm sonu / yükseliş / final: geri dönüş yok
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
 	velocity = Vector2.ZERO
@@ -436,6 +469,13 @@ func respawn() -> void:
 	_air_stretch = 0.0
 	_tilt = 0.0
 	_vis_facing = facing
+	_fall_v = 0.0
+	_air_t = 0.0
+	_was_floor = true
+	_coyote = 0.0
+	_jump_buf = 0.0
+	liquid_left = 0.0
+	gas_left = 0.0
 	reset_physics_interpolation()
 
 func finish() -> void:

@@ -164,6 +164,8 @@ func _bos(h: Array):
 			en = p
 	return en
 
+var _muzik_tw := {}   # oynatıcı -> çalışan ses geçişi
+
 func _muzik_gec(ad: String, gecis: float) -> void:
 	if ad == _muzik_ad:
 		return
@@ -174,15 +176,24 @@ func _muzik_gec(ad: String, gecis: float) -> void:
 	var eski := _muzik[0]
 	var yeni := _muzik[1]
 	_muzik = [yeni, eski]
+	for oy in [eski, yeni]:
+		var onceki: Tween = _muzik_tw.get(oy)
+		if onceki and onceki.is_valid():
+			onceki.kill()
 	if eski.playing:
 		var tw := create_tween()
 		tw.tween_property(eski, "volume_db", -60.0, gecis)
 		tw.tween_callback(eski.stop)
+		_muzik_tw[eski] = tw
 	if akis:
 		yeni.stream = akis
 		yeni.volume_db = -50.0
 		yeni.play()
-		create_tween().tween_property(yeni, "volume_db", 0.0, gecis).set_trans(Tween.TRANS_SINE)
+		var tw2 := create_tween()
+		tw2.tween_property(yeni, "volume_db", 0.0, gecis).set_trans(Tween.TRANS_SINE)
+		_muzik_tw[yeni] = tw2
+	else:
+		yeni.stop()
 
 func _ortam_gec(sahne_ad: String) -> void:
 	for o in _ortam:
@@ -241,8 +252,8 @@ func _bagla(kok: Node) -> void:
 			continue   # dron kendi pervane ve alarm sesini çalar
 		if n is Lamp and n.get("fixture") == 5:
 			tur = "ocak"
-		elif n is Lamp:
-			tur = "lamba_vizilti"
+		elif n is Lamp and n.get("fixture") != 2:
+			tur = "lamba_vizilti"   # ışık sütunu (fixture 2) elektrikli değil
 		elif n is MetroTrain:
 			tur = "tren"
 		elif n is Block and n.get("style") == 7 and n.get("belt_speed") != 0.0:

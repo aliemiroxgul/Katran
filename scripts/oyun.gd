@@ -47,6 +47,8 @@ func _process(_delta: float) -> void:
 	var s := get_tree().current_scene
 	if s != _sahne and s != null:
 		_sahne = s
+		City.flash = 0.0   # şimşek parlaması/uyarısı statik: şimşeksiz sahneye taşınmasın
+		City.warn = 0.0
 		var i := bolumler().find(s.scene_file_path)
 		if i >= 0:
 			_ayar_yaz("ilerleme", "en_son", maxi(int(_ayar_oku("ilerleme", "en_son", 0)), i))
@@ -66,7 +68,10 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _oyunda() -> bool:
 	var s := get_tree().current_scene
-	return s != null and s.scene_file_path.get_file().begins_with("level_") and not _gecis
+	if s == null or not s.scene_file_path.get_file().begins_with("level_") or _gecis:
+		return false
+	var p := get_tree().get_first_node_in_group("player")
+	return not (p and (p.get("ascending") or p.get("kilitli")))
 
 # ------------------------------------------------------------------ statik arayüz
 

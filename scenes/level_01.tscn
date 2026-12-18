@@ -348,7 +348,7 @@ text = "Kolu çekmek için katı ol"
 
 [node name="S5" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(2560, 200)
+position = Vector2(2560, 150)
 text = "Çıkış: logar"
 
 [node name="S6" type="Node2D" parent="World"]

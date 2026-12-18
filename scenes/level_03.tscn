@@ -322,7 +322,7 @@ art = "kare/kepenk"
 [node name="CraneLamp" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 position = Vector2(3480.0, -740.0)
-length = 330.0
+length = 385.0
 spread_deg = 26.0
 fixture = 1
 wire_length = 60.0

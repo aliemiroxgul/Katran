@@ -143,6 +143,6 @@ func _draw() -> void:
 	draw_line(Vector2(x0 + 4, y0 + 62), Vector2(x0 + 4 + 260.0 * sa, y0 + 62), Pal.g(0.35, sa), 1.0)
 	var baslik: String = {"bolum": "BÖLÜMLER", "ayar": "AYARLAR"}.get(_sayfa, "")
 	if baslik != "":
-		draw_string(Pal.font(600, 2), Vector2(x0 + 40, sz.y * 0.52 - 46), baslik, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.45, _menu_a))
+		draw_string(Pal.font(600, 2), Vector2(x0 + 40, y0 + 84), baslik, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.45, _menu_a))
 	draw_string(ince, Vector2(x0 + 4, sz.y - 34), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.g(0.45, _menu_a))
 	draw_string(ince, Vector2(0, sz.y - 34), "sesler: CC0 kayıtlar", HORIZONTAL_ALIGNMENT_RIGHT, sz.x - 30, 12, Pal.g(0.3, _menu_a))

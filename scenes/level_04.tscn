@@ -169,7 +169,7 @@ shade = 0.8
 
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(120.0, -300.0)
+position = Vector2(150.0, -250.0)
 text = "Gök gürlerse\nçatı altına sığın"
 
 [node name="B2Roof" type="StaticBody2D" parent="World"]

@@ -6,6 +6,8 @@
 
 ## 1. Düzeltilmesi gereken hatalar (öncelik sırasıyla)
 
+**2026-12-19 gece: 12 hatanın hepsi `zitlik` dalında düzeltildi.** Duraklatma, vinç lambası, gömülme, müzik ve şimşek düzeltmeleri `_inceleme/test_duzeltme.gd` ile sınandı. Fare okları, P tuşu ve yazılar elle denenmedi.
+
 | # | Hata | Kaynak | Düzeltme | Durum |
 |---|---|---|---|---|
 | 1 | Duraklatılmışken bölüm geçişi ve final zamanlayıcıları işlemeye devam ediyor: yükselişte Esc'e basılırsa sonraki bölüm menü açıkken yüklenir. | `zones.gd:37`, `lever.gd:67-70` | `create_timer(süre, false)` kullan; geçiş ve final boyunca duraklatmayı kapat. | Doğrulandı, iki model de katılıyor |

@@ -53,6 +53,8 @@ func _process(_delta: float) -> void:
 		var d := get_node_or_null(door_path)
 		if d and d.has_method("open"):
 			d.open()
+		if finish_level:
+			_player.kilitli = true   # final: ışıklar sönerken oyuncu dolaşamaz, geri dönemez
 		_switch_lamps()
 	queue_redraw()
 
@@ -64,10 +66,11 @@ func _switch_lamps() -> void:
 			l.set_power(power_on)
 			if cascade > 0.0:
 				Pal.add_shake(1.2)
-				await get_tree().create_timer(cascade).timeout
-	if finish_level and p:
-		await get_tree().create_timer(finish_delay).timeout
-		p.finish()
+				await get_tree().create_timer(cascade, false).timeout
+	if finish_level and is_instance_valid(p):
+		await get_tree().create_timer(finish_delay, false).timeout
+		if is_instance_valid(p):
+			p.finish()
 
 func _draw() -> void:
 	if look == "salter" and Pal.tex("kare/salter_kutu"):

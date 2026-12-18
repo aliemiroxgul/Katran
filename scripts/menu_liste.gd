@@ -72,7 +72,7 @@ func _input(e: InputEvent) -> void:
 				if not ogeler.is_empty() and ogeler[secili].has("deger"):
 					ayarlandi.emit(secili, -1 if e.keycode in [KEY_LEFT, KEY_A] else 1)
 					Ses.cal("menu_gez")
-			KEY_ESCAPE, KEY_BACKSPACE:
+			KEY_ESCAPE, KEY_BACKSPACE, KEY_P:
 				Ses.cal("menu_geri")
 				geri.emit()
 			_:
@@ -85,11 +85,28 @@ func _input(e: InputEvent) -> void:
 			_parla = 1.0
 			Ses.cal("menu_gez")
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		var i := _oge_at(get_local_mouse_position())
+		var lp := get_local_mouse_position()
+		var i := _oge_at(lp)
 		if i >= 0:
 			secili = i
-			_onayla()
+			if ogeler[i].has("deger") and not ogeler[i].get("kilitli", false):
+				ayarlandi.emit(i, _yon_at(i, lp.x))
+				Ses.cal("menu_gez")
+			else:
+				_onayla()
 			get_viewport().set_input_as_handled()
+
+## Ayar satırında tıklanan taraf: değerin ortasının solu -1, sağı +1.
+func _yon_at(i: int, x: float) -> int:
+	var font := Pal.font(600, 1)
+	var o: Dictionary = ogeler[i]
+	var dv := "<  %s  >" % o["deger"]
+	var dw := font.get_string_size(dv, HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu).x
+	var orta := deger_x + dw * 0.5
+	if hiza != HORIZONTAL_ALIGNMENT_LEFT:
+		var tw := font.get_string_size(_metin(o, true), HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu).x
+		orta = size.x * 0.5 + tw * 0.5 - dw * 0.5
+	return -1 if x < orta else 1
 
 func _oge_at(p: Vector2) -> int:
 	if p.x < -20 or p.x > size.x + 20:

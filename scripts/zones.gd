@@ -34,5 +34,5 @@ func _on_enter(b: Node) -> void:
 		if beam and beam.has_method("hold_on"):
 			beam.hold_on()
 		b.ascend(beam.global_position.x if beam else global_position.x)
-		await get_tree().create_timer(transition_time).timeout
+		await get_tree().create_timer(transition_time, false).timeout
 		get_tree().change_scene_to_file(next_scene)
