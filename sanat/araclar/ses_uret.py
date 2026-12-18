@@ -418,6 +418,44 @@ def ruzgar():
     return np.clip(x, -0.95, 0.95)
 
 
+def p_bolum5():
+    """deniz feneri, son bölüm: geniş, yavaş, umutla karışık hüzün; fener dönüşü gibi döngü"""
+    p = Parca(96, 71)
+    p.surekli(drone(p, hz("D1"), 0.5, 450, (1, 2, 3)), 0.85, 0.3)
+    p.surekli(drone(p, hz("A1"), 0.22, 800, (2, 3, 1)), 0.7, 0.5)
+    akorlar = [["D3", "F#3", "A3", "E4"], ["B2", "D3", "F#3", "A3"], ["G2", "B2", "D3", "F#3"], ["A2", "C#3", "E3", "G3"]]
+    for i, a in enumerate(akorlar):
+        pad_akor(p, a, i * 24 - 5, 34, 0.45, 1300)
+    # fener: 12 sn'de bir dönen ışık gibi yükselip sönen yüksek ses
+    for b in np.arange(0, 96, 12.0):
+        gurultu_kabarma(p, b, 6, 2500, 7000, 0.02, 0.0, 2.0)
+        can(p, hz("A5") * 0.5, b + 3.0, 0.1, 0.5, 6.0, oran=2.0, indeks=1.2)
+    # sakin melodi: çanlar
+    seri = ["F#5", "E5", "D5", "A4", "B4", "D5", "E5", "A4"]
+    for i, b in enumerate(np.arange(6, 90, 10.5)):
+        can(p, hz(seri[i % len(seri)]) * 0.5, b, 0.13, (-0.5, 0.5)[i % 2], 5.0, oran=1.0, indeks=0.8)
+    # uzaktan sis düdüğü
+    for b in (20, 68):
+        n = int(5 * SR); t = np.arange(n) / SR
+        x = (np.sin(2 * np.pi * 73.4 * t) + 0.5 * np.sin(2 * np.pi * 146.8 * t) + 0.25 * np.sin(2 * np.pi * 220.2 * t))
+        x *= np.sin(np.pi * t / 5) ** 2
+        p.ekle(x * 0.12, b, -0.4, kuru=0.3, yanki=1.0)
+    return p.bitir(7.0, 0.6, -21)
+
+
+def dalga():
+    """24 sn tam döngü: kıyıya vuran dalgalar (6 sn'de bir), çekilen köpük"""
+    p = Parca(24, 81)
+    for i, b in enumerate(np.arange(0, 24, 6.0)):
+        b = b + p.rng.uniform(-0.6, 0.6)
+        gurultu_kabarma(p, b, 2.6, 80, 600, 0.5, p.rng.uniform(-0.4, 0.4), 1.2)
+        gurultu_kabarma(p, b + 0.8, 3.8, 900, 6000, 0.22, p.rng.uniform(-0.6, 0.6), 2.5)
+    g = p.rng.standard_normal((2, p.L))
+    g = p.dairesel_filtre(butter(2, [100, 400], "bandpass", fs=SR, output="sos"), g)
+    p.surekli(g * 0.06, 1.0, 0.3)
+    return p.bitir(2.0, 0.6, -24, 0.3)
+
+
 # ------------------------------------------------------------------ tek seferlik
 
 def kaydet(ad, x, klasor, q=5):
@@ -514,6 +552,7 @@ def hepsi(sec=None):
         "level_02": lambda: kaydet("level_02", p_bolum2(), MUZIK),
         "level_03": lambda: kaydet("level_03", p_bolum3(), MUZIK),
         "level_04": lambda: kaydet("level_04", p_bolum4(), MUZIK),
+        "level_05": lambda: (kaydet("level_05", p_bolum5(), MUZIK), kaydet("level_05_dalga", dalga(), ORTAM)),
         "efekt2": lambda: (
             kaydet("tren", tren_dongu(), DONGU),
             kaydet("ocak", ocak_dongu(), DONGU),
