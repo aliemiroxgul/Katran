@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(700)
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var box := Rect2(-w * 0.5 - 14, -font_size - 4, w + 28, font_size + 18)
 	var hum := 1.0 + 0.04 * sin(_t * 9.0) * sin(_t * 2.3)

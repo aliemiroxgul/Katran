@@ -2,3 +2,6 @@
 *.tmp
 sanat/**/log.txt
 sanat/**/kosu.txt
+
+# SF Pro Display: Apple lisansı dağıtıma izin vermez, herkes kendi kopyasını koyar
+sanat/font/SF-Pro-*

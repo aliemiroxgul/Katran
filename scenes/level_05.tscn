@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
 
+[ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
+[ext_resource type="Script" path="res://scripts/sel.gd" id="sel"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -24,6 +26,9 @@ glow_strength = 1.05
 glow_bloom = 0.04
 glow_blend_mode = 1
 glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
 
 [sub_resource type="ShaderMaterial" id="vigmat"]
 shader = ExtResource("vig")
@@ -185,7 +190,7 @@ z_index = 5
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(140.0, -170.0)
-text = "projektör döner\nkasaların gölgesine sin"
+text = "Projektör döner\nKasaların gölgesine saklan"
 
 [node name="Mast" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -208,7 +213,7 @@ burn = 3.5
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1240.0, -190.0)
-text = "kuleye gir"
+text = "Kuleye gir"
 
 [node name="TowerL" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -264,7 +269,7 @@ blink = true
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2080.0, -420.0)
-text = "yukarı"
+text = "Yukarı"
 
 [node name="Floor2L" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -302,7 +307,7 @@ wire_length = 16.0
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1740.0, -460.0)
-text = "eri\nbuhar ol\nızgaradan çık"
+text = "Eri, buhar ol, yüksel"
 
 [node name="Solvent" type="Node2D" parent="World"]
 script = ExtResource("solvent")
@@ -337,7 +342,7 @@ style = 8
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1760.0, -700.0)
-text = "çözücü eritir\nalttan sız"
+text = "Çözücüde eri, alttan sız"
 
 [node name="Gear" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -381,7 +386,7 @@ swing_phase = 2.2
 [node name="S5" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1800.0, -1010.0)
-text = "fenerin şalteri"
+text = "Feneri söndür"
 
 [node name="MainSwitch" type="Area2D" parent="World"]
 script = ExtResource("lever")
@@ -403,6 +408,28 @@ spin_speed = 30.0
 direction_deg = -90.0
 melts = false
 intensity = 1.3
+
+[node name="Plank1" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(400, 0)
+size = Vector2(110, 14)
+style = 10
+delay = 0.5
+
+[node name="Plank2" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(900, 0)
+size = Vector2(110, 14)
+style = 10
+delay = 0.5
+
+[node name="Flood" type="Node2D" parent="World"]
+script = ExtResource("sel")
+position = Vector2(1640, 40)
+width = 720.0
+bottom = 40.0
+speed = 55.0
+adimlar = PackedVector2Array(-250, -120, -510, -380, -770, -640)
 
 [node name="Cp0" type="Area2D" parent="World"]
 script = ExtResource("zone")
@@ -491,10 +518,10 @@ mouse_filter = 2
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
-title = "B Ö L Ü M   5"
-subtitle = "fener. son ışık."
+title = "BÖLÜM 5"
+subtitle = "Deniz Feneri"
 end_title = "FENER SÖNDÜ"
-end_sub = "karanlık artık senin  ·  son  ·  R ile yeniden"
+end_sub = "Karanlık artık senin  ·  SON"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

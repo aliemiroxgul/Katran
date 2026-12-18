@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
 
+[ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -25,6 +26,9 @@ glow_strength = 1.05
 glow_bloom = 0.04
 glow_blend_mode = 1
 glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
 
 [sub_resource type="ShaderMaterial" id="vigmat"]
 shader = ExtResource("vig")
@@ -161,7 +165,7 @@ cycle_phase = 2.2
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(150.0, -230.0)
-text = "vardiya ışıkları\nsöndüğünde geç"
+text = "Işıklar sönünce geç"
 
 [node name="Belt" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -222,12 +226,12 @@ melts = false
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(820.0, -250.0)
-text = "pres eritir\nbant taşır"
+text = "Bant taşır, pres eritir"
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1420.0, -250.0)
-text = "sıvı sızar"
+text = "Sıvıyken sız"
 
 [node name="Step" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -254,7 +258,7 @@ mouth = Vector2(0.0, -62.0)
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1760.0, -250.0)
-text = "ocağın ağzında\neri, buharlaş, yüksel"
+text = "Ocakta eri, buhar ol, yüksel"
 
 [node name="Solvent" type="Node2D" parent="World"]
 script = ExtResource("solvent")
@@ -292,7 +296,7 @@ cycle_phase = 2.3
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2280.0, -610.0)
-text = "bant geri çeker\nkaranlıkta koş"
+text = "Bant geri çeker, koş"
 
 [node name="Breaker" type="Area2D" parent="World"]
 script = ExtResource("lever")
@@ -328,7 +332,7 @@ swing_speed = 1.3
 [node name="S5" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3500.0, -640.0)
-text = "çatı penceresi"
+text = "Çıkış"
 
 [node name="SkyBeam" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -340,6 +344,17 @@ melts = false
 blink = true
 beam_width = 40.0
 intensity = 1.1
+
+[node name="Drone" type="Node2D" parent="World"]
+script = ExtResource("gozcu")
+position = Vector2(1820, -250)
+length = 280.0
+spread_deg = 40.0
+direction_deg = 90.0
+patrol = Vector2(-120, 130)
+patrol_speed = 60.0
+chase_speed = 120.0
+lock_time = 1.0
 
 [node name="Exit" type="Area2D" parent="World"]
 script = ExtResource("zone")
@@ -549,11 +564,11 @@ mouse_filter = 2
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
-title = "B Ö L Ü M   3"
-subtitle = "döküm. ateş de ışıktır."
+title = "BÖLÜM 3"
+subtitle = "Dökümhane"
 end_title = "DÖKÜMHANEDEN ÇIKTIN"
-end_sub = "Bölüm 3 bitti  ·  R ile yeniden"
-next_title = "B Ö L Ü M   4"
+end_sub = "Bölüm 3 bitti  ·  R  tekrar"
+next_title = "BÖLÜM 4"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

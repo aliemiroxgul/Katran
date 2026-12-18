@@ -283,9 +283,21 @@ func _draw_cone() -> void:
 			_fan_idx[i * 3 + 1] = i + 1
 			_fan_idx[i * 3 + 2] = i + 2
 	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), _fan_idx, pts, cols)
-	# kaynak halesi
+	# sıcak çekirdek: ortada daha parlak, kısa ikinci katman (hacimli ışık hissi)
+	var cols2 := PackedColorArray()
+	cols2.resize(n)
+	cols2[0] = Color(1.0, 1.0, 1.0, base * 0.9)
+	for i in range(1, n):
+		var e := float(mini(i - 1, RAYS - (i - 1))) / float(RAYS) * 2.0   # 0 kenar, 1 orta
+		var d := clampf((fan[i] - o).length() / length, 0.0, 1.0)
+		cols2[i] = Color(1.0, 1.0, 1.0, base * 0.55 * pow(e, 2.2) * pow(1.0 - d, 2.4))
+	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), _fan_idx, pts, cols2)
+	_draw_rays(o, base)
+	_draw_splash(o, base)
+	# kaynak halesi + yatay parlama çizgisi (mercek parlaması)
 	for k in 4:
 		_cone.draw_circle(lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * _flick), true, -1.0, false)
+	_flare(lo, 1.0)
 	# zemindeki ışık havuzu (orta ışının değdiği yer)
 	var mid := fan[fan.size() / 2]
 	var frac := (mid - o).length() / length
@@ -298,14 +310,60 @@ func _draw_cone() -> void:
 	# ışında süzülen toz
 	var a := current_angle()
 	var sp := deg_to_rad(spread_deg)
-	for i in 22:
+	for i in 36:
 		var u := fposmod(float(i) * 0.137 + _t * (0.03 + 0.01 * (i % 3)), 1.0)
 		var v := fposmod(float(i) * 0.618 + sin(_t * 0.4 + i) * 0.05, 1.0)
 		var p := o + Vector2.from_angle(a + (v - 0.5) * sp) * (u * length)
 		# yelpaze açıya göre sıralı: o yöndeki ışının boyuyla kıyasla (poligon testi yerine)
 		var j := clampi(roundi(v * RAYS), 0, RAYS) + 1
 		if u * length < (fan[j] - o).length():
-			_cone.draw_circle(p - o, 1.1, Color(1.0, 1.0, 1.0, 0.35 * _flick * (1.0 - u)), true, -1.0, false)
+			# toz zerresi: boyu değişken, arada bir ışığı yakalayıp parlar
+			var tw := 1.0 + 1.6 * maxf(0.0, sin(_t * (1.3 + (i % 5) * 0.4) + i * 2.3) - 0.85) * 6.0
+			_cone.draw_circle(p - o, 0.7 + float(i % 4) * 0.35, Color(1.0, 1.0, 1.0, 0.4 * _flick * (1.0 - u) * tw), true, -1.0, false)
+
+## Işık hüzmeleri: koninin içinde yavaşça kayan, gölgeyle kesilen soluk çizgiler (tanrı ışınları).
+func _draw_rays(o: Vector2, base: float) -> void:
+	for k in 6:
+		var v := fposmod(float(k) * 0.193 + 0.08 * sin(_t * (0.21 + k * 0.05) + k * 1.7), 1.0)
+		var j := clampi(roundi(v * RAYS), 1, RAYS - 1) + 1
+		var w := 1.5 + float(k % 3)
+		var j2 := mini(j + int(w), fan.size() - 1)
+		var a := base * (0.18 + 0.12 * sin(_t * (0.7 + k * 0.23) + k)) * _edge(j - 1)
+		if a <= 0.004:
+			continue
+		var p1 := fan[j] - o
+		var p2 := fan[j2] - o
+		RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), PackedInt32Array([0, 1, 2]),
+			PackedVector2Array([Vector2.ZERO, p1, p2]),
+			PackedColorArray([Color(1, 1, 1, a), Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0)]))
+
+## Işığın değdiği yüzeyler parlar: zemin, duvar ve kasa kenarlarında ince ışık çizgisi.
+func _draw_splash(o: Vector2, base: float) -> void:
+	var prev := Vector2.INF
+	var pa := 0.0
+	for i in range(1, fan.size()):
+		var p := fan[i]
+		var d := (p - o).length() / length
+		var a := 0.0
+		if d < 0.985:
+			a = base * 2.4 * pow(1.0 - d, 1.3) * _edge(i - 1)
+		if a > 0.01 and pa > 0.01 and prev.distance_squared_to(p) < 900.0:
+			var c := Color(1.6, 1.6, 1.6, minf(a, pa))
+			_cone.draw_line(prev - o, p - o, c, 2.0, true)
+			_cone.draw_line(prev - o + Vector2(0, -3), p - o + Vector2(0, -3), Color(1, 1, 1, minf(a, pa) * 0.25), 6.0, true)
+		prev = p
+		pa = a
+
+## Kaynakta yatay ince parlama + küçük yıldız. s: boy çarpanı.
+func _flare(at: Vector2, s: float) -> void:
+	var a := 0.22 * intensity * _flick * _hum
+	if a <= 0.01:
+		return
+	_cone.draw_set_transform(at, 0.0, Vector2(1.0, 0.03))
+	_cone.draw_circle(Vector2.ZERO, 90.0 * s, Pal.g(1.0, a * 0.3), true, -1.0, false)
+	_cone.draw_circle(Vector2.ZERO, 40.0 * s, Pal.g(1.4, a * 0.7), true, -1.0, false)
+	_cone.draw_set_transform(Vector2.ZERO)
+	_cone.draw_line(at + Vector2(0, -10 * s), at + Vector2(0, 10 * s), Pal.g(1.4, a * 0.6), 1.0, true)
 
 func _edge(j: int) -> float:
 	var e := float(mini(j, RAYS - j)) / float(RAYS)

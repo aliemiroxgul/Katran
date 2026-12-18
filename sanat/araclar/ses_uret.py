@@ -1,4 +1,4 @@
-"""Katran: atmosfer müziği ve sentez efektleri.
+"""Katran: atmosfer müziği (sentez).
 
 Her parça tam döngü olacak şekilde "dairesel" üretilir: notaların ve yankının
 kuyruğu başa sarılır, tüm sürekli frekanslar döngü uzunluğunun katına yuvarlanır.
@@ -7,7 +7,8 @@ Böylece Godot'da loop açıkken dikiş duyulmaz.
     python sanat/araclar/ses_uret.py            # hepsini üret
     python sanat/araclar/ses_uret.py menu       # tek parça
 
-Çıktı: ses/muzik/*.ogg, ses/efekt/*.ogg  (ffmpeg + libvorbis gerekir)
+Çıktı: ses/muzik/*.ogg  (ffmpeg + libvorbis gerekir)
+Efektler artık sentez değil, gerçek kayıt: sanat/araclar/ses_gercek.py
 """
 import os, subprocess, sys, tempfile
 import numpy as np
@@ -328,94 +329,10 @@ def p_bolum4():
     return p.bitir(6.0, 0.55, -21)
 
 
-def tren_dongu():
-    """4 sn: ray gürültüsü + teker tıkırtısı (ta-tak ... ta-tak)"""
-    n = 4 * SR
-    t = np.arange(n) / SR
-    rng = np.random.default_rng(12)
-    g = rng.standard_normal(n)
-    g = sosfilt(butter(2, [40, 400], "bandpass", fs=SR, output="sos"), np.concatenate([g, g]))[n:]
-    x = g * 0.6
-    for b in np.arange(0, 4, 0.5):
-        for d in (0.0, 0.11):
-            i = int((b + d) * SR)
-            k = np.arange(int(0.08 * SR)) / SR
-            klik = np.sin(2 * np.pi * 180 * k) * np.exp(-k * 60) + rng.standard_normal(len(k)) * np.exp(-k * 90) * 0.5
-            idx = (np.arange(len(k)) + i) % n
-            x[idx] += klik * 0.8
-    cig = sosfilt(butter(2, [2500, 6000], "bandpass", fs=SR, output="sos"), np.concatenate([rng.standard_normal(n)] * 2))[n:]
-    x += cig * 0.08 * (0.6 + 0.4 * np.sin(2 * np.pi * t / 2.0))
-    return x * 0.85 / np.abs(x).max()
 
 
-def ocak_dongu():
-    """4 sn: derin ateş uğultusu + çıtırtı"""
-    n = 4 * SR
-    rng = np.random.default_rng(14)
-    g = rng.standard_normal((2, n))
-    g = sosfilt(butter(2, 260, fs=SR, output="sos"), np.concatenate([g, g], axis=1), axis=1)[:, n:]
-    t = np.arange(n) / SR
-    g *= 0.75 + 0.25 * np.sin(2 * np.pi * t / 1.0) * np.sin(2 * np.pi * t / 4.0)
-    ct = rng.standard_normal(n) * (rng.random(n) < 0.0015)
-    ct = sosfilt(butter(2, 2000, "highpass", fs=SR, output="sos"), np.concatenate([ct, ct]))[n:]
-    x = g / np.abs(g).max() + ct * 0.5
-    return x * 0.85 / np.abs(x).max()
 
 
-def bant_dongu():
-    """2 sn: motor vızıltısı + palet tıkırtısı (saniyede 6)"""
-    n = 2 * SR
-    t = np.arange(n) / SR
-    rng = np.random.default_rng(15)
-    x = 0.25 * np.sin(2 * np.pi * 60 * t) + 0.12 * np.sin(2 * np.pi * 120 * t) + 0.06 * np.sign(np.sin(2 * np.pi * 180 * t))
-    for b in np.arange(0, 2, 1 / 6):
-        i = int(b * SR)
-        k = np.arange(int(0.04 * SR)) / SR
-        idx = (np.arange(len(k)) + i) % n
-        x[idx] += np.sin(2 * np.pi * rng.uniform(700, 1100) * k) * np.exp(-k * 110) * 0.5
-    return x * 0.85 / np.abs(x).max()
-
-
-def vardiya():
-    """büyük endüstri lambası yanarken: kontaktör 'tak' + balast vınlaması"""
-    sure = 0.9
-    n = int(sure * SR)
-    t = np.arange(n) / SR
-    rng = np.random.default_rng(16)
-    tak = rng.standard_normal(n) * np.exp(-t * 70) + np.sin(2 * np.pi * 95 * t) * np.exp(-t * 18)
-    vin = np.sin(2 * np.pi * 100 * t) * 0.4 + np.sign(np.sin(2 * np.pi * 200 * t)) * 0.12
-    vin *= np.clip((t - 0.05) / 0.1, 0, 1) * np.exp(-np.clip(t - 0.3, 0, None) * 5)
-    x = tak + vin
-    return x * 0.85 / np.abs(x).max()
-
-
-def yildirim(tohum):
-    """yakına düşen yıldırım: sert çatırtı + derin gümbürtü"""
-    rng = np.random.default_rng(tohum)
-    sure = 4.0
-    n = int(sure * SR)
-    t = np.arange(n) / SR
-    cat = rng.standard_normal((2, n)) * np.exp(-t * 9)[None] * (1 + 0.6 * (rng.random((2, n)) < 0.01))
-    cat = sosfilt(butter(2, 900, "highpass", fs=SR, output="sos"), cat, axis=1)
-    gum = rng.standard_normal((2, n))
-    gum = sosfilt(butter(2, 140, fs=SR, output="sos"), gum, axis=1)
-    gum *= (np.clip(t / 0.08, 0, 1) * np.exp(-t * 1.1))[None]
-    gum /= np.abs(gum).max()
-    x = cat / np.abs(cat).max() * 0.7 + gum * 1.0
-    x[:, -int(0.4 * SR):] *= np.linspace(1, 0, int(0.4 * SR))
-    return x * 0.9 / np.abs(x).max()
-
-
-def ruzgar():
-    """32 sn tam döngü: uğuldayan rüzgâr, ağır ağır gelen hamleler"""
-    p = Parca(32, 61)
-    g = p.rng.standard_normal((2, p.L))
-    dusuk = p.dairesel_filtre(butter(2, [150, 700], "bandpass", fs=SR, output="sos"), g)
-    yuksek = p.dairesel_filtre(butter(2, [700, 2600], "bandpass", fs=SR, output="sos"), g)
-    m = p.lfo(3, 0.2) * 0.6 + p.lfo(5, 1.7) * 0.4
-    x = dusuk * (0.5 + 0.5 * m) + yuksek * (m ** 2) * 0.5
-    x *= 10 ** (-22 / 20) / np.sqrt((x ** 2).mean())
-    return np.clip(x, -0.95, 0.95)
 
 
 def p_bolum5():
@@ -443,20 +360,6 @@ def p_bolum5():
     return p.bitir(7.0, 0.6, -21)
 
 
-def dalga():
-    """24 sn tam döngü: kıyıya vuran dalgalar (6 sn'de bir), çekilen köpük"""
-    p = Parca(24, 81)
-    for i, b in enumerate(np.arange(0, 24, 6.0)):
-        b = b + p.rng.uniform(-0.6, 0.6)
-        gurultu_kabarma(p, b, 2.6, 80, 600, 0.5, p.rng.uniform(-0.4, 0.4), 1.2)
-        gurultu_kabarma(p, b + 0.8, 3.8, 900, 6000, 0.22, p.rng.uniform(-0.6, 0.6), 2.5)
-    g = p.rng.standard_normal((2, p.L))
-    g = p.dairesel_filtre(butter(2, [100, 400], "bandpass", fs=SR, output="sos"), g)
-    p.surekli(g * 0.06, 1.0, 0.3)
-    return p.bitir(2.0, 0.6, -24, 0.3)
-
-
-# ------------------------------------------------------------------ tek seferlik
 
 def kaydet(ad, x, klasor, q=5):
     os.makedirs(klasor, exist_ok=True)
@@ -471,78 +374,8 @@ def kaydet(ad, x, klasor, q=5):
     print("yazildi", os.path.relpath(hedef, KOK), f"{x.shape[1] / SR:.1f} sn")
 
 
-def yukselis():
-    """bölüm sonu: ışıkta yükselirken açılan parlak akor"""
-    sure = 6.0
-    n = int(sure * SR)
-    t = np.arange(n) / SR
-    rng = np.random.default_rng(5)
-    x = np.zeros((2, n))
-    for i, nt in enumerate(["D3", "A3", "D4", "F#4", "A4", "E5"]):
-        f = hz(nt)
-        g = np.clip((t - i * 0.25) / 2.5, 0, 1) ** 2 * np.exp(-np.clip(t - 3.2, 0, None) * 1.4)
-        v = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2.003 * t) + 0.15 * np.sin(2 * np.pi * f * 3.01 * t)
-        pan = (i / 5 - 0.5) * 1.2
-        x[0] += v * g * np.cos((pan + 1) * np.pi / 4)
-        x[1] += v * g * np.sin((pan + 1) * np.pi / 4)
-    g = rng.standard_normal(n)
-    g = sosfilt(butter(2, [2000, 9000], "bandpass", fs=SR, output="sos"), g) * np.clip(t / 3, 0, 1) ** 3 * np.exp(-np.clip(t - 3, 0, None) * 2)
-    x += g * 0.25
-    ir = yanki_ir(3.5, 0.4, rng)
-    y = np.stack([np.convolve(x[c], ir[c])[:n] for c in range(2)]) * 0.02 + x
-    y *= 0.6 / np.abs(y).max()
-    y[:, -int(0.3 * SR):] *= np.linspace(1, 0, int(0.3 * SR))
-    return y
 
 
-def lamba_vizilti():
-    """2 sn tam döngü: 100 Hz balast vızıltısı + hafif cızırtı"""
-    n = 2 * SR
-    t = np.arange(n) / SR
-    x = sum(a * np.sign(np.sin(2 * np.pi * 100 * k * t)) * 0.3 + a * np.sin(2 * np.pi * 100 * k * t)
-            for k, a in [(1, 1.0), (2, 0.4), (3, 0.5), (5, 0.2)])
-    x = sosfilt(butter(2, 2500, fs=SR, output="sos"), np.concatenate([x, x]))[n:]
-    rng = np.random.default_rng(3)
-    cz = rng.standard_normal(n) * (rng.random(n) < 0.002)
-    cz = sosfilt(butter(2, [3000, 9000], "bandpass", fs=SR, output="sos"), np.concatenate([cz, cz]))[n:]
-    y = x / np.abs(x).max() * 0.35 + cz * 0.4
-    return y * 0.8 / np.abs(y).max()
-
-
-def kivilcim(tohum):
-    rng = np.random.default_rng(tohum)
-    sure = rng.uniform(0.25, 0.45)
-    n = int(sure * SR)
-    t = np.arange(n) / SR
-    x = np.zeros(n)
-    for _ in range(rng.integers(6, 14)):
-        b = int(rng.uniform(0, sure * 0.7) * SR)
-        m = int(rng.uniform(0.002, 0.02) * SR)
-        x[b:b + m] += rng.standard_normal(min(m, n - b)) * rng.uniform(0.4, 1.0)
-    vz = np.sign(np.sin(2 * np.pi * 120 * t)) * np.exp(-t * 14) * 0.25
-    x = sosfilt(butter(2, 1800, "highpass", fs=SR, output="sos"), x) + vz
-    return x * 0.85 / np.abs(x).max()
-
-
-def kepenk_tikirti():
-    """kepenk açılırken metal tırtıklı sürtünme (1.4 sn)"""
-    rng = np.random.default_rng(8)
-    sure = 1.4
-    n = int(sure * SR)
-    t = np.arange(n) / SR
-    x = np.zeros(n)
-    hiz = 14 + 10 * t
-    faz = np.cumsum(hiz) / SR
-    tik = np.diff(np.floor(faz), prepend=0) > 0
-    for i in np.nonzero(tik)[0]:
-        m = int(0.03 * SR)
-        k = np.arange(min(m, n - i)) / SR
-        f = rng.uniform(900, 1500)
-        x[i:i + len(k)] += np.sin(2 * np.pi * f * k) * np.exp(-k * 120) * rng.uniform(0.5, 1)
-    g = sosfilt(butter(2, [200, 1200], "bandpass", fs=SR, output="sos"), rng.standard_normal(n)) * 0.25
-    x += g
-    x *= np.minimum(1, t / 0.05) * np.minimum(1, (sure - t) / 0.25)
-    return x * 0.85 / np.abs(x).max()
 
 
 def hepsi(sec=None):
@@ -552,21 +385,7 @@ def hepsi(sec=None):
         "level_02": lambda: kaydet("level_02", p_bolum2(), MUZIK),
         "level_03": lambda: kaydet("level_03", p_bolum3(), MUZIK),
         "level_04": lambda: kaydet("level_04", p_bolum4(), MUZIK),
-        "level_05": lambda: (kaydet("level_05", p_bolum5(), MUZIK), kaydet("level_05_dalga", dalga(), ORTAM)),
-        "efekt2": lambda: (
-            kaydet("tren", tren_dongu(), DONGU),
-            kaydet("ocak", ocak_dongu(), DONGU),
-            kaydet("bant", bant_dongu(), DONGU),
-            kaydet("vardiya_1", vardiya(), EFEKT),
-            [kaydet(f"yildirim_{i + 1}", yildirim(20 + i), EFEKT) for i in range(2)],
-            kaydet("level_04_ruzgar", ruzgar(), ORTAM),
-        ),
-        "efekt": lambda: (
-            kaydet("yukselis_1", yukselis(), EFEKT),
-            kaydet("lamba_vizilti_1", lamba_vizilti(), EFEKT),
-            [kaydet(f"kivilcim_{i + 1}", kivilcim(i), EFEKT) for i in range(3)],
-            kaydet("kepenk_1", kepenk_tikirti(), EFEKT),
-        ),
+        "level_05": lambda: kaydet("level_05", p_bolum5(), MUZIK),
     }
     for ad, f in isler.items():
         if sec is None or ad in sec:
