@@ -313,6 +313,11 @@ func _to_liquid() -> void:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-40, -10)), Vector2(randf_range(-90, 90), randf_range(-120, 0)), randf_range(1.5, 3.5))
 	form_changed.emit(true)
 
+## Dış etkiyle anında buharlaşma (şimşek). Yalnız sıvıyken.
+func vaporize_now() -> void:
+	if form == Form.LIQUID:
+		_to_gas()
+
 ## Dış etkiyle anında erime (pres). Zaten sıvıysa bir şey yapmaz.
 func melt_now() -> void:
 	if form == Form.SOLID:
@@ -555,7 +560,11 @@ func _update_camera(delta: float) -> void:
 	if not is_on_floor() and velocity.y > 250.0:
 		look.y = clampf((velocity.y - 250.0) * 0.12, 0.0, 70.0)
 	_cam_off = _cam_off.lerp(look, 1.0 - exp(-2.2 * minf(delta, 0.1)))
-	_cam.offset = _cam_off
+	var sh := Vector2.ZERO
+	if Pal.shake > 0.01:
+		sh = Vector2(sin(_t * 61.0), sin(_t * 47.0 + 1.3)) * Pal.shake
+		Pal.shake = move_toward(Pal.shake, 0.0, delta * 5.0)
+	_cam.offset = _cam_off + sh
 
 ## Damla ve buhar: dünya koordinatında (üst düzey düğüm).
 func _draw_fx() -> void:

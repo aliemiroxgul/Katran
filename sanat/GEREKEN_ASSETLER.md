@@ -1,0 +1,48 @@
+# Üretilecek sanat (Bölüm 2 revizesi → Bölüm 5)
+
+Oyun bu dosyaları **bulamazsa kendi prosedürel çizimine döner**: hepsi isteğe bağlı, oyun şu an onlarsız çalışır.
+Bir dosya doğru adla `sanat/` altına konduğu an oyun onu kullanır (kod değişikliği gerekmez).
+
+Ortak kurallar (mevcut hattın aynısı, bkz. `sanat/codex_metro/istem.txt`):
+- Codex / GPT görüntü, **düz #00FF00 yeşil fon**, `sanat/araclar/kes.py` ile keylenip kesilir.
+- Mürekkep-guaş film-noir, **tam gri** (renk yok), pixel art değil, 3D değil, yazı/logo yok.
+- Düz yan görünüş (ortografik), sahnede gölge yok.
+- Her klasördeki `istem.txt` hazır istemdir: `powershell -File sanat/araclar/codex_tek.ps1 sanat/<klasör>`.
+
+Sütunlar: **Dosya** = `sanat/` altındaki yol · **Oran** = genişlik:yükseklik (oyun genişliğe göre ölçekler) ·
+**Kullanıldığı yer** = hangi script/düğüm okuyor.
+
+## Bölüm 2 revizesi — `sanat/codex_bolum2/`
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/metro_vagon.png` | 3:1 | Boş eski metro vagonu, yan görünüş, kapılar kapalı, pencereler **boş/şeffaf değil koyu gri** (oyun ışığı kendisi ekler) | `metro_train.gd` (Train) |
+| `doku/tunel.png` | yatay dikişsiz, ~2:1 | Tünel oyuğunun iç duvarı: islenmiş beton kemer kaburgaları, kablo rafı | `metro_train.gd` |
+
+## Bölüm 3 — döküm fabrikası — `sanat/codex_bolum3/` (prop) + `sanat/codex_bolum3_doku/` (doku)
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/ocak.png` | 4:3 | Döküm ocağı: tuğla kaplı çelik gövde, **ağzı üst ortada** (açık, kor rengi yok, gri), önde dökme kapak | `lamp.gd` fixture 5 (Furnace) |
+| `kare/disli.png` | 1:1 | Büyük çelik dişli çark, **tam ortalı** (oyun döndürür), 5 kollu | `decor.gd` spin (Gear1-3) |
+| `kare/pota.png` | 1:0.9 | Erimiş metal potası (askı kulplu kova), üstte açık ağız | `decor.gd` smoke (Ladle) |
+| `kare/kalip.png` | 1:0.6 | Döküm kalıbı / külçe kasası, içinde soğuyan metal | `decor.gd` (Mold1-2) |
+| `kare/zincir.png` | 1:4 | Dikey sarkan vinç zinciri | `decor.gd` (Chain1-2) |
+| `kare/kanca.png` | 1:1.6 | Vinç kancası ve makara bloğu | `decor.gd` (Hook1-2) |
+| `kare/fabrika_pencere.png` | 1:1 | Kemerli, çelik kayıtlı yüksek fabrika penceresi, bazı camlar kırık, dışarısı karanlık gece + uzak baca siluetleri | `factory_back.gd` |
+| `doku/fabrika_duvar.png` | yatay dikişsiz ~2:1 | İsli fabrika tuğla duvarı, perçinli çelik kolon izleri | `factory_back.gd` |
+| `doku/celik.png` | yatay dikişsiz ~4:1 | Perçinli çelik sac zemin / kat döşemesi (kenarı açık) | `block.gd` style 8 "Celik" |
+| `doku/bant.png` | yatay dikişsiz ~8:1 | Taşıyıcı bandın lastik paletleri (yan görünüş, ince şerit) | `block.gd` style 7 "Bant" (kayarak akar) |
+
+## Bölüm 4 — fırtınalı çatılar — `sanat/codex_bolum4/`
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/su_deposu.png` | 2:3 | Ahşap su deposu: konik çatılı fıçı, 4 çelik ayak + çapraz destek, **ayakların arası boş** (oyuncu altına sığınır; tank gövdesi dokunun üst ~%55'i) | `decor.gd` (Tank, Tank2) |
+| `kare/tente.png` | 3:1 | Çizgili kumaş sundurma, fistolu ön kenar | `decor.gd` (Tente1-6) — çarpışmayı altındaki ince çelik blok verir |
+| `kare/klima.png` | 1:0.7 | Çatı klima ünitesi, yuvarlak pervane ızgarası | `decor.gd` (Ac1-2) |
+| `kare/anten.png` | 1:2.6 | TV anteni direği, 4 yatay kol | `decor.gd` (Ant1) |
+| `kare/paratoner.png` | 1:4 | Paratoner: ince sivri çubuk, küçük taban, iki gergi teli | `decor.gd` (Rod, pano direkleri) |
+| `kare/baca.png` | 1:2.2 | Tuğla baca, metal şapka, tepesi isli | `decor.gd` smoke (Chim1-3) |
+
+Not: tabelalar (`OTEL`) yazı olarak çizilir, görsel gerekmez. Arka plan şehir `doku/sehir` mevcut.

@@ -48,3 +48,30 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 - Işık merdiveni: üst üste ızgaralar, her birinin altında kafesli lamba; gaz sütun boyunca çıkar.
 - Yeni sanat (Codex gpt-6.3-astra): `sanat/codex_metro` (kafes lamba, projektör, şalter, kepenk,
   trafo), `sanat/anim_gaz` (6 karelik gaz bulutu). Referanslar: `referans/level2*`.
+
+### Bölüm 2 revizesi
+- Alt kattaki şalter bölümünde arka duvarda tünel oyuğu: arada bir boş metro treni geçer
+  (`metro_train.gd`), kamera hafifçe sarsılır (`Pal.add_shake`), tavandan toz dökülür.
+- Tavandaki düz siyah dolgu tuğla oldu; trafolardan buhar, alt katta tavan damlaları.
+- Çıkış: tavandaki ızgaradan inen yanıp sönen ışık sütunu yaratığı Bölüm 3'e taşır
+  (sonraki sahne yoksa `zones.gd` bölüm sonu kartına döner).
+- Üretilecek sanat: `sanat/GEREKEN_ASSETLER.md`.
+
+## Bölüm 3: döküm fabrikası (`scenes/level_03.tscn`)
+- **Vardiya lambaları** (`lamp.gd`: `cycle_on`, `cycle_off`, `cycle_phase`): düzenli yanar/söner;
+  yanmadan önce sönük kekeleyerek uyarır (uyarı eritmez).
+- **Taşıyıcı bant** (`block.gd` style 7, `belt_speed`): üstündeki katıyı ve sıvıyı taşır.
+- Pres sırası bandın üstünde: pres eritir, bant sıvıyı dar geçitten (24 px) geçirir.
+- **Ocak** (`lamp.gd` fixture 5, yukarı bakan ışık): ağzında eriyip buharlaşan gaz ızgaradan üst kata çıkar.
+- Üst kat: ters akan bant + vardiya lambaları, şalter projektörü söndürüp kepengi açar, çatı penceresinden ışık sütunu.
+- Yeni arka plan `factory_back.gd`; süslerde dönen dişli ve tüten pota (`decor.gd`: `spin`, `smoke`).
+  Sanatı gelmemiş süsler prosedürel yedek siluetle çizilir.
+
+## Bölüm 4: fırtınalı çatılar (`scenes/level_04.tscn`)
+- **Fırtına** (`storm.gd`): şimşek çakınca başının üstü açık yaratık KATI ise erir, SIVI ise buharlaşır.
+  Üstü kapalılık yukarı ışın atılarak bulunur (sundurma, su deposu, pano korur; ızgara korumaz).
+- Yağmur altında açıkta kalan sıvı kurumaz (katılaşmaz).
+- Şimşekten önce gök gürler (`city.gd`: `warn_time`, `strike_min/max`, `first_strike`): yer titrer,
+  bulutlarda sönük çakmalar, açıktaysan gövdende kıvılcım. `City.strike_id` her çakmada artar.
+- Bulmaca: paratonerin dibinde iki çakma bekle (eri, buharlaş), gaz balkon ızgarasından yüksek çatıya çıkar.
+- Pano altında sallanan ampul, yanıp sönen çatı lambaları, bulut aralığından inen ay ışığı -> Bölüm 5.

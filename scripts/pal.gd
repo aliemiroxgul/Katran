@@ -18,6 +18,12 @@ static func g(v: float, a: float = 1.0) -> Color:
 
 static var _cache := {}
 
+## Kamera sarsıntısı (piksel). Tren, pres gibi kaynaklar yükseltir; yaratığın kamerası okur ve söndürür.
+static var shake := 0.0
+
+static func add_shake(a: float) -> void:
+	shake = maxf(shake, a)
+
 ## Sanat dosyası yükler: "kare/kasa" -> res://sanat/kare/kasa.png. Yoksa null döner (çizim yedeğe düşer).
 static func tex(path: String) -> Texture2D:
 	if _cache.has(path):

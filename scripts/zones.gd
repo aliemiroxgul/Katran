@@ -27,8 +27,8 @@ func _on_enter(b: Node) -> void:
 		if b.respawn_point.distance_to(global_position) > 4.0:
 			Ses.cal("kontrol", global_position)
 		b.respawn_point = Vector2(global_position.x, global_position.y)
-	elif next_scene == "":
-		b.finish()
+	elif next_scene == "" or not ResourceLoader.exists(next_scene):
+		b.finish()   # sonraki bölüm henüz yoksa bölüm sonu kartı
 	else:
 		var beam := get_node_or_null(beam_path)
 		if beam and beam.has_method("hold_on"):
