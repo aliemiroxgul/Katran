@@ -51,7 +51,7 @@ func _draw() -> void:
 	if _t < 4.0:
 		var a := clampf(1.0 - (_t - 2.5) / 1.5, 0.0, 1.0)
 		draw_string(font, Vector2(0, sz.y * 0.42), "K A T R A N", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 54, Pal.g(1.4, a))
-		draw_string(font, Vector2(0, sz.y * 0.42 + 34), "ışık seni eritir", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 16, Pal.g(0.6, a))
+		draw_string(font, Vector2(0, sz.y * 0.42 + 34), "eri. süzül. geç.", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 16, Pal.g(0.6, a))
 
 	if _done_t >= 0.0:
 		var a := clampf(_done_t / 1.2, 0.0, 1.0)
