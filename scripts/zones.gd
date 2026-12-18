@@ -24,6 +24,8 @@ func _on_enter(b: Node) -> void:
 	if not (b is Creature):
 		return
 	if kind == 0:
+		if b.respawn_point.distance_to(global_position) > 4.0:
+			Ses.cal("kontrol", global_position)
 		b.respawn_point = Vector2(global_position.x, global_position.y)
 	elif next_scene == "":
 		b.finish()

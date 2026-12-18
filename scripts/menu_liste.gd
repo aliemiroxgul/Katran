@@ -1,0 +1,136 @@
+extends Control
+class_name MenuListe
+## Dikey menü listesi: klavye (W/S, oklar, Enter/Boşluk, A/D ayar, Esc geri) ve fare.
+## Öğe: {"yazi": "AYARLAR", "deger": "80", "kilitli": false}
+
+signal secildi(i: int)
+signal ayarlandi(i: int, yon: int)
+signal geri
+
+@export var yazi_boyu := 22
+@export var aralik := 46.0
+@export var hiza := HORIZONTAL_ALIGNMENT_LEFT
+## Sola hizalı listede ayar değerlerinin sütunu.
+@export var deger_x := 210.0
+
+var ogeler: Array = []
+var secili := 0
+var aktif := true
+var _bar_y := 0.0
+var _t := 0.0
+var _parla := 0.0
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_NONE
+
+func kur(liste: Array, ilk := 0) -> void:
+	ogeler = liste
+	secili = clampi(ilk, 0, maxi(ogeler.size() - 1, 0))
+	_bar_y = secili * aralik
+	_parla = 1.0
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	_t += delta
+	_bar_y = lerpf(_bar_y, secili * aralik, 1.0 - exp(-18.0 * delta))
+	_parla = maxf(0.0, _parla - delta * 3.0)
+	queue_redraw()
+
+func _tasi(yon: int) -> void:
+	if ogeler.is_empty():
+		return
+	secili = wrapi(secili + yon, 0, ogeler.size())
+	_parla = 1.0
+	Ses.cal("menu_gez")
+
+func _onayla() -> void:
+	if ogeler.is_empty():
+		return
+	if ogeler[secili].get("kilitli", false):
+		Ses.cal("menu_geri")
+		return
+	if ogeler[secili].has("deger"):
+		ayarlandi.emit(secili, 1)
+		Ses.cal("menu_gez")
+		return
+	Ses.cal("menu_onay")
+	secildi.emit(secili)
+
+func _input(e: InputEvent) -> void:
+	if not aktif or not is_visible_in_tree():
+		return
+	if e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_UP, KEY_W:
+				_tasi(-1)
+			KEY_DOWN, KEY_S:
+				_tasi(1)
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
+				_onayla()
+			KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D:
+				if not ogeler.is_empty() and ogeler[secili].has("deger"):
+					ayarlandi.emit(secili, -1 if e.keycode in [KEY_LEFT, KEY_A] else 1)
+					Ses.cal("menu_gez")
+			KEY_ESCAPE, KEY_BACKSPACE:
+				Ses.cal("menu_geri")
+				geri.emit()
+			_:
+				return
+		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseMotion:
+		var i := _oge_at(get_local_mouse_position())
+		if i >= 0 and i != secili:
+			secili = i
+			_parla = 1.0
+			Ses.cal("menu_gez")
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		var i := _oge_at(get_local_mouse_position())
+		if i >= 0:
+			secili = i
+			_onayla()
+			get_viewport().set_input_as_handled()
+
+func _oge_at(p: Vector2) -> int:
+	if p.x < -20 or p.x > size.x + 20:
+		return -1
+	var i := int(floor((p.y + aralik * 0.5) / aralik))
+	return i if i >= 0 and i < ogeler.size() else -1
+
+func _metin(o: Dictionary, sec: bool) -> String:
+	var yazi: String = o["yazi"]
+	if o.has("deger"):
+		yazi += "      " + ("<  %s  >" % o["deger"] if sec else str(o["deger"]))
+	return yazi
+
+func _draw() -> void:
+	var font := ThemeDB.fallback_font
+	var w := size.x
+	# seçim çizgisi: ince neon, nefes alır
+	if not ogeler.is_empty():
+		var y := _bar_y
+		var nefes := 0.85 + 0.15 * sin(_t * 3.0)
+		var bx := 0.0
+		if hiza != HORIZONTAL_ALIGNMENT_LEFT and secili < ogeler.size():
+			bx = w * 0.5 - font.get_string_size(_metin(ogeler[secili], true), HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu).x * 0.5
+		draw_line(Vector2(bx - 26, y), Vector2(bx - 12, y), Pal.g(Pal.NEON * nefes + _parla), 2.0, true)
+		draw_rect(Rect2(bx - 34, y - 3, 5, 6), Pal.g(Pal.NEON * nefes))
+	for i in ogeler.size():
+		var o: Dictionary = ogeler[i]
+		var y := i * aralik
+		var sec := i == secili
+		var kil: bool = o.get("kilitli", false)
+		var v := 0.52
+		if sec:
+			v = 1.25 + 0.25 * _parla
+		if kil:
+			v = 0.16 if not sec else 0.35
+		if o.has("deger") and hiza == HORIZONTAL_ALIGNMENT_LEFT:
+			# ayar: ad solda, değer sabit sütunda
+			draw_string(font, Vector2(0, y + yazi_boyu * 0.36), o["yazi"], hiza, -1, yazi_boyu, Pal.g(v))
+			var dv: String = ("<  %s  >" if sec else "   %s") % o["deger"]
+			draw_string(font, Vector2(deger_x, y + yazi_boyu * 0.36), dv, hiza, -1, yazi_boyu, Pal.g(v))
+		else:
+			draw_string(font, Vector2(0, y + yazi_boyu * 0.36), _metin(o, sec), hiza, w, yazi_boyu, Pal.g(v))
+		if kil:
+			draw_string(font, Vector2(0, y + yazi_boyu * 0.36 + 16), "kilitli", hiza, w, 11, Pal.g(0.2))

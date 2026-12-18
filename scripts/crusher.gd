@@ -101,6 +101,7 @@ func _squash_check(bottom_y: float) -> void:
 
 func _on_slam() -> void:
 	_slam = 1.0
+	Ses.cal("pres", global_position + Vector2(0, low_bottom))
 	for i in 14:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		_dust.append({"p": Vector2(side * width * 0.5, low_bottom + 12.0), "v": Vector2(side * randf_range(40, 150), randf_range(-60, -10)), "life": 1.0, "r": randf_range(2, 5)})

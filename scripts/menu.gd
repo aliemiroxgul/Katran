@@ -1,0 +1,147 @@
+extends Control
+## Ana menü: neon gibi tutuşan başlık, sayfalar (ana / bölümler / ayarlar).
+
+var _t := 0.0
+var _liste: MenuListe
+var _sayfa := "ana"
+var _harf_ac: Array[float] = []    # her harfin tutuşma zamanı
+var _harf_kiv: Array[float] = []
+var _menu_a := 0.0
+var _cam: Camera2D
+var _katran: Node
+
+const BASLIK := "K A T R A N"
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_liste = MenuListe.new()
+	add_child(_liste)
+	_liste.secildi.connect(_sec)
+	_liste.ayarlandi.connect(_ayar)
+	_liste.geri.connect(_geri)
+	_liste.aktif = false
+	for i in BASLIK.length():
+		_harf_ac.append(0.5 + i * 0.09 + randf_range(0.0, 0.25))
+		_harf_kiv.append(0.0)
+	_ana()
+	_cam = get_tree().current_scene.get_node_or_null("Kamera")
+	_katran = get_tree().current_scene.get_node_or_null("Dunya/Katran")
+	if _katran:
+		_katran.set("finished", true)   # menüde kontrol yok, sadece bekler
+
+func _ana(ilk := 0) -> void:
+	_sayfa = "ana"
+	var l: Array = []
+	var bl := Oyun.bolumler()
+	var son := clampi(Oyun.son_oynanan(), 0, maxi(bl.size() - 1, 0))
+	if Oyun.en_son() > 0 or son > 0:
+		l.append({"yazi": "DEVAM ET   ·   BÖLÜM %d" % (son + 1), "id": "devam"})
+	l.append({"yazi": "YENİ OYUN", "id": "yeni"})
+	l.append({"yazi": "BÖLÜMLER", "id": "bolum"})
+	l.append({"yazi": "AYARLAR", "id": "ayar"})
+	l.append({"yazi": "ÇIKIŞ", "id": "cik"})
+	_liste.kur(l, ilk)
+
+func _bolumler_sayfa() -> void:
+	_sayfa = "bolum"
+	var l: Array = []
+	var bl := Oyun.bolumler()
+	for i in bl.size():
+		l.append({"yazi": "BÖLÜM %d" % (i + 1), "kilitli": i > Oyun.en_son(), "yol": bl[i]})
+	l.append({"yazi": "GERİ", "id": "geri"})
+	_liste.kur(l, clampi(Oyun.son_oynanan(), 0, l.size() - 1))
+
+func _sec(i: int) -> void:
+	var o: Dictionary = _liste.ogeler[i]
+	match _sayfa:
+		"ana":
+			match o.get("id"):
+				"devam":
+					_basla(Oyun.bolumler()[clampi(Oyun.son_oynanan(), 0, Oyun.bolumler().size() - 1)])
+				"yeni":
+					_basla(Oyun.bolumler()[0])
+				"bolum":
+					_bolumler_sayfa()
+				"ayar":
+					_sayfa = "ayar"
+					_liste.kur(Oyun.ayar_ogeleri())
+				"cik":
+					get_tree().quit()
+		"bolum":
+			if o.has("yol"):
+				_basla(o["yol"])
+			else:
+				_geri()
+		"ayar":
+			if i == 4:
+				_geri()
+
+func _ayar(i: int, yon: int) -> void:
+	Oyun.ayar_degistir(i, yon)
+	_liste.kur(Oyun.ayar_ogeleri(), i)
+
+func _geri() -> void:
+	if _sayfa == "bolum":
+		_ana(2 if _liste.ogeler.size() > 0 and Oyun.en_son() + Oyun.son_oynanan() > 0 else 1)
+	elif _sayfa == "ayar":
+		_ana(3 if Oyun.en_son() + Oyun.son_oynanan() > 0 else 2)
+
+func _basla(yol: String) -> void:
+	_liste.aktif = false
+	Oyun.git(yol, 1.4)
+
+func _process(delta: float) -> void:
+	_t += delta
+	for i in _harf_ac.size():
+		# tutuşurken kısa kısa çakar
+		var d := _t - _harf_ac[i]
+		if d > 0.0 and d < 0.35 and randf() < delta * 30.0:
+			_harf_kiv[i] = randf_range(0.1, 1.0)
+			if randf() < 0.25 and BASLIK[i] != " ":
+				Ses.cal("kivilcim", null, -10.0, 0.2)
+		elif d >= 0.35:
+			_harf_kiv[i] = 1.0
+		# arada bir tek harf kekeler
+		if d > 3.0 and randf() < delta * 0.05:
+			_harf_ac[i] = _t
+	if _t > 1.6:
+		_menu_a = move_toward(_menu_a, 1.0, delta * 1.5)
+		_liste.aktif = _menu_a > 0.6 and not Oyun.gecis_var()
+	var sz := size
+	_liste.size = Vector2(minf(520.0, sz.x * 0.45), 300)
+	_liste.position = Vector2(sz.x * 0.09 + 40, sz.y * 0.52)
+	_liste.modulate.a = _menu_a
+	if _cam:
+		_cam.offset = Vector2(sin(_t * 0.13) * 14.0, sin(_t * 0.09 + 1.0) * 6.0)
+	queue_redraw()
+
+func _draw() -> void:
+	var font := ThemeDB.fallback_font
+	var sz := size
+	var x0 := sz.x * 0.09
+	var y0 := sz.y * 0.36
+	# sol taraf: yazılar okunsun diye yumuşak karartma
+	var kar := Color(0, 0, 0, 0.62)
+	var yok := Color(0, 0, 0, 0.0)
+	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(sz.x * 0.52, 0), Vector2(sz.x * 0.52, sz.y), Vector2(0, sz.y)]),
+		PackedColorArray([kar, yok, yok, kar]))
+	# başlık: harf harf tutuşan neon
+	var x := x0
+	for i in BASLIK.length():
+		var ch := BASLIK[i]
+		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 78).x
+		var k := _harf_kiv[i] if _t >= _harf_ac[i] else 0.0
+		if k > 0.0:
+			draw_string(font, Vector2(x, y0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 78, Pal.g(0.08 + 1.5 * k))
+		else:
+			draw_string(font, Vector2(x, y0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 78, Pal.g(0.06))
+		x += w
+	var sa := clampf((_t - 1.4) / 1.0, 0.0, 1.0)
+	draw_string(font, Vector2(x0 + 4, y0 + 40), "ışıkta eriyen bir şey.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Pal.g(0.7, sa))
+	draw_line(Vector2(x0 + 4, y0 + 62), Vector2(x0 + 4 + 260.0 * sa, y0 + 62), Pal.g(0.35, sa), 1.0)
+	var baslik: String = {"bolum": "BÖLÜMLER", "ayar": "AYARLAR"}.get(_sayfa, "")
+	if baslik != "":
+		draw_string(font, Vector2(x0 + 40, sz.y * 0.52 - 46), baslik, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.45, _menu_a))
+	draw_string(font, Vector2(x0 + 4, sz.y - 34), "↑↓ seç      ENTER onayla      ← → ayarla      ESC geri", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.45, _menu_a))
+	draw_string(font, Vector2(0, sz.y - 34), "müzik: sentez  ·  sesler: CC0  ", HORIZONTAL_ALIGNMENT_RIGHT, sz.x - 30, 11, Pal.g(0.3, _menu_a))

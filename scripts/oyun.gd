@@ -1,0 +1,226 @@
+extends CanvasLayer
+class_name Oyun
+## Oyun genel durumu (autoload "OyunSistemi"): ilerleme, ayarlar, sahne geçişi (kararma), Esc duraklatma menüsü.
+## Bölümler otomatik bulunur: res://scenes/level_NN.tscn. Yeni bölüm için sahne dosyası eklemek yeter.
+
+const AYAR := "user://ayar.cfg"
+const MENU := "res://scenes/menu.tscn"
+
+static var _i: Oyun
+
+var _kara := 0.0
+var _gecis := false
+var _duraklat: Control
+var _liste: MenuListe
+var _sayfa := ""
+var _sahne: Node
+
+func _ready() -> void:
+	_i = self
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_duraklat = Control.new()
+	_duraklat.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_duraklat.mouse_filter = Control.MOUSE_FILTER_STOP
+	_duraklat.visible = false
+	_duraklat.draw.connect(_ciz_duraklat)
+	add_child(_duraklat)
+	_liste = MenuListe.new()
+	_liste.hiza = HORIZONTAL_ALIGNMENT_CENTER
+	_duraklat.add_child(_liste)
+	_liste.secildi.connect(_duraklat_sec)
+	_liste.ayarlandi.connect(_ayar_degis)
+	_liste.geri.connect(_duraklat_geri)
+	var ort := Control.new()   # kararma perdesi en üstte
+	ort.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ort.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ort.draw.connect(_ciz_perde.bind(ort))
+	ort.name = "Perde"
+	add_child(ort)
+
+func _exit_tree() -> void:
+	_i = null
+
+func _process(_delta: float) -> void:
+	var s := get_tree().current_scene
+	if s != _sahne and s != null:
+		_sahne = s
+		var i := bolumler().find(s.scene_file_path)
+		if i >= 0:
+			_ayar_yaz("ilerleme", "en_son", maxi(int(_ayar_oku("ilerleme", "en_son", 0)), i))
+			_ayar_yaz("ilerleme", "son_oynanan", i)
+	get_node("Perde").queue_redraw()
+	if _duraklat.visible:
+		var sz := get_viewport().get_visible_rect().size
+		_liste.size = Vector2(sz.x, 300)
+		_liste.position = Vector2(0, sz.y * 0.42)
+		_duraklat.queue_redraw()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_P):
+		if not _duraklat.visible and _oyunda():
+			_ac_duraklat()
+			get_viewport().set_input_as_handled()
+
+func _oyunda() -> bool:
+	var s := get_tree().current_scene
+	return s != null and s.scene_file_path.get_file().begins_with("level_") and not _gecis
+
+# ------------------------------------------------------------------ statik arayüz
+
+## Bölüm sahneleri, sıralı.
+static func bolumler() -> PackedStringArray:
+	var r := PackedStringArray()
+	for f in ResourceLoader.list_directory("res://scenes"):
+		if f.begins_with("level_") and f.ends_with(".tscn"):
+			r.append("res://scenes/" + f)
+	r.sort()
+	return r
+
+static func gecis_var() -> bool:
+	return _i != null and _i._gecis
+
+static func en_son() -> int:
+	return int(_ayar_oku("ilerleme", "en_son", 0))
+
+static func son_oynanan() -> int:
+	return int(_ayar_oku("ilerleme", "son_oynanan", 0))
+
+## Kararıp sahne değiştirir.
+static func git(yol: String, sure := 0.6) -> void:
+	if _i == null:
+		Engine.get_main_loop().change_scene_to_file(yol)
+		return
+	_i._git(yol, sure)
+
+static func ses_seviye(bus: String) -> float:
+	return float(_ayar_oku("ses", bus, {"Muzik": 0.75, "Ortam": 0.85, "Efekt": 0.9}.get(bus, 1.0)))
+
+static func ses_ayarla(bus: String, v: float) -> void:
+	v = clampf(snappedf(v, 0.05), 0.0, 1.0)
+	_ayar_yaz("ses", bus, v)
+	var i := AudioServer.get_bus_index(bus)
+	if i >= 0:
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+		AudioServer.set_bus_mute(i, v <= 0.001)
+
+static func tam_ekran() -> bool:
+	return bool(_ayar_oku("ekran", "tam", false))
+
+static func tam_ekran_ayarla(on: bool) -> void:
+	_ayar_yaz("ekran", "tam", on)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+
+static func ayarlari_uygula() -> void:
+	for b in ["Muzik", "Ortam", "Efekt"]:
+		ses_ayarla(b, ses_seviye(b))
+	if tam_ekran() and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+## Ayar sayfası öğeleri: ana menü ve duraklatma menüsü aynı listeyi kullanır.
+static func ayar_ogeleri() -> Array:
+	return [
+		{"yazi": "MÜZİK", "deger": "%d" % roundi(ses_seviye("Muzik") * 100)},
+		{"yazi": "ORTAM", "deger": "%d" % roundi(ses_seviye("Ortam") * 100)},
+		{"yazi": "EFEKT", "deger": "%d" % roundi(ses_seviye("Efekt") * 100)},
+		{"yazi": "TAM EKRAN", "deger": "AÇIK" if tam_ekran() else "KAPALI"},
+		{"yazi": "GERİ"},
+	]
+
+## Ayar sayfasında i. öğe yon kadar değişti.
+static func ayar_degistir(i: int, yon: int) -> void:
+	match i:
+		0, 1, 2:
+			var b: String = ["Muzik", "Ortam", "Efekt"][i]
+			ses_ayarla(b, ses_seviye(b) + 0.05 * yon)
+		3:
+			tam_ekran_ayarla(not tam_ekran())
+
+static func _cfg() -> ConfigFile:
+	var c := ConfigFile.new()
+	c.load(AYAR)
+	return c
+
+static func _ayar_oku(bol: String, ad: String, vars):
+	return _cfg().get_value(bol, ad, vars)
+
+static func _ayar_yaz(bol: String, ad: String, v) -> void:
+	var c := _cfg()
+	c.set_value(bol, ad, v)
+	c.save(AYAR)
+
+# ------------------------------------------------------------------ geçiş
+
+func _ciz_perde(ort: Control) -> void:
+	if _kara > 0.0:
+		ort.draw_rect(Rect2(Vector2.ZERO, ort.size), Color(0, 0, 0, _kara))
+
+func _git(yol: String, sure: float) -> void:
+	if _gecis:
+		return
+	_gecis = true
+	var tw := create_tween()
+	tw.tween_property(self, "_kara", 1.0, sure * 0.5)
+	await tw.finished
+	get_tree().paused = false
+	_duraklat.visible = false
+	get_tree().change_scene_to_file(yol)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var tw2 := create_tween()
+	tw2.tween_property(self, "_kara", 0.0, sure)
+	await tw2.finished
+	_gecis = false
+
+# ------------------------------------------------------------------ duraklatma
+
+func _ac_duraklat() -> void:
+	get_tree().paused = true
+	_duraklat.visible = true
+	_sayfa = "ana"
+	_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BÖLÜMÜ YENİDEN BAŞLAT"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}])
+	Ses.cal("menu_geri")
+
+func _kapat_duraklat() -> void:
+	_duraklat.visible = false
+	get_tree().paused = false
+
+func _duraklat_sec(i: int) -> void:
+	if _sayfa == "ayar":
+		if i == 4:
+			_duraklat_geri()
+		return
+	match i:
+		0:
+			_kapat_duraklat()
+		1:
+			_kapat_duraklat()
+			var p := get_tree().get_first_node_in_group("player")
+			if p and p.has_method("respawn"):
+				p.respawn()
+		2:
+			git(get_tree().current_scene.scene_file_path)
+		3:
+			_sayfa = "ayar"
+			_liste.kur(ayar_ogeleri())
+		4:
+			git(MENU)
+
+func _ayar_degis(i: int, yon: int) -> void:
+	ayar_degistir(i, yon)
+	_liste.kur(ayar_ogeleri(), i)
+
+func _duraklat_geri() -> void:
+	if _sayfa == "ayar":
+		_sayfa = "ana"
+		_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BÖLÜMÜ YENİDEN BAŞLAT"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}], 3)
+	else:
+		_kapat_duraklat()
+
+func _ciz_duraklat() -> void:
+	var sz := _duraklat.size
+	_duraklat.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.78))
+	var font := ThemeDB.fallback_font
+	_duraklat.draw_string(font, Vector2(0, sz.y * 0.3), "DURAKLATILDI" if _sayfa == "ana" else "AYARLAR", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 30, Pal.g(1.3))
+	_duraklat.draw_line(Vector2(sz.x * 0.5 - 60, sz.y * 0.3 + 18), Vector2(sz.x * 0.5 + 60, sz.y * 0.3 + 18), Pal.g(0.4), 1.0)
+	_duraklat.draw_string(font, Vector2(0, sz.y - 40), "↑↓ seç     ENTER onayla     ← → ayarla     ESC geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 13, Pal.g(0.35))

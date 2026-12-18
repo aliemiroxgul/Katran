@@ -37,6 +37,7 @@ func open() -> void:
 	if opened:
 		return
 	opened = true
+	Ses.cal("kepenk" if "kepenk" in art else "kapi", global_position + size * 0.5)
 	var tw := create_tween()
 	tw.tween_property(self, "open_amount", 0.97, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 

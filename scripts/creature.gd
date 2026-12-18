@@ -53,6 +53,7 @@ var _shape: RectangleShape2D
 var _col: CollisionShape2D
 var _t := 0.0
 var _walk := 0.0
+var _adim := 0.0
 var _melt_vis := 0.0
 var _squash := 0.0
 var _blink_t := 3.0
@@ -195,6 +196,7 @@ func _physics_process(delta: float) -> void:
 	if form == Form.SOLID and _jump_buf > 0.0 and _coyote > 0.0:
 		velocity.y = jump_velocity * lerpf(1.0, 0.8, heat)
 		_jump_buf = 0.0
+		Ses.cal("zipla", global_position)
 		if _v2:
 			_play(["ziplamab_0"], 22.0)
 		_coyote = 0.0
@@ -213,6 +215,11 @@ func _physics_process(delta: float) -> void:
 		_fall_v = 0.0
 	if is_on_floor():
 		_air_t = 0.0
+		if form != Form.GAS:
+			_adim += absf(velocity.x) * delta
+			if _adim > (52.0 if form == Form.SOLID else 72.0):
+				_adim = 0.0
+				Ses.cal("adim" if form == Form.SOLID else "sivi_adim", global_position)
 	_was_floor = is_on_floor()
 	if global_position.y > 1400.0:
 		respawn()
@@ -261,6 +268,7 @@ func _to_gas() -> void:
 	collision_mask = MASK_LIQUID
 	velocity.y = -60.0
 	_seq = []
+	Ses.cal("gaz", global_position)
 	for i in 12:
 		_steam.append({"p": global_position + Vector2(randf_range(-20, 20), randf_range(-14, 0)),
 			"v": Vector2(randf_range(-30, 30), randf_range(-80, -30)), "life": 1.0, "r": randf_range(3.0, 6.0)})
@@ -288,6 +296,7 @@ func _condense() -> void:
 		_apply_shape(LIQUID_SIZE)
 		collision_mask = MASK_LIQUID
 		form_changed.emit(true)
+		Ses.cal("yogus", global_position)
 	for i in 10:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-30, -6)), Vector2(randf_range(-60, 60), randf_range(-40, 40)), randf_range(1.2, 2.6))
 
@@ -298,6 +307,7 @@ func _to_liquid() -> void:
 	_apply_shape(LIQUID_SIZE)
 	collision_mask = MASK_LIQUID
 	_play(["erime_1", "erime_2", "erime_3", "erime_4", "erime_5"], 12.0)
+	Ses.cal("eri", global_position)
 	_sq_v += 3.0
 	for i in 14:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-40, -10)), Vector2(randf_range(-90, 90), randf_range(-120, 0)), randf_range(1.5, 3.5))
@@ -325,10 +335,13 @@ func _try_solid() -> bool:
 	_squash = 0.8
 	_sq_v -= 3.5      # yükselirken uzar, sonra yaylanıp oturur
 	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 14.0)
+	Ses.cal("katilas", global_position)
 	form_changed.emit(false)
 	return true
 
 func _on_land() -> void:
+	if _fall_v > 160.0 and form != Form.GAS:
+		Ses.cal("inis" if form == Form.SOLID else "inis_sivi", global_position, lerpf(-10.0, 0.0, clampf((_fall_v - 160.0) / 700.0, 0.0, 1.0)))
 	# düşüş hızına göre jöle gibi basılıp yaylanma
 	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0)
 	if not _v2:
@@ -402,6 +415,7 @@ func _frame_v2(moving: bool) -> String:
 
 func respawn() -> void:
 	global_position = respawn_point
+	Ses.cal("geri", respawn_point)
 	velocity = Vector2.ZERO
 	form = Form.SOLID
 	heat = 0.0
@@ -434,6 +448,7 @@ func ascend(beam_x: float) -> void:
 		heat = 0.0
 		_apply_shape(SOLID_SIZE)
 	_col.set_deferred("disabled", true)
+	Ses.cal("yukselis")
 	velocity = Vector2.ZERO
 	_sq_v -= 3.0
 	finish()
@@ -520,6 +535,8 @@ func _update_fx(delta: float) -> void:
 			# yere değen damla küçük bir leke olup söner
 			d["p"] = Vector2(d["p"].x, d["floor"])
 			d["landed"] = true
+			if d["r"] > 2.0 and randf() < 0.3:
+				Ses.cal("damla", d["p"], -4.0, 0.25)
 			d["life"] = minf(d["life"], 0.35)
 	if not _drips.is_empty() and _drips.any(func(d): return d["life"] <= 0.0):
 		_drips = _drips.filter(func(d): return d["life"] > 0.0)

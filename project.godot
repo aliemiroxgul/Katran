@@ -5,8 +5,13 @@ config_version=5
 
 config/name="Katran"
 config/description="Işıkta eriyen siyah bir yaratık. 2D parkur prototipi."
-run/main_scene="res://scenes/level_01.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+OyunSistemi="*res://scripts/oyun.gd"
+SesSistemi="*res://scripts/ses.gd"
 
 [display]
 

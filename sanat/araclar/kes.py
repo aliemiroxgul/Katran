@@ -6,13 +6,13 @@ Kullanım:
   python -I kes.py parca <girdi.png> <ad1,ad2,...>            # prop sheet: bağlı bileşenler, okuma sırası
   python -I kes.py sira  <girdi.png> <ad:n,ad:n,...> [olcu]   # çok sıralı animasyon: sıra başına bir ad,
                                                               # kütle merkezine hizalı, ortak taban; olcu.json'a boy yazar
-Çıktılar D:\\Katran\\sanat\\kare altına yazılır.
+Çıktılar bu repodaki sanat/kare altına yazılır.
 """
 import sys, pathlib
 import numpy as np, cv2
 from PIL import Image
 
-OUT = pathlib.Path(r"D:\Katran\sanat\kare")
+OUT = pathlib.Path(__file__).resolve().parents[1] / "kare"   # bu repo (ya da worktree) içindeki sanat/kare
 OUT.mkdir(parents=True, exist_ok=True)
 
 def key(path):
