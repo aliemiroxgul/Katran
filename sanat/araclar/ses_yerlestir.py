@@ -57,6 +57,9 @@ ORTAM = {
     "level_02_metro": "x_sci-fi-sfx/loop_ambient_01.ogg",
     "level_02_makine": "x_sfx_100_v2/sfx100v2_loop_machine_01.ogg",
     "menu_yagmur": "x_Rain_OGG/4.ogg",
+    "level_03_fabrika": "x_sci-fi-sfx/loop_machine_01.ogg",
+    "level_03_derin": "x_sfx_100_v2/sfx100v2_loop_ambient_03.ogg",
+    "level_04_yagmur": "x_Rain_OGG/2.ogg",
 }
 # nesnelere bağlanan konumlu döngüler
 DONGU = {

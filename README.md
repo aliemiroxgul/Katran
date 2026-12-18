@@ -75,3 +75,30 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
   bulutlarda sönük çakmalar, açıktaysan gövdende kıvılcım. `City.strike_id` her çakmada artar.
 - Bulmaca: paratonerin dibinde iki çakma bekle (eri, buharlaş), gaz balkon ızgarasından yüksek çatıya çıkar.
 - Pano altında sallanan ampul, yanıp sönen çatı lambaları, bulut aralığından inen ay ışığı -> Bölüm 5.
+
+## Ana menü, duraklatma, ilerleme
+- Oyun `scenes/menu.tscn` ile açılır: Devam / Yeni oyun / Bölümler / Ayarlar / Çıkış.
+- **Bölümler kendiliğinden bulunur:** `scenes/level_NN.tscn` adlı her sahne listeye girer, sırası addan gelir.
+  Yeni bölüm için sahne dosyası eklemek yeter. Açılan en ileri bölüm `user://ayar.cfg` içinde tutulur.
+- Bölüm içinde **Esc / P**: duraklatma (devam, son noktaya dön, yeniden başlat, ayarlar, ana menü).
+- `scripts/oyun.gd` (autoload `OyunSistemi`): `Oyun.git(yol)` kararıp sahne değiştirir.
+
+## Ses (`scripts/ses.gd`, autoload `SesSistemi`)
+Kod değişmeden yeni bölümde çalışır, dosya adı yeter:
+- `ses/muzik/<sahne>.ogg`: sahne dosyasıyla aynı ad (`level_05.tscn` -> `level_05.ogg`). Yoksa önceki müzik sürer.
+- `ses/ortam/<sahne>_*.ogg`: o sahnede döngüde çalan ortam sesleri (yağmur, makine...).
+  Adında `yagmur` geçen varsa şimşekten sonra gök gürler.
+- Konumlu döngüler kendiliğinden bağlanır: yanan lamba vızıltısı, `fixture 5` ocak, `art` içinde `trafo` olan Decor,
+  SteamVent buhar, Solvent kaynama, `style 7` bant, MetroTrain tren. Başka bir düğüme döngü için
+  meta ekle: `ses_dongu = "trafo"` (dosya `ses/dongu/<ad>.ogg`).
+- Efekt: `Ses.cal("ad", global_position)` -> `ses/efekt/ad_1.ogg, ad_2.ogg...` içinden rastgele biri.
+  Editörde ve @tool scriptlerde güvenli. Taban seviyeler `Ses.VAR_DB`.
+- Vardiya lambası yanınca kontaktör sesi; fırtına uyarısında uzak gürleme, çakınca yakın yıldırım.
+- Müzik ve sentez efektler Python ile üretilir (dikişsiz döngü): `python sanat/araclar/ses_uret.py [level_05 ...]`.
+  Yeni bölüm müziği için `ses_uret.py`'ye bir `p_bolumN()` ekle. İndirilen CC0 sesler: `ses/KAYNAKLAR.md`.
+
+## Dal takibi ve asset istekleri
+- Yeni bölüm dalında üretilecek sanat `sanat/GEREKEN_ASSETLER.md` tablosuna yazılır
+  (ilk sütun `kare/ad.png` gibi `sanat/` altındaki yol) ve her klasöre `istem.txt` + `refs.txt` konur.
+- `python sanat/araclar/dal_kontrol.py`: yeni/güncellenen dalları ve dalda dosyası henüz olmayan istekleri listeler.
+  Dosya dala girince istek kendiliğinden kapanır.

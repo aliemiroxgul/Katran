@@ -16,8 +16,10 @@ const VAR_DB := {   # efekt adına göre temel ses seviyesi
 	"eri": -6.0, "katilas": -8.0, "gaz": -8.0, "yogus": -10.0, "kol": -5.0, "salter": -6.0,
 	"kapi": -5.0, "kepenk": -6.0, "pres": -3.0, "kontrol": -12.0, "geri": -10.0, "kivilcim": -14.0,
 	"menu_gez": -10.0, "menu_onay": -6.0, "menu_geri": -8.0, "gok_gurultu": -12.0, "yukselis": -5.0,
+	"vardiya": -9.0, "yildirim": -3.0,
 }
-const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozucu": -12.0}
+const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozucu": -12.0,
+	"tren": -3.0, "ocak": -9.0, "bant": -17.0}
 
 static var _i: Ses
 
@@ -30,7 +32,9 @@ var _muzik_ad := ""
 var _ortam: Array[AudioStreamPlayer] = []
 var _sahne: Node
 var _baglilar: Array = []     # [nesne, oynatıcı, tür]
-var _flash_eski := 0.0
+var _strike_eski := 0
+var _uyari_eski := 0.0
+var _son_uyari := -100.0
 var _yagmurlu := false
 
 func _ready() -> void:
@@ -210,20 +214,36 @@ func _process(_delta: float) -> void:
 		_muzik_gec(ad, 2.5)
 		_ortam_gec(ad)
 		_baglilar.clear()
+		_strike_eski = City.strike_id
 		_bagla.call_deferred(s)
 	_dongu_guncelle()
-	# yıldırım çakınca birazdan gök gürler
-	var fl: float = City.flash
-	if _yagmurlu and fl > 0.5 and _flash_eski <= 0.5:
-		get_tree().create_timer(randf_range(0.6, 2.2)).timeout.connect(func(): _cal("gok_gurultu", null, randf_range(-4.0, 0.0), 0.1))
-	_flash_eski = fl
+	# fırtına: uyarı başlarken uzaktan gürler; uyarıdan sonra çakarsa yakına düşer, yoksa birazdan uzakta gürler
+	var simdi := Time.get_ticks_msec() / 1000.0
+	if City.warn > 0.0 and _uyari_eski <= 0.0:
+		_cal("gok_gurultu", null, -3.0, 0.1)
+		_son_uyari = simdi
+	if City.warn > 0.0:
+		_son_uyari = simdi
+	_uyari_eski = City.warn
+	if City.strike_id != _strike_eski:
+		_strike_eski = City.strike_id
+		if simdi - _son_uyari < 1.0:
+			_cal("yildirim", null, 0.0, 0.08)
+		elif _yagmurlu:
+			get_tree().create_timer(randf_range(0.6, 2.2)).timeout.connect(func(): _cal("gok_gurultu", null, randf_range(-4.0, 0.0), 0.1))
 
 ## Sahnedeki ses çıkaran nesnelere konumlu döngü bağlar. Kod değişmeden yeni bölümlerde de çalışır.
 func _bagla(kok: Node) -> void:
 	for n in kok.find_children("*", "", true, false):
 		var tur := ""
-		if n is Lamp:
+		if n is Lamp and n.get("fixture") == 5:
+			tur = "ocak"
+		elif n is Lamp:
 			tur = "lamba_vizilti"
+		elif n is MetroTrain:
+			tur = "tren"
+		elif n is Block and n.get("style") == 7 and n.get("belt_speed") != 0.0:
+			tur = "bant"
 		elif n is SteamVent:
 			tur = "buhar"
 		elif n is Solvent:
@@ -242,13 +262,15 @@ func _bagla(kok: Node) -> void:
 		var p := AudioStreamPlayer2D.new()
 		p.bus = "Ortam"
 		p.stream = akis
-		p.max_distance = 650.0 if tur == "lamba_vizilti" else 900.0
+		p.max_distance = {"lamba_vizilti": 650.0, "tren": 1800.0, "bant": 700.0}.get(tur, 900.0)
 		p.attenuation = 2.0
 		p.volume_db = DONGU_DB.get(tur, -12.0)
 		p.pitch_scale = randf_range(0.97, 1.03)
 		n.add_child(p)
 		p.play(randf() * maxf(akis.get_length() - 0.5, 0.0))
-		_baglilar.append([n, p, tur])
+		if tur == "tren":
+			p.stream_paused = true
+		_baglilar.append([n, p, tur, n.call("lit") if n.has_method("lit") else false])
 
 func _dongu_guncelle() -> void:
 	for b in _baglilar:
@@ -256,7 +278,19 @@ func _dongu_guncelle() -> void:
 		var p: AudioStreamPlayer2D = b[1]
 		if not is_instance_valid(n) or not is_instance_valid(p):
 			continue
-		if b[2] == "lamba_vizilti":
+		if b[2] == "lamba_vizilti" or b[2] == "ocak":
 			var g: float = n.glow_level()
 			p.stream_paused = g < 0.05
-			p.volume_db = DONGU_DB["lamba_vizilti"] + linear_to_db(clampf(g, 0.05, 1.2))
+			p.volume_db = DONGU_DB[b[2]] + linear_to_db(clampf(g, 0.05, 1.2))
+			# vardiya lambası yanınca kontaktör sesi
+			var yan: bool = n.lit()
+			if yan and not b[3] and float(n.get("cycle_on")) > 0.0:
+				_cal("vardiya", n.global_position, 0.0, 0.05)
+			b[3] = yan
+		elif b[2] == "tren":
+			var kosuyor: bool = n.get("_running")
+			p.stream_paused = not kosuyor
+			if kosuyor:
+				var bas: float = n.get("_x")
+				var yon: float = n.get("_dir")
+				p.position = Vector2(bas - yon * float(n.call("_train_len")) * 0.5, -float(n.get("height")) * 0.5)
