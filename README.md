@@ -1,0 +1,36 @@
+# Katran — prototip
+
+Işıkta eriyen siyah yaratık. Godot 4.7, tek renk (gri) palet, pixel art yok: her şey vektör/prosedürel çizim + HDR glow.
+
+## Kurallar
+- Işık konisinde ısı dolar (1.3 sn) -> sıvıya dönüşür.
+- Sıvı: yavaş, zıplayamaz; ızgara/logar (fizik katmanı 2) ve dar deliklerden geçer.
+- Sıvılık 5 sn, sadece karanlıkta sayar. Bitince üstte yer varsa katılaşır.
+- Kapı kolunu sadece katı beden çeker (E).
+- Işınlar raycast ile kırpılır: kasa/duvar arkası gerçek gölge.
+
+## Dosyalar
+- scripts/creature.gd — oyuncu (katı/sıvı, ısı, çizim)
+- scripts/lamp.gd — ışık (sokak lambası, ampul, sallanan ampul, ay ışığı)
+- scripts/grate.gd — ızgara / logar / duvar menfezi
+- scripts/block.gd, door.gd, lever.gd, zones.gd, sign.gd, neon_sign.gd, city.gd, sewer_back.gd
+- scripts/pal.gd — palet
+- scenes/level_01.tscn — bölüm 1 (sokak -> kanalizasyon -> logar çıkışı)
+- referans/ — Gemini taslakları
+
+Hata ayıklama: `-- --spawn=1700,480` başlangıç noktası, `-- --demo` otomatik sağa yürür.
+
+## Sanat hattı (2026-12-18)
+Codex (GPT görüntü) yeşil fonda çizer, `sanat/araclar/kes.py` keyler ve böler.
+- `sanat/codex_*/istem.txt` — her görselin istemi; ortak stil bloğu: mürekkep-guaş noir, tam gri, pixel art yok.
+- `sanat/kare/` — sprite'lar: yaratık kareleri (yurume_0-5, ziplama_0-2, erime_0-5, surunme_0-3), prop'lar.
+- `sanat/doku/` — yatayda dikişsiz döşenen dokular: beton, taş, tuğla, tahta, kanal_duvar, sehir.
+- `shaders/katran.gdshader` — yaratığa titreşim, ısınınca akma, iç kenar ışığı ve parlayan gözler.
+- Yeni görsel: `powershell -File sanat/araclar/codex_tek.ps1 <klasör>` (yedek koşucu yok, çift kota harcamaz).
+Hata ayıklama: `-- --shot=D:/x.png` 2 sn sonra tek ekran görüntüsü alıp çıkar.
+
+### Animasyon seti 2 (Codex gpt-6.3-astra)
+`sanat/anim_*` klasörleri: bekleme+iniş, 8 kare yürüme, 6 kare zıplama, sıvı sürünme+düşen damla, kol çekme+ışıktan irkilme.
+Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json` (sıra başına bir ad, kütle merkezine hizalı).
+`codex_tek.ps1` artık masaüstü Codex'in codex.exe'sini kullanır (npm CLI 0.165 gpt-6.3-astra'yı açmıyor).
+`yurumeb_0` ve `surunmeb_0` yoksa oyun ilk sete döner.

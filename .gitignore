@@ -1,0 +1,4 @@
+.godot/
+*.tmp
+sanat/**/log.txt
+sanat/**/kosu.txt
