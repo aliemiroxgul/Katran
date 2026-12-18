@@ -14,6 +14,8 @@ class_name Lamp
 ## Kapalıysa ışık sadece süstür (ay ışığı gibi), eritmez.
 @export var melts := true
 @export_range(0.0, 2.0) var intensity := 1.0
+## Isıtma gücü: 1 normal; deniz feneri gibi güçlü ışık daha hızlı eritir.
+@export var burn := 1.0
 @export_enum("Sokak Lambasi", "Ampul", "Yok", "Kafes", "Projektor", "Ocak", "Fener") var fixture := 0
 ## Sokak lambası direğinin zemine değdiği nokta (yerel).
 @export var post_base := Vector2(-56, 250)

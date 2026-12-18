@@ -29,7 +29,7 @@ var _puffs: Array[Dictionary] = []
 const FALLBACK_ASPECT := {"kare/disli": 1.0, "kare/pota": 0.9, "kare/zincir": 4.0, "kare/kanca": 1.6,
 	"kare/baca": 2.2, "kare/su_deposu": 1.5, "kare/anten": 2.6, "kare/klima": 0.7, "kare/tente": 0.35,
 	"kare/paratoner": 4.0, "kare/kaya": 0.55, "kare/baba": 1.0, "kare/can_simidi": 1.0, "kare/halat": 0.25,
-	"kare/kalip": 0.6, "kare/fener_kule": 3.4, "kare/varil": 1.4}
+	"kare/kalip": 0.6, "kare/liman_direk": 12.4, "kare/fener_kule": 3.4, "kare/varil": 1.4}
 
 func _process(delta: float) -> void:
 	if (spin != 0.0 or smoke) and not Engine.is_editor_hint():
@@ -200,6 +200,24 @@ func _draw_fallback(h: float) -> void:
 				var hw := lerpf(w * 0.5, w * 0.32, k)
 				draw_line(Vector2(-hw, y), Vector2(hw, y), c.call(0.11), 2.0)
 				y -= h * 0.12
+		"kare/liman_direk":
+			# kafes direk + tepede platform
+			draw_line(Vector2(-w * 0.35, 0), Vector2(-w * 0.2, -h), c.call(0.16), 3.0, true)
+			draw_line(Vector2(w * 0.35, 0), Vector2(w * 0.2, -h), c.call(0.16), 3.0, true)
+			var y := 0.0
+			var flip := false
+			while y > -h + 20.0:
+				var k0 := -y / h
+				var k1 := minf(1.0, (-y + 30.0) / h)
+				var a := Vector2(lerpf(-w * 0.35, -w * 0.2, k0), y)
+				var b := Vector2(lerpf(w * 0.35, w * 0.2, k1), y - 30.0)
+				if flip:
+					a = Vector2(lerpf(w * 0.35, w * 0.2, k0), y)
+					b = Vector2(lerpf(-w * 0.35, -w * 0.2, k1), y - 30.0)
+				draw_line(a, b, c.call(0.12), 1.5, true)
+				y -= 30.0
+				flip = not flip
+			draw_rect(Rect2(-w * 0.7, -h, w * 1.4, 6), c.call(0.2))
 		"kare/varil":
 			draw_rect(Rect2(-w * 0.5, -h, w, h), c.call(0.11))
 			for y in [-h * 0.8, -h * 0.5, -h * 0.2]:

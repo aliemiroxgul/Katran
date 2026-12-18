@@ -75,3 +75,14 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
   bulutlarda sönük çakmalar, açıktaysan gövdende kıvılcım. `City.strike_id` her çakmada artar.
 - Bulmaca: paratonerin dibinde iki çakma bekle (eri, buharlaş), gaz balkon ızgarasından yüksek çatıya çıkar.
 - Pano altında sallanan ampul, yanıp sönen çatı lambaları, bulut aralığından inen ay ışığı -> Bölüm 5.
+
+## Bölüm 5: deniz feneri (`scenes/level_05.tscn`) — son
+- İskele: dönen liman projektörü (`lamp.gd`: `spin_speed`, `burn` = ısıtma gücü) açıkta kalanı hızla eritir;
+  kasaların ışın izlemeli gölgesine sığın. Suya düşen (`sea.gd`) kontrol noktasına döner.
+- Kule kesiti (`tower_back.gd`): basamaklar, kafes lamba + ızgara gaz merdiveni, çözücüyle eriyip
+  alttan sızılan bölme, sallanan lambalar.
+- Son şalter (`lever.gd`: `finish_level`, `cascade`): fener dahil tüm ışıklar sırayla söner, oyun biter.
+- Kule tepesindeki fener gökyüzünü tarar (eritmez); kule pencereleri ışın geçerken parlar.
+
+Sıra: Bölüm 1 → 2 → 3 → 4 → 5 (her çıkış `next_scene` ile bir sonrakine bağlı).
+Üretilecek sanatın tam listesi: **`sanat/GEREKEN_ASSETLER.md`**.
