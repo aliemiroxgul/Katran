@@ -33,3 +33,16 @@ Sütunlar: **Dosya** = `sanat/` altındaki yol · **Oran** = genişlik:yüksekli
 | `doku/fabrika_duvar.png` | yatay dikişsiz ~2:1 | İsli fabrika tuğla duvarı, perçinli çelik kolon izleri | `factory_back.gd` |
 | `doku/celik.png` | yatay dikişsiz ~4:1 | Perçinli çelik sac zemin / kat döşemesi (kenarı açık) | `block.gd` style 8 "Celik" |
 | `doku/bant.png` | yatay dikişsiz ~8:1 | Taşıyıcı bandın lastik paletleri (yan görünüş, ince şerit) | `block.gd` style 7 "Bant" (kayarak akar) |
+
+## Bölüm 4 — fırtınalı çatılar — `sanat/codex_bolum4/`
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/su_deposu.png` | 2:3 | Ahşap su deposu: konik çatılı fıçı, 4 çelik ayak + çapraz destek, **ayakların arası boş** (oyuncu altına sığınır; tank gövdesi dokunun üst ~%55'i) | `decor.gd` (Tank, Tank2) |
+| `kare/tente.png` | 3:1 | Çizgili kumaş sundurma, fistolu ön kenar | `decor.gd` (Tente1-6) — çarpışmayı altındaki ince çelik blok verir |
+| `kare/klima.png` | 1:0.7 | Çatı klima ünitesi, yuvarlak pervane ızgarası | `decor.gd` (Ac1-2) |
+| `kare/anten.png` | 1:2.6 | TV anteni direği, 4 yatay kol | `decor.gd` (Ant1) |
+| `kare/paratoner.png` | 1:4 | Paratoner: ince sivri çubuk, küçük taban, iki gergi teli | `decor.gd` (Rod, pano direkleri) |
+| `kare/baca.png` | 1:2.2 | Tuğla baca, metal şapka, tepesi isli | `decor.gd` smoke (Chim1-3) |
+
+Not: tabelalar (`OTEL`) yazı olarak çizilir, görsel gerekmez. Arka plan şehir `doku/sehir` mevcut.

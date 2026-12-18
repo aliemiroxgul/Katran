@@ -66,3 +66,12 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 - Üst kat: ters akan bant + vardiya lambaları, şalter projektörü söndürüp kepengi açar, çatı penceresinden ışık sütunu.
 - Yeni arka plan `factory_back.gd`; süslerde dönen dişli ve tüten pota (`decor.gd`: `spin`, `smoke`).
   Sanatı gelmemiş süsler prosedürel yedek siluetle çizilir.
+
+## Bölüm 4: fırtınalı çatılar (`scenes/level_04.tscn`)
+- **Fırtına** (`storm.gd`): şimşek çakınca başının üstü açık yaratık KATI ise erir, SIVI ise buharlaşır.
+  Üstü kapalılık yukarı ışın atılarak bulunur (sundurma, su deposu, pano korur; ızgara korumaz).
+- Yağmur altında açıkta kalan sıvı kurumaz (katılaşmaz).
+- Şimşekten önce gök gürler (`city.gd`: `warn_time`, `strike_min/max`, `first_strike`): yer titrer,
+  bulutlarda sönük çakmalar, açıktaysan gövdende kıvılcım. `City.strike_id` her çakmada artar.
+- Bulmaca: paratonerin dibinde iki çakma bekle (eri, buharlaş), gaz balkon ızgarasından yüksek çatıya çıkar.
+- Pano altında sallanan ampul, yanıp sönen çatı lambaları, bulut aralığından inen ay ışığı -> Bölüm 5.

@@ -21,11 +21,21 @@ class_name City
 @export var lightning := false
 ## Şimşek çakınca bu katman aydınlansın mı.
 @export var react_to_lightning := false
+## Şimşek aralığı (sn) ve ilk çakma. Fırtına bölümünde sık, sokakta seyrek.
+@export var strike_min := 10.0
+@export var strike_max := 24.0
+@export var first_strike := 6.0
+## Çakmadan önce uzakta gürleyen uyarı süresi (sn): gök hafifçe kıpırdar, yer titrer.
+@export var warn_time := 0.0
 ## Çatılardaki uçak ikaz lambaları yavaşça yanıp söner.
 @export var beacons := false
 
 ## 0..1: o anki şimşek parlaklığı. Yağmur, sis, su birikintileri okur.
 static var flash := 0.0
+## 0..1: yaklaşan şimşeğin uyarısı (warn_time > 0 ise). Storm ve HUD okur.
+static var warn := 0.0
+## Her çakmada bir artar: fırtına bir çakmayı bir kez uygular.
+static var strike_id := 0
 
 var _t := 0.0
 var _next_strike := 6.0
@@ -41,6 +51,8 @@ func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	if lightning and not Engine.is_editor_hint():
 		flash = 0.0
+		warn = 0.0
+		_next_strike = first_strike
 	if sky or moon != Vector2.ZERO:
 		_sky_node = Node2D.new()
 		_sky_node.z_index = -1
@@ -57,8 +69,19 @@ func _process(delta: float) -> void:
 	_t += delta
 	if lightning:
 		_next_strike -= delta
+		warn = 0.0
+		var rumble := 0.0
+		if warn_time > 0.0 and _next_strike < warn_time:
+			warn = 1.0 - _next_strike / warn_time
+			Pal.add_shake(0.4 + 0.8 * warn)
+			# bulutların içinde uzak, sönük çakmalar
+			if randf() < delta * 7.0:
+				rumble = randf_range(0.06, 0.16) * warn
 		if _next_strike <= 0.0:
-			_next_strike = randf_range(10.0, 24.0)
+			_next_strike = randf_range(strike_min, strike_max)
+			strike_id += 1
+			warn = 0.0
+			Pal.add_shake(2.6)
 			_pulses.clear()
 			var t0 := _t
 			for i in randi_range(2, 4):
@@ -68,6 +91,8 @@ func _process(delta: float) -> void:
 		for p in _pulses:
 			if _t >= p.x:
 				f = maxf(f, p.y * exp(-(_t - p.x) * 8.0))
+		if rumble > 0.0:
+			_pulses.append(Vector2(_t, rumble))
 		flash = f
 	if _beacon_node:
 		_beacon_node.queue_redraw()

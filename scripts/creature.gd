@@ -303,6 +303,11 @@ func _to_liquid() -> void:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-40, -10)), Vector2(randf_range(-90, 90), randf_range(-120, 0)), randf_range(1.5, 3.5))
 	form_changed.emit(true)
 
+## Dış etkiyle anında buharlaşma (şimşek). Yalnız sıvıyken.
+func vaporize_now() -> void:
+	if form == Form.LIQUID:
+		_to_gas()
+
 ## Dış etkiyle anında erime (pres). Zaten sıvıysa bir şey yapmaz.
 func melt_now() -> void:
 	if form == Form.SOLID:
