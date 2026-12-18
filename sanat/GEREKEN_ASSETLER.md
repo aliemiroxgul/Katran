@@ -65,7 +65,16 @@ Deniz (`sea.gd`), dalgalar ve yansımalar prosedüreldir; görsel gerekmez.
 
 ---
 
-## Özet: toplam 27 dosya
+## Aksiyon — gözcü dron ve helikopter (isteğe bağlı) — `sanat/codex_aksiyon/`
+
+Şimdilik oyun bunları kodla çiziyor; dosya gelince otomatik onu kullanır.
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/gozcu.png` | 2:1 | Küçük gözetleme dronu, yandan, dört pervaneli yassı gövde, **altta ortada yuvarlak far** (sönük gri; ışığı oyun ekler) | `gozcu.gd` (Bölüm 2 ve 3, Drone) |
+| `kare/helikopter.png` | 3:1 | Polis helikopteri, yandan, **sağa bakıyor**, altında projektör (sönük gri), pervane ince çizgi | `gozcu.gd` heli (Bölüm 4, Heli) |
+
+## Özet: toplam 29 dosya
 
 | Bölüm | Prop (`kare/`) | Doku (`doku/`) |
 |---|---|---|
@@ -73,6 +82,7 @@ Deniz (`sea.gd`), dalgalar ve yansımalar prosedüreldir; görsel gerekmez.
 | 3 | ocak, disli, pota, kalip, zincir, kanca, fabrika_pencere | fabrika_duvar, celik, bant |
 | 4 | su_deposu, tente, klima, anten, paratoner, baca | — |
 | 5 | fener_mercek, fener_kubbe, fener_pencere, liman_direk, baba, can_simidi, halat, kaya | fener_tas |
+| aksiyon (isteğe bağlı) | gozcu, helikopter | — |
 
 İçe aktarma: Codex çıktısını `python -I sanat/araclar/kes.py ...` ile kes, dosyayı tablodaki yola koy,
 Godot'yu bir kez aç (içe aktarır). Ölçü/oran farklı olursa oyun genişliğe göre ölçekler; dönen dişli ve

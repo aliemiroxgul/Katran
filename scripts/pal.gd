@@ -50,3 +50,37 @@ static func view_rect(n: CanvasItem) -> Rect2:
 	else:
 		_view = Rect2(Vector2.ZERO, vs)
 	return _view
+
+# ------------------------------------------------------------------ yazı tipi
+## Oyunun yazı tipi: SF Pro Display.
+## Sırayla denenir:
+##   1) res://sanat/font/SF-Pro-Display-<Kalınlık>.otf  (Apple lisansı yüzünden depoya konmaz; .gitignore'da)
+##   2) bilgisayarda kurulu "SF Pro Display"
+##   3) depodaki Inter (OFL lisanslı, SF Pro'ya en yakın açık yazı tipi; "Display" optik boyutuyla)
+static var _fontlar := {}
+const _SF_AD := {300: "Light", 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold", 800: "Heavy"}
+
+static func font(kalinlik := 500, aralik := 0) -> Font:
+	var anahtar := kalinlik * 100 + aralik
+	if _fontlar.has(anahtar):
+		return _fontlar[anahtar]
+	var w: int = clampi(snappedi(kalinlik, 100), 300, 800)
+	var taban: Font = null
+	var yol := "res://sanat/font/SF-Pro-Display-%s.otf" % _SF_AD[w]
+	if ResourceLoader.exists(yol):
+		taban = load(yol)
+	if taban == null:
+		var sis := OS.get_system_font_path("SF Pro Display", w)
+		if sis != "":
+			var ff := FontFile.new()
+			if ff.load_dynamic_font(sis) == OK:
+				taban = ff
+	var fv := FontVariation.new()
+	if taban == null:
+		taban = load("res://sanat/font/Inter.ttf")
+		var ts := TextServerManager.get_primary_interface()
+		fv.variation_opentype = {ts.name_to_tag("wght"): w, ts.name_to_tag("opsz"): 32}
+	fv.base_font = taban
+	fv.spacing_glyph = aralik
+	_fontlar[anahtar] = fv
+	return fv

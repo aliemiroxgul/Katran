@@ -94,9 +94,9 @@ func _draw() -> void:
 
 func _draw_hint() -> void:
 	if _player and not pulled:
-		var font := ThemeDB.fallback_font
-		var txt := "[E]" if _player.form == Creature.Form.SOLID else "katılaşmalısın"
-		draw_string(font, Vector2(-60, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Pal.g(0.9))
+		var font := Pal.font(600)
+		var txt := "E  çek" if _player.form == Creature.Form.SOLID else "Önce katılaş"
+		draw_string(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Pal.g(1.0))
 
 func _draw_breaker() -> void:
 	var box := Pal.tex("kare/salter_kutu")

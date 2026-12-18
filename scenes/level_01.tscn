@@ -29,6 +29,9 @@ glow_strength = 1.05
 glow_bloom = 0.04
 glow_blend_mode = 1
 glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
 
 [sub_resource type="ShaderMaterial" id="vigmat"]
 shader = ExtResource("vig")
@@ -321,37 +324,37 @@ beam_path = NodePath("../MoonBeam")
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(60, -150)
-text = "A / D  yürü\nBOŞLUK  zıpla"
+text = "A D  yürü\nBoşluk  zıpla"
 
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(470, -140)
-text = "çözücü seni eritir"
+text = "Çözücü seni eritir"
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(980, -140)
-text = "erirsen ızgaradan süzülürsün\nburadan başka yol yok"
+text = "Eri ve ızgaradan süzül"
 
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1320, 250)
-text = "pres ezmez, inceltir\nsıvılık süreli"
+text = "Pres eritir\nSıvılık kısa sürer"
 
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1840, 250)
-text = "kapılar katı bir el ister"
+text = "Kolu çekmek için katı ol"
 
 [node name="S5" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2560, 200)
-text = "logar. dışarısı."
+text = "Çıkış: logar"
 
 [node name="S6" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1550, -140)
-text = "bu kapak kaynamış"
+text = "Kapak kaynamış"
 
 [node name="DoorWall" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -481,7 +484,7 @@ mouse_filter = 2
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
-next_title = "B Ö L Ü M   2"
+next_title = "BÖLÜM 2"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

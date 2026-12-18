@@ -17,9 +17,10 @@ const VAR_DB := {   # efekt adına göre temel ses seviyesi
 	"kapi": -5.0, "kepenk": -6.0, "pres": -3.0, "kontrol": -12.0, "geri": -10.0, "kivilcim": -14.0,
 	"menu_gez": -10.0, "menu_onay": -6.0, "menu_geri": -8.0, "gok_gurultu": -12.0, "yukselis": -5.0,
 	"vardiya": -9.0, "yildirim": -3.0,
+	"fark": -6.0, "kayip": -12.0, "catirti": -8.0, "cokme": -4.0, "dalga": -8.0,
 }
 const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozucu": -12.0,
-	"tren": -3.0, "ocak": -9.0, "bant": -17.0}
+	"tren": -3.0, "ocak": -9.0, "bant": -17.0, "alarm": -12.0, "gozcu": -14.0, "sel": -8.0}
 
 static var _i: Ses
 
@@ -236,6 +237,8 @@ func _process(_delta: float) -> void:
 func _bagla(kok: Node) -> void:
 	for n in kok.find_children("*", "", true, false):
 		var tur := ""
+		if n is Gozcu:
+			continue   # dron kendi pervane ve alarm sesini çalar
 		if n is Lamp and n.get("fixture") == 5:
 			tur = "ocak"
 		elif n is Lamp:

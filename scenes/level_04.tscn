@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
 
+[ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
+[ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -23,6 +25,9 @@ glow_strength = 1.05
 glow_bloom = 0.04
 glow_blend_mode = 1
 glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
 
 [sub_resource type="ShaderMaterial" id="vigmat"]
 shader = ExtResource("vig")
@@ -165,7 +170,7 @@ shade = 0.8
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(120.0, -300.0)
-text = "şimşekten önce gök gürler\nçatı altına sığın"
+text = "Gök gürlerse\nçatı altına sığın"
 
 [node name="B2Roof" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -222,7 +227,7 @@ shaft = 0
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1150.0, -300.0)
-text = "şimşek eritir\nyağmurda sıvı kurumaz\nsıvıyken çarparsa buhar olursun"
+text = "Şimşek katıyı eritir\nsıvıyı buhar yapar"
 
 [node name="Chim1" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -311,7 +316,7 @@ shade = 0.8
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1820.0, -560.0)
-text = "pano altı kuru\nama ampul sallanır"
+text = "Pano altı güvenli\nAmpule dikkat"
 
 [node name="B4Roof" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -393,7 +398,7 @@ style = 1
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3380.0, -420.0)
-text = "bulut aralığı"
+text = "Çıkış"
 
 [node name="MoonBeam" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -405,6 +410,28 @@ melts = false
 blink = true
 beam_width = 44.0
 intensity = 1.0
+
+[node name="AlleyPlank" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(760, 0)
+size = Vector2(140, 14)
+style = 10
+delay = 0.75
+
+[node name="Heli" type="Node2D" parent="World"]
+script = ExtResource("gozcu")
+position = Vector2(3000, -470)
+length = 560.0
+spread_deg = 24.0
+direction_deg = 90.0
+intensity = 1.2
+heli = true
+bob = 10.0
+patrol = Vector2(-260, 340)
+patrol_speed = 80.0
+chase_speed = 145.0
+lock_time = 0.9
+scan_deg = 22.0
 
 [node name="Exit" type="Area2D" parent="World"]
 script = ExtResource("zone")
@@ -499,11 +526,11 @@ mouse_filter = 2
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
-title = "B Ö L Ü M   4"
-subtitle = "çatılar. gök de yakar."
+title = "BÖLÜM 4"
+subtitle = "Çatılar"
 end_title = "FIRTINAYI GEÇTİN"
-end_sub = "Bölüm 4 bitti  ·  R ile yeniden"
-next_title = "B Ö L Ü M   5"
+end_sub = "Bölüm 4 bitti  ·  R  tekrar"
+next_title = "BÖLÜM 5"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

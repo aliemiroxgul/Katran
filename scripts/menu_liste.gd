@@ -104,7 +104,7 @@ func _metin(o: Dictionary, sec: bool) -> String:
 	return yazi
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := Pal.font(600, 1)
 	var w := size.x
 	# seçim çizgisi: ince neon, nefes alır
 	if not ogeler.is_empty():

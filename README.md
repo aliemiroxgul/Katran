@@ -107,6 +107,27 @@ Kod değişmeden yeni bölümde çalışır, dosya adı yeter:
 - Müzik ve sentez efektler Python ile üretilir (dikişsiz döngü): `python sanat/araclar/ses_uret.py [level_05 ...]`.
   Yeni bölüm müziği için `ses_uret.py`'ye bir `p_bolumN()` ekle. İndirilen CC0 sesler: `ses/KAYNAKLAR.md`.
 
+## Aksiyon, ışık ve yazı güncellemesi (2026-12-19)
+
+- **Gözcü dron** (`scripts/gozcu.gd`, Lamp'tan türer): iki sınır arasında devriye gezer, ışığı yakmaz.
+  Katı Katran'ı görünce "FARK EDİLDİN" der, kısa kilitlenmeden sonra ışığı yakmaya başlar ve kovalar.
+  Gölgeye saklanırsan izini kaybeder; eriyen Katran'ı bırakır (kovalamaca sonsuz sürmez).
+  Bölüm 2 (şalter salonu), Bölüm 3 (ocak salonu), Bölüm 4'te `heli = true` ile helikopter (çıkış koşusu).
+- **Çöken zemin** (`scripts/cokme.gd`, Block'tan türer): basınca çatırdar, titrer, düşer, sonra yeniden belirir.
+  Bölüm 2 üst kat, Bölüm 4 ara sokak kalası, Bölüm 5 iskele aralıkları.
+- **Yükselen sel** (`scripts/sel.gd`): Bölüm 5 kulesinde oyuncu her kata çıktıkça su arkadan yükselir.
+  Su kontrol noktasını asla basmaz; düşen son noktaya döner.
+- **Uyarı şeridi**: `Hud.uyar("METİN", sn)` her yerden ekranın üstünde kısa uyarı gösterir.
+- **Işıklar**: koniye sıcak çekirdek katmanı, kayan ışık hüzmeleri, ışığın değdiği yüzeylerde parlak çizgi,
+  kaynakta ince yatay parlama, parlayan toz; bütün bölümlerde daha geniş bloom (glow seviye 2/4/6).
+- **Yazı tipi**: `Pal.font(kalınlık, aralık)`. Sıra: `sanat/font/SF-Pro-Display-*.otf` → bilgisayarda kurulu
+  "SF Pro Display" → depodaki Inter (OFL, SF Pro'ya en yakın açık yazı tipi). SF Pro'nun Apple lisansı dağıtıma
+  izin vermediği için depoya konmaz; SF Pro Display kurulu olan bilgisayarda oyun kendiliğinden onu kullanır.
+- **Yazılar** sadeleşti: kısa cümleler, büyük harf/küçük harf düzgün, HUD'da tek satır durum
+  ("Işıktasın, eriyorsun", "Katılaşmana 2.7 sn"), kontroller ilk 10 sn görünür.
+- **Sesler**: sentez efektlerin hepsi gerçek CC0 kayıtlarla değişti (`sanat/araclar/ses_gercek.py`,
+  kaynaklar `ses/KAYNAKLAR.md`). Müzik sentez olarak kaldı.
+
 ## Dal takibi ve asset istekleri
 - Yeni bölüm dalında üretilecek sanat `sanat/GEREKEN_ASSETLER.md` tablosuna yazılır
   (ilk sütun `kare/ad.png` gibi `sanat/` altındaki yol) ve her klasöre `istem.txt` + `refs.txt` konur.

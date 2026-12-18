@@ -17,6 +17,8 @@ var _sahne: Node
 
 func _ready() -> void:
 	_i = self
+	ThemeDB.fallback_font = Pal.font(500)
+	ThemeDB.fallback_font_size = 16
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_duraklat = Control.new()
@@ -178,7 +180,7 @@ func _ac_duraklat() -> void:
 	get_tree().paused = true
 	_duraklat.visible = true
 	_sayfa = "ana"
-	_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BÖLÜMÜ YENİDEN BAŞLAT"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}])
+	_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BAŞTAN BAŞLA"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}])
 	Ses.cal("menu_geri")
 
 func _kapat_duraklat() -> void:
@@ -213,14 +215,14 @@ func _ayar_degis(i: int, yon: int) -> void:
 func _duraklat_geri() -> void:
 	if _sayfa == "ayar":
 		_sayfa = "ana"
-		_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BÖLÜMÜ YENİDEN BAŞLAT"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}], 3)
+		_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BAŞTAN BAŞLA"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}], 3)
 	else:
 		_kapat_duraklat()
 
 func _ciz_duraklat() -> void:
 	var sz := _duraklat.size
 	_duraklat.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.78))
-	var font := ThemeDB.fallback_font
+	var font := Pal.font(700, 3)
 	_duraklat.draw_string(font, Vector2(0, sz.y * 0.3), "DURAKLATILDI" if _sayfa == "ana" else "AYARLAR", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 30, Pal.g(1.3))
 	_duraklat.draw_line(Vector2(sz.x * 0.5 - 60, sz.y * 0.3 + 18), Vector2(sz.x * 0.5 + 60, sz.y * 0.3 + 18), Pal.g(0.4), 1.0)
-	_duraklat.draw_string(font, Vector2(0, sz.y - 40), "↑↓ seç     ENTER onayla     ← → ayarla     ESC geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 13, Pal.g(0.35))
+	_duraklat.draw_string(Pal.font(400), Vector2(0, sz.y - 40), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 14, Pal.g(0.35))

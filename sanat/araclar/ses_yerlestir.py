@@ -83,17 +83,6 @@ def yaz(x, hedef):
     print("  ", os.path.relpath(hedef, KOK), f"{x.shape[1] / SR:.2f} sn")
 
 
-def buhar_dongu():
-    """buhar borusu tıslaması: 4 sn dairesel gürültü"""
-    n = 4 * SR
-    rng = np.random.default_rng(2)
-    g = rng.standard_normal((2, n))
-    sos = butter(2, [1500, 7000], "bandpass", fs=SR, output="sos")
-    g = sosfilt(sos, np.concatenate([g, g], axis=1), axis=1)[:, n:]
-    t = np.arange(n) / SR
-    g *= 0.8 + 0.2 * np.sin(2 * np.pi * t / 2.0)
-    return g * 10 ** (-24 / 20) / np.sqrt((g ** 2).mean())
-
 
 def main(kaynak):
     for ad, k in EFEKT.items():
@@ -114,7 +103,7 @@ def main(kaynak):
             x *= 10 ** (-24 / 20) / max(np.sqrt((x ** 2).mean()), 1e-9)
             x = np.clip(x, -0.95, 0.95)
             yaz(x, os.path.join(KOK, "ses", grup, ad + ".ogg"))
-    yaz(buhar_dongu(), os.path.join(KOK, "ses", "dongu", "buhar.ogg"))
+    # buhar ve sentez efektlerin yerine gerçek kayıtlar: sanat/araclar/ses_gercek.py
 
 
 if __name__ == "__main__":
