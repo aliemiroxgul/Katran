@@ -8,6 +8,8 @@ class_name Zone
 @export_file("*.tscn") var next_scene := ""
 @export var beam_path: NodePath
 @export var transition_time := 3.6
+## Kapalıysa ışıkta yükselme yok: oyuncu düşerken kararır ve sonraki sahneye geçer (önsözün logarı).
+@export var yukselerek := true
 
 func _ready() -> void:
 	collision_layer = 0
@@ -29,6 +31,9 @@ func _on_enter(b: Node) -> void:
 		b.respawn_point = Vector2(global_position.x, global_position.y)
 	elif next_scene == "" or not ResourceLoader.exists(next_scene):
 		b.finish()   # sonraki bölüm henüz yoksa bölüm sonu kartı
+	elif not yukselerek:
+		b.kilitli = true
+		Oyun.git(next_scene, 1.4)
 	else:
 		var beam := get_node_or_null(beam_path)
 		if beam and beam.has_method("hold_on"):

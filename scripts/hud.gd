@@ -115,6 +115,9 @@ func _draw() -> void:
 func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 	var p := _player
 	var o := Vector2(36, 44)
+	if Pal.ters:
+		_draw_ak(f_orta, f_ince)
+		return
 	var gas := p.form == Creature.Form.GAS
 	var liq := p.form == Creature.Form.LIQUID
 	var ad := "GAZ" if gas else ("SIVI" if liq else "KATI")
@@ -147,3 +150,16 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 	if not_ != "":
 		var c := Pal.g(0.9 + 0.6 * absf(sin(_t * 6.0)) if vurgu else 0.7)
 		_yazi(f_ince, o + Vector2(0, 42), not_, 17, c)
+
+## Önsöz (Ak): ışıkta sıcak, karanlıkta donma. Çubuk = kalan sıcaklık.
+func _draw_ak(f_orta: Font, f_ince: Font) -> void:
+	var p := _player
+	var o := Vector2(36, 44)
+	_yazi(f_orta, o, "SICAK" if p.in_light else "SOĞUK", 18, Pal.g(1.1))
+	var bar := Rect2(o + Vector2(0, 12), Vector2(180, 5))
+	draw_rect(bar, Pal.g(0.15, 0.9))
+	var oran := 1.0 - _heat_vis
+	if oran > 0.002:
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * oran, bar.size.y)), Pal.g(0.8 + oran * 0.9))
+	if not p.in_light and _heat_vis > 0.3:
+		_yazi(f_ince, o + Vector2(0, 42), "Donuyorsun", 17, Pal.g(0.9 + 0.6 * absf(sin(_t * 6.0))))

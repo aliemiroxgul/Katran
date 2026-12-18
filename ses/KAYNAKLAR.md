@@ -19,9 +19,17 @@ Hepsi CC0 (kamu malı); isim vermek zorunlu değil, yine de teşekkür:
 | Water Waves (transitking) | — | https://opengameart.org/content/water-waves |
 | Electric Buzz | — | https://opengameart.org/content/electric-buzz |
 | Buzz Grid Sounds | — | https://opengameart.org/content/buzz-grid-sounds |
+| Ice spells (coldsnap: Ak donma) | bart | https://opengameart.org/content/ice-spells |
+| Ice breaking/shattering (Ak adımındaki kırağı) | IgnasD | https://opengameart.org/content/ice-breakingshattering |
 
 Müzikler (`ses/muzik`) sentezdir: `python sanat/araclar/ses_uret.py`.
 Bütün efektler, döngüler ve ortam sesleri gerçek kayıttır (sentez yok):
 - ilk paketlerden seçim: `sanat/araclar/ses_yerlestir.py`
 - şimşek, kıvılcım, kepenk, vardiya, yükseliş, tren, ocak, bant, buhar, lamba, rüzgâr, dalga ve
   aksiyon sesleri (alarm, gözcü, fark, kayıp, çatırtı, çökme, dalga, sel): `sanat/araclar/ses_gercek.py`
+
+## Önsöz (Ak / yansıma) sesleri
+
+`sanat/araclar/ses_zit.py` üretir: ak_don_* (Ice spells), ak_adim_* (100 CC0 SFX #2 footstep + Ice breaking kırağısı),
+guve_* (100 CC0 SFX paper_02), yansima_1 (100 CC0 SFX glass_04 ters + kendi eri_1 katmanı + sentez sub darbe).
+Aday seçimi ve işleme tarifleri AGY'nin dinlemesiyle (3 tur) yapıldı.

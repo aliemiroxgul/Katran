@@ -90,8 +90,10 @@ func _input(e: InputEvent) -> void:
 		if i >= 0:
 			secili = i
 			if ogeler[i].has("deger") and not ogeler[i].get("kilitli", false):
-				ayarlandi.emit(i, _yon_at(i, lp.x))
-				Ses.cal("menu_gez")
+				var yon := _yon_at(i, lp.x)
+				if yon != 0:
+					ayarlandi.emit(i, yon)
+					Ses.cal("menu_gez")
 			else:
 				_onayla()
 			get_viewport().set_input_as_handled()
@@ -106,6 +108,8 @@ func _yon_at(i: int, x: float) -> int:
 	if hiza != HORIZONTAL_ALIGNMENT_LEFT:
 		var tw := font.get_string_size(_metin(o, true), HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu).x
 		orta = size.x * 0.5 + tw * 0.5 - dw * 0.5
+	if absf(x - orta) > dw * 0.5 + 28.0:
+		return 0   # okların dışı: değer değişmez
 	return -1 if x < orta else 1
 
 func _oge_at(p: Vector2) -> int:

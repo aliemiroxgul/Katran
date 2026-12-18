@@ -20,6 +20,8 @@ static var _cache := {}
 
 ## Kamera sarsıntısı (piksel). Tren, pres gibi kaynaklar yükseltir; yaratığın kamerası okur ve söndürür.
 static var shake := 0.0
+## Zıt kural (önsöz, Ak): ışık ısıtır/korur, karanlık dondurur. Sahne değişince kapanır (Oyun).
+static var ters := false
 
 static func add_shake(a: float) -> void:
 	shake = maxf(shake, a)

@@ -12,6 +12,7 @@ class_name Ses
 
 const BUSES := ["Muzik", "Ortam", "Efekt"]
 const VAR_DB := {   # efekt adına göre temel ses seviyesi
+	"ak_adim": -15.0, "ak_don": -8.0, "guve": -21.0, "yansima": -1.0,
 	"adim": -17.0, "sivi_adim": -21.0, "damla": -26.0, "zipla": -11.0, "inis": -9.0, "inis_sivi": -12.0,
 	"eri": -6.0, "katilas": -8.0, "gaz": -8.0, "yogus": -10.0, "kol": -5.0, "salter": -6.0,
 	"kapi": -5.0, "kepenk": -6.0, "pres": -3.0, "kontrol": -12.0, "geri": -10.0, "kivilcim": -14.0,

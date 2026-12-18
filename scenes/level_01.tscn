@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/rain.gd" id="rain"]
 [ext_resource type="Script" path="res://scripts/sewer_life.gd" id="sewerlife"]
 [ext_resource type="Script" path="res://scripts/steam_vent.gd" id="steam"]
+[ext_resource type="Script" path="res://scripts/birikinti.gd" id="birikinti"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 3
@@ -394,6 +395,11 @@ script = ExtResource("crusher")
 position = Vector2(1530, 40)
 rest_bottom = 230.0
 low_bottom = 424.0
+
+[node name="Birikinti" type="Node2D" parent="World"]
+script = ExtResource("birikinti")
+position = Vector2(330, -3)
+width = 170.0
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

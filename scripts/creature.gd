@@ -47,7 +47,12 @@ var respawn_point := Vector2.ZERO
 var finished := false
 var vapor := 0.0          # sıvının buharlaşma ilerlemesi (0..1)
 var gas_left := 0.0
-var kilitli := false     # final: kontroller kapalı (ışıklar sönerken)
+var kilitli := false
+## Ak (önsöz, Pal.ters): ışık ısıtır, karanlıkta "heat" donmadır. Donunca son lambaya döner.
+@export var don_time := 2.6
+var _ak_vis := 0.0
+var _don_ses := false
+var _don_t := 0.0     # final: kontroller kapalı (ışıklar sönerken)
 var ascending := false    # bölüm sonu: ışık sütununda yükseliş
 var _ascend_x := 0.0
 
@@ -113,6 +118,9 @@ func _ready() -> void:
 	add_child(_col)
 	_apply_shape(SOLID_SIZE)
 	respawn_point = global_position
+	var sh := get_tree().current_scene
+	if sh and sh.has_meta("ters_baslar"):
+		Pal.ters = bool(sh.get_meta("ters_baslar"))
 	_has_art = Pal.tex("kare/yurume_0") != null
 	_v2 = Pal.tex("kare/yurumeb_0") != null and Pal.tex("kare/surunmeb_0") != null
 	if _has_art:
@@ -173,7 +181,7 @@ func _physics_process(delta: float) -> void:
 	in_light = _check_light()
 	_update_heat(delta)
 
-	var dir := 0.0 if (finished or kilitli) else Input.get_axis("move_left", "move_right")
+	var dir := 0.0 if (finished or kilitli or _don_t > 0.0) else Input.get_axis("move_left", "move_right")
 	if _demo:
 		dir = 1.0
 	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else (speed_liquid if form == Form.LIQUID else speed_gas)
@@ -195,7 +203,7 @@ func _physics_process(delta: float) -> void:
 	_jump_buf -= delta
 	if Input.is_action_just_pressed("jump") and not finished and not kilitli:
 		_jump_buf = 0.12
-	if form == Form.SOLID and _jump_buf > 0.0 and _coyote > 0.0:
+	if form == Form.SOLID and _jump_buf > 0.0 and _coyote > 0.0 and not finished and not kilitli and not (Pal.ters and heat > 0.8) and _don_t <= 0.0:
 		velocity.y = jump_velocity * lerpf(1.0, 0.8, heat)
 		_jump_buf = 0.0
 		Ses.cal("zipla", global_position)
@@ -221,7 +229,7 @@ func _physics_process(delta: float) -> void:
 			_adim += absf(velocity.x) * delta
 			if _adim > (52.0 if form == Form.SOLID else 72.0):
 				_adim = 0.0
-				Ses.cal("adim" if form == Form.SOLID else "sivi_adim", global_position)
+				Ses.cal(("ak_adim" if Pal.ters else "adim") if form == Form.SOLID else "sivi_adim", global_position)
 	_was_floor = is_on_floor()
 	var olum_y := 1400.0
 	if _cam and _cam.limit_bottom < 100000:
@@ -239,7 +247,31 @@ func _check_light() -> bool:
 			light_burn = maxf(light_burn, l.burn)
 	return light_burn > 0.0
 
+func _update_ak(delta: float) -> void:
+	# normal kural: ışık korur, karanlık dondurur. Ak hep katıdır (erimez, buharlaşmaz).
+	if _don_t > 0.0:
+		_don_t -= delta
+		if _don_t <= 0.0:
+			respawn()
+		return
+	if in_light:
+		heat = maxf(0.0, heat - delta / 0.5)
+		_don_ses = heat > 0.2 and _don_ses
+	else:
+		heat = minf(1.0, heat + delta / don_time)
+	if heat > 0.3 and not _don_ses:
+		_don_ses = true
+		Ses.cal("ak_don", global_position, -6.0)
+	if heat >= 1.0:
+		_don_t = 0.9   # tamamen dondu: bir an kaskatı kalır, sonra son lambada uyanır
+		velocity = Vector2.ZERO
+		Ses.cal("ak_don", global_position, 0.0, 0.0)
+		Pal.add_shake(0.6)
+
 func _update_heat(delta: float) -> void:
+	if Pal.ters:
+		_update_ak(delta)
+		return
 	if form == Form.SOLID:
 		if in_light:
 			heat = minf(1.0, heat + delta * light_burn / melt_time)
@@ -279,9 +311,9 @@ func _sigar(boy: Vector2, maske: int, poz: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 ## Dönüşümden önce: büyüyen gövde duvara/tavana gömülmesin, en yakın boş yere kaydır.
-func _yer_ac(boy: Vector2, maske: int) -> void:
+func _yer_ac(boy: Vector2, maske: int) -> bool:
 	if not is_inside_tree():
-		return
+		return true
 	var o := global_position
 	for dx in [0.0, 4.0, -4.0, 8.0, -8.0, 13.0, -13.0, 18.0, -18.0, 26.0, -26.0]:
 		for dy in [0.0, 6.0, 12.0, 18.0]:
@@ -289,10 +321,13 @@ func _yer_ac(boy: Vector2, maske: int) -> void:
 				if dx != 0.0 or dy != 0.0:
 					global_position = o + Vector2(dx, dy)
 					reset_physics_interpolation()
-				return
+				return true
+	return false
 
 func _to_gas() -> void:
-	_yer_ac(GAS_SIZE, MASK_LIQUID)
+	if not _yer_ac(GAS_SIZE, MASK_LIQUID):
+		vapor = 0.95   # yer yok: sıvı kal, az sonra yeniden dene
+		return
 	form = Form.GAS
 	vapor = 0.0
 	gas_left = gas_duration
@@ -312,7 +347,7 @@ func _condense() -> void:
 	# tavana yapışık gaz: katı beden sığacak kadar aşağıda yer ara
 	var y0 := global_position.y
 	var ok := false
-	for dy in [0.0, -14.0, 12.0, -28.0, 24.0, -42.0, 36.0, 48.0]:
+	for dy in [0.0, -14.0, -28.0, -42.0, 12.0, 24.0, 36.0, 48.0]:   # yükselen gaz: önce yukarı (ızgaranın üstü)
 		global_position.y = y0 + dy
 		if _try_solid():
 			ok = true
@@ -321,8 +356,11 @@ func _condense() -> void:
 		heat = 0.2
 		velocity.y = 0.0
 		reset_physics_interpolation()
-	else:
+	elif not _yer_ac(LIQUID_SIZE, MASK_LIQUID):
 		global_position.y = y0
+		gas_left = 0.4   # sıvıya da yer yok: gaz biraz daha kalsın
+		return
+	else:
 		form = Form.LIQUID
 		liquid_left = liquid_duration
 		_apply_shape(LIQUID_SIZE)
@@ -333,7 +371,9 @@ func _condense() -> void:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-30, -6)), Vector2(randf_range(-60, 60), randf_range(-40, 40)), randf_range(1.2, 2.6))
 
 func _to_liquid() -> void:
-	_yer_ac(LIQUID_SIZE, MASK_LIQUID)
+	if not _yer_ac(LIQUID_SIZE, MASK_LIQUID):
+		heat = 0.97   # dar yerde yayılamaz: katı kal, az sonra yeniden dene
+		return
 	form = Form.LIQUID
 	heat = 1.0
 	liquid_left = liquid_duration
@@ -379,7 +419,7 @@ func _try_solid() -> bool:
 
 func _on_land() -> void:
 	if _fall_v > 160.0 and form != Form.GAS:
-		Ses.cal("inis" if form == Form.SOLID else "inis_sivi", global_position, lerpf(-10.0, 0.0, clampf((_fall_v - 160.0) / 700.0, 0.0, 1.0)))
+		Ses.cal(("ak_adim" if Pal.ters else "inis") if form == Form.SOLID else "inis_sivi", global_position, lerpf(-10.0, 0.0, clampf((_fall_v - 160.0) / 700.0, 0.0, 1.0)))
 	# düşüş hızına göre jöle gibi basılıp yaylanma
 	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0)
 	if not _v2:
@@ -476,6 +516,8 @@ func respawn() -> void:
 	_jump_buf = 0.0
 	liquid_left = 0.0
 	gas_left = 0.0
+	_don_t = 0.0
+	_don_ses = false
 	reset_physics_interpolation()
 
 func finish() -> void:
@@ -529,8 +571,11 @@ func _update_fx(delta: float) -> void:
 			"v": Vector2(randf_range(-14, 14) - velocity.x * 0.2, randf_range(10, 40)), "life": 1.0, "r": randf_range(2.5, 5.0)})
 	_heat_vis = lerpf(_heat_vis, heat if form == Form.SOLID else 0.0, 1.0 - exp(-8.0 * dt))
 	if _mat:
-		_mat.set_shader_parameter("heat", _heat_vis)
+		_ak_vis = move_toward(_ak_vis, 1.0 if Pal.ters else 0.0, delta * 2.5)
+		_mat.set_shader_parameter("heat", 0.0 if Pal.ters else _heat_vis)
 		_mat.set_shader_parameter("liquid", _liq_vis)
+		_mat.set_shader_parameter("ak", _ak_vis)
+		_mat.set_shader_parameter("don", _heat_vis if Pal.ters else 0.0)
 	_squash = move_toward(_squash, 0.0, delta * 5.0)
 	_blink_t -= delta
 	if _blink_t < 0.0:
@@ -706,6 +751,21 @@ func _draw_art() -> void:
 	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame:
 		_draw_frame(_prev_frame, 1.0 - _ease(_xfade))
 	draw_set_transform(Vector2.ZERO)
+
+## Su birikintisi yansıması için: o anki kareyi ci üzerine, ayak noktası "koken" olacak şekilde, dikey aynalı çizer.
+func yansima_ciz(ci: CanvasItem, koken: Vector2, alpha: float, basik := 1.0) -> void:
+	if not _has_art or _cur_frame == "":
+		return
+	var fs := signf(_vis_facing) if absf(_vis_facing) > 0.001 else facing
+	var fx := fs * lerpf(0.3, 1.0, absf(_vis_facing))
+	var sq := Vector2(1.0 + _sq * 0.22 - _air_stretch * 0.55, 1.0 - _sq * 0.26 + _air_stretch)
+	ci.draw_set_transform(koken, -_tilt, Vector2(fx * sq.x, -sq.y * basik))
+	var t := Pal.tex("kare/" + _cur_frame)
+	if t:
+		var sc: float = ART_SCALE.get(_cur_frame.get_slice("_", 0), 0.2)
+		var sz := t.get_size() * sc
+		ci.draw_texture_rect(t, Rect2(-sz.x * 0.5, -sz.y + 4.0 * sc, sz.x, sz.y), false, Color(1, 1, 1, alpha))
+	ci.draw_set_transform(Vector2.ZERO)
 
 func _draw_frame(fname: String, alpha: float) -> void:
 	var t := Pal.tex("kare/" + fname)

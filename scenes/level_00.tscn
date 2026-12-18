@@ -1,0 +1,381 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/block.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/grate.gd" id="grate"]
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
+[ext_resource type="Script" path="res://scripts/city.gd" id="city"]
+[ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/decor.gd" id="decor"]
+[ext_resource type="Script" path="res://scripts/fog.gd" id="fog"]
+[ext_resource type="Script" path="res://scripts/birikinti.gd" id="birikinti"]
+[ext_resource type="Script" path="res://scripts/guve.gd" id="guve"]
+[ext_resource type="Script" path="res://scripts/steam_vent.gd" id="steam"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 1.1
+glow_strength = 1.05
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+glow_levels/2 = 0.4
+glow_levels/4 = 0.7
+glow_levels/6 = 0.45
+
+[sub_resource type="ShaderMaterial" id="vigmat"]
+shader = ExtResource("vig")
+
+[node name="Level00" type="Node2D"]
+metadata/ters_baslar = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="FarCity" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.2, 1.0)
+
+[node name="City" type="Node2D" parent="FarCity"]
+script = ExtResource("city")
+seed_value = 11
+x_from = -1200
+x_to = 2600
+h_min = 240
+h_max = 520
+shade = 0.05
+lit_chance = 0.32
+sky = true
+moon = Vector2(1400.0, -560.0)
+z_index = -20
+
+[node name="NearCity" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.55, 1.0)
+
+[node name="City" type="Node2D" parent="NearCity"]
+script = ExtResource("city")
+painted = true
+painted_height = 620.0
+seed_value = 5
+x_from = -900
+x_to = 3000
+h_min = 150
+h_max = 360
+shade = 0.08
+lit_chance = 0.4
+z_index = -15
+
+[node name="Haze" type="Node2D" parent="NearCity"]
+script = ExtResource("fog")
+position = Vector2(-900.0, -600.0)
+size = Vector2(4000.0, 600.0)
+density = 0.3
+value = 0.3
+noise_scale = 0.0022
+drift = Vector2(6.0, 0.0)
+fade_top = 0.85
+fade_bottom = 0.02
+z_index = -15
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="WallL" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-160.0, -700.0)
+size = Vector2(40.0, 800.0)
+style = 3
+
+[node name="WallR" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2420.0, -700.0)
+size = Vector2(40.0, 800.0)
+style = 3
+
+[node name="StreetL" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-120.0, 0.0)
+size = Vector2(630.0, 40.0)
+style = 0
+
+[node name="StreetR" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(610.0, 0.0)
+size = Vector2(1810.0, 40.0)
+style = 0
+
+[node name="ShaftL" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(470.0, 40.0)
+size = Vector2(40.0, 120.0)
+style = 3
+
+[node name="ShaftR" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(610.0, 40.0)
+size = Vector2(40.0, 120.0)
+style = 3
+
+[node name="ShaftFloor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(470.0, 160.0)
+size = Vector2(180.0, 40.0)
+style = 3
+
+[node name="Izgara" type="StaticBody2D" parent="World"]
+script = ExtResource("grate")
+position = Vector2(510.0, 0.0)
+size = Vector2(100.0, 12.0)
+style = 0
+shaft = 24
+
+[node name="Logar" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(560.0, 150.0)
+kind = 1
+size = Vector2(100.0, 90.0)
+next_scene = "res://scenes/level_01.tscn"
+yukselerek = false
+
+[node name="Duvar" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1220.0, -46.0)
+size = Vector2(120.0, 46.0)
+style = 1
+
+[node name="DuvarSus" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1280.0, -19.446917808219176)
+art = "kare/bahce_duvar"
+width = 150.0
+shade = 1.0
+
+[node name="Kasa1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1780.0, -56.0)
+size = Vector2(56.0, 56.0)
+style = 2
+
+[node name="Kasa2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1836.0, -56.0)
+size = Vector2(56.0, 56.0)
+style = 2
+
+[node name="Kasa3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1808.0, -112.0)
+size = Vector2(56.0, 56.0)
+style = 2
+
+[node name="Kasa4" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1380.0, -56.0)
+size = Vector2(56.0, 56.0)
+style = 2
+
+[node name="Kasa5" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1060.0, -56.0)
+size = Vector2(56.0, 56.0)
+style = 2
+
+[node name="L0" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(150.0, -250.0)
+length = 300.0
+spread_deg = 44.0
+fixture = 0
+post_base = Vector2(-56.0, 250.0)
+
+[node name="Guve0" type="Node2D" parent="World"]
+script = ExtResource("guve")
+position = Vector2(150.0, -262.0)
+adet = 3
+lamba_path = NodePath("../L0")
+
+[node name="K0" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(150.0, 0.0)
+size = Vector2(60.0, 80.0)
+
+[node name="L1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(560.0, -250.0)
+length = 300.0
+spread_deg = 44.0
+fixture = 0
+post_base = Vector2(-56.0, 250.0)
+
+[node name="Guve1" type="Node2D" parent="World"]
+script = ExtResource("guve")
+position = Vector2(560.0, -262.0)
+adet = 3
+lamba_path = NodePath("../L1")
+
+[node name="K1" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(560.0, 0.0)
+size = Vector2(60.0, 80.0)
+
+[node name="L2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(960.0, -250.0)
+length = 300.0
+spread_deg = 44.0
+fixture = 0
+post_base = Vector2(-56.0, 250.0)
+
+[node name="Guve2" type="Node2D" parent="World"]
+script = ExtResource("guve")
+position = Vector2(960.0, -262.0)
+adet = 3
+lamba_path = NodePath("../L2")
+
+[node name="K2" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(960.0, 0.0)
+size = Vector2(60.0, 80.0)
+
+[node name="L3" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(1500.0, -250.0)
+length = 300.0
+spread_deg = 44.0
+fixture = 0
+post_base = Vector2(-56.0, 250.0)
+
+[node name="Guve3" type="Node2D" parent="World"]
+script = ExtResource("guve")
+position = Vector2(1500.0, -262.0)
+adet = 3
+lamba_path = NodePath("../L3")
+
+[node name="K3" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1500.0, 0.0)
+size = Vector2(60.0, 80.0)
+
+[node name="L4" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(2150.0, -250.0)
+length = 300.0
+spread_deg = 44.0
+fixture = 0
+post_base = Vector2(-56.0, 250.0)
+
+[node name="Guve4" type="Node2D" parent="World"]
+script = ExtResource("guve")
+position = Vector2(2150.0, -262.0)
+adet = 4
+lamba_path = NodePath("../L4")
+
+[node name="K4" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(2150.0, 0.0)
+size = Vector2(60.0, 80.0)
+
+[node name="Bank" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1000.0, -30.887828162291164)
+art = "kare/bank"
+width = 130.0
+shade = 1.0
+
+[node name="Kedi" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(990.0, -47.74874371859296)
+art = "kare/kedi"
+width = 48.0
+shade = 1.0
+
+[node name="Bisiklet" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(300.0, -33.348027842227374)
+art = "kare/bisiklet"
+width = 110.0
+shade = 1.0
+
+[node name="Posta" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(740.0, -41.67647058823529)
+art = "kare/posta"
+width = 40.0
+shade = 1.0
+
+[node name="Durak" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1600.0, -56.519230769230774)
+art = "kare/durak"
+width = 34.0
+shade = 1.0
+
+[node name="Firin" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1680.0, -64.86018957345972)
+art = "kare/firin"
+width = 190.0
+shade = 1.0
+z_index = -1
+
+[node name="Saksi1" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1710.0, -20.222891566265062)
+art = "kare/saksi"
+width = 34.0
+shade = 1.0
+
+[node name="Saksi2" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(2030.0, -17.60843373493976)
+art = "kare/saksi"
+width = 30.0
+shade = 1.0
+
+[node name="Birikinti" type="Node2D" parent="World"]
+script = ExtResource("birikinti")
+position = Vector2(2150.0, -3.0)
+width = 230.0
+donusum = true
+sonra_nokta = Vector2(-260.0, 3.0)
+
+[node name="Katran" type="CharacterBody2D" parent="World"]
+script = ExtResource("creature")
+position = Vector2(120.0, 0.0)
+z_index = 2
+
+[node name="Camera2D" type="Camera2D" parent="World/Katran"]
+position = Vector2(0.0, -70.0)
+zoom = Vector2(1.3, 1.3)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+limit_left = -160
+limit_top = -700
+limit_right = 2460
+limit_bottom = 260
+
+[node name="FX" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Vignette" type="ColorRect" parent="FX"]
+material = SubResource("vigmat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="FX"]
+script = ExtResource("hud")
+title = "YANSIMA"
+subtitle = ""
+end_title = ""
+end_sub = ""
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

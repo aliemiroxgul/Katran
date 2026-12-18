@@ -18,6 +18,9 @@
 
 [ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
 [ext_resource type="Script" path="res://scripts/sel.gd" id="sel"]
+[ext_resource type="Script" path="res://scripts/birikinti.gd" id="birikinti"]
+[ext_resource type="Script" path="res://scripts/gozler.gd" id="gozler"]
+
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -388,6 +391,12 @@ script = ExtResource("sign")
 position = Vector2(1800.0, -1010.0)
 text = "Feneri söndür"
 
+[node name="SonBirikinti" type="Node2D" parent="World"]
+script = ExtResource("birikinti")
+position = Vector2(1712, -783)
+width = 140.0
+son = true
+
 [node name="MainSwitch" type="Area2D" parent="World"]
 script = ExtResource("lever")
 position = Vector2(1700.0, -780.0)
@@ -395,7 +404,7 @@ look = "salter"
 lamp_paths = Array[NodePath]([NodePath("../Lighthouse"), NodePath("../Harbor"), NodePath("../Swing1"), NodePath("../Swing2"), NodePath("../Lamp2"), NodePath("../Lamp1")])
 power_on = false
 finish_level = true
-finish_delay = 2.6
+finish_delay = 5.2
 cascade = 0.45
 
 [node name="Lighthouse" type="Node2D" parent="World"]
@@ -528,3 +537,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="SonGozler" type="Node2D" parent="World"]
+script = ExtResource("gozler")
+position = Vector2(1390, -800)
+alan = Rect2(-150, -230, 250, 380)
+adet = 11
+gecikme = 1.8
+z_index = -6

@@ -48,7 +48,8 @@ func _bolumler_sayfa() -> void:
 	var l: Array = []
 	var bl := Oyun.bolumler()
 	for i in bl.size():
-		l.append({"yazi": "BÖLÜM %d" % (i + 1), "kilitli": i > Oyun.en_son(), "yol": bl[i]})
+		var no := int(bl[i].get_file().substr(6, 2))
+		l.append({"yazi": "ÖNSÖZ" if no == 0 else "BÖLÜM %d" % no, "kilitli": i > Oyun.en_son(), "yol": bl[i]})
 	l.append({"yazi": "GERİ", "id": "geri"})
 	_liste.kur(l, clampi(Oyun.son_oynanan(), 0, l.size() - 1))
 
