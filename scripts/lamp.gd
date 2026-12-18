@@ -19,12 +19,15 @@ class_name Lamp
 @export var post_base := Vector2(-56, 250)
 @export var wire_length := 22.0
 @export var flicker := false
+## Tabela gibi yanıp söner: bir süre yanar, sonra kesik kesik çakıp kısa sönük kalır.
+@export var blink := false
 
 const RAYS := 64
 var fan := PackedVector2Array()   # global koordinat: [kaynak, kenar noktaları...]
 var _t := 0.0
 var _flick := 1.0
 var _flick_t := 0.0
+var _blink_seq: Array[float] = []   # [süre, parlaklık, süre, parlaklık...]
 var _cone: Node2D
 
 func _ready() -> void:
@@ -56,9 +59,25 @@ func _physics_process(delta: float) -> void:
 			if randf() < 0.01:
 				_flick_t = randf_range(0.05, 0.25)
 				_flick = 0.2
+	if blink and not Engine.is_editor_hint():
+		_update_blink(delta)
 	_update_fan()
 	_cone.queue_redraw()
 	queue_redraw()
+
+func _update_blink(delta: float) -> void:
+	_flick_t -= delta
+	if _flick_t > 0.0:
+		return
+	if _blink_seq.is_empty():
+		# yeni tur: uzun yanma, ardından 2-4 kesik çakma, bazen kısa karanlık
+		_blink_seq = [randf_range(1.2, 3.2), 1.0]
+		for i in randi_range(2, 4):
+			_blink_seq.append_array([randf_range(0.04, 0.12), 0.12, randf_range(0.04, 0.14), 1.0])
+		if randf() < 0.5:
+			_blink_seq.append_array([randf_range(0.3, 0.9), 0.05])
+	_flick_t = _blink_seq.pop_front()
+	_flick = _blink_seq.pop_front()
 
 func _update_fan() -> void:
 	var o := global_position

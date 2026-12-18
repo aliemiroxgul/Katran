@@ -210,6 +210,7 @@ door_path = NodePath("../Door")
 [node name="StreetLamp" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
+blink = true
 position = Vector2(700, -250)
 length = 300
 spread_deg = 46
@@ -219,27 +220,28 @@ post_base = Vector2(-56, 250)
 [node name="StreetLamp2" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
+blink = true
 position = Vector2(1700, -250)
 length = 300
 spread_deg = 40
 fixture = 0
 post_base = Vector2(-56, 250)
 intensity = 0.8
-flicker = true
 
 [node name="Bulb" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
+blink = true
 position = Vector2(1450, 58)
 length = 430
 spread_deg = 40
 fixture = 1
 wire_length = 18
-flicker = true
 
 [node name="SwingBulb" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
+blink = true
 position = Vector2(2010, 58)
 length = 430
 spread_deg = 26

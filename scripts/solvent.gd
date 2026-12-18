@@ -37,8 +37,12 @@ func _affect(p: Node, delta: float) -> void:
 		return
 	_player_in = true
 	if p.form == Creature.Form.SOLID:
-		# yaratığın kendi soğumasını da karşıla
-		p.heat = minf(1.0, p.heat + delta / dwell + delta / p.cool_time)
+		# yaratık her karede kendini soğutur; eşiğe varınca eritmeyi doğrudan tetikle
+		var h: float = p.heat + delta / dwell + delta / p.cool_time
+		if h >= 1.0:
+			p.melt_now()
+		else:
+			p.heat = h
 	else:
 		p.liquid_left = p.liquid_duration
 	if randf() < 30.0 * delta:
