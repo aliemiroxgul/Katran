@@ -26,3 +26,21 @@ static func tex(path: String) -> Texture2D:
 	var t: Texture2D = load(full) if ResourceLoader.exists(full) else null
 	_cache[path] = t
 	return t
+
+static var _view_frame := -1
+static var _view := Rect2()
+
+## Kameranın gördüğü dünya dikdörtgeni (karede bir kez hesaplanır). Ekran dışı çizimi atlamak için.
+static func view_rect(n: CanvasItem) -> Rect2:
+	var f := Engine.get_process_frames()
+	if f == _view_frame:
+		return _view
+	_view_frame = f
+	var vs := n.get_viewport_rect().size
+	var cam := n.get_viewport().get_camera_2d()
+	if cam:
+		vs /= cam.zoom
+		_view = Rect2(cam.get_screen_center_position() - vs * 0.5, vs)
+	else:
+		_view = Rect2(Vector2.ZERO, vs)
+	return _view

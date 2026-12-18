@@ -17,30 +17,97 @@ class_name City
 @export var painted := false
 @export var painted_height := 620.0
 @export_range(0.0, 1.0) var painted_shade := 1.0
+## Bu katman şimşeği üretir (sahnede tek bir City'de açık olmalı).
+@export var lightning := false
+## Şimşek çakınca bu katman aydınlansın mı.
+@export var react_to_lightning := false
+## Çatılardaki uçak ikaz lambaları yavaşça yanıp söner.
+@export var beacons := false
+
+## 0..1: o anki şimşek parlaklığı. Yağmur, sis, su birikintileri okur.
+static var flash := 0.0
+
+var _t := 0.0
+var _next_strike := 6.0
+var _pulses: Array[Vector2] = []   # (başlangıç zamanı, tepe)
+var _drawn_flash := 0.0
+var _sky_flash := 0.0
+# Binalar bir kez çizilir; her kare değişen gökyüzü (şimşek) ve ikaz lambaları ayrı küçük katmanlarda.
+var _sky_node: Node2D
+var _beacon_node: Node2D
+var _beacon_pts := PackedVector2Array()
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	if lightning and not Engine.is_editor_hint():
+		flash = 0.0
+	if sky or moon != Vector2.ZERO:
+		_sky_node = Node2D.new()
+		_sky_node.z_index = -1
+		add_child(_sky_node)
+		_sky_node.draw.connect(_draw_sky)
+	if beacons:
+		_beacon_node = Node2D.new()
+		add_child(_beacon_node)
+		_beacon_node.draw.connect(_draw_beacons)
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	_t += delta
+	if lightning:
+		_next_strike -= delta
+		if _next_strike <= 0.0:
+			_next_strike = randf_range(10.0, 24.0)
+			_pulses.clear()
+			var t0 := _t
+			for i in randi_range(2, 4):
+				_pulses.append(Vector2(t0, randf_range(0.45, 1.0) if i > 0 else 1.0))
+				t0 += randf_range(0.06, 0.22)
+		var f := 0.0
+		for p in _pulses:
+			if _t >= p.x:
+				f = maxf(f, p.y * exp(-(_t - p.x) * 8.0))
+		flash = f
+	if _beacon_node:
+		_beacon_node.queue_redraw()
+	if _sky_node and (flash > 0.002 or _sky_flash > 0.0):
+		_sky_node.queue_redraw()
+	if react_to_lightning and painted and (flash > 0.002 or _drawn_flash > 0.0):
+		queue_redraw()
+
+func _draw_sky() -> void:
+	var fl := flash if not Engine.is_editor_hint() else 0.0
+	_sky_flash = fl
+	if sky:
+		var r := Rect2(x_from, -1400, x_to - x_from, 1400)
+		_sky_node.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+			PackedColorArray([Pal.g(fl * 0.12), Pal.g(fl * 0.12), Pal.g(0.065 + fl * 0.3), Pal.g(0.065 + fl * 0.3)]))
+	if moon != Vector2.ZERO:
+		for k in 5:
+			_sky_node.draw_circle(moon, 90.0 - k * 16.0, Pal.g(1.0, 0.025), true, -1.0, true)
+		var mt := Pal.tex("kare/ay")
+		if mt:
+			_sky_node.draw_texture_rect(mt, Rect2(moon - mt.get_size() * 0.9, mt.get_size() * 1.8), false, Pal.g(1.4))
+		else:
+			_sky_node.draw_circle(moon, 26.0, Pal.g(1.25), true, -1.0, true)
+
+func _draw_beacons() -> void:
+	for p in _beacon_pts:
+		var b := 0.5 + 0.5 * sin(_t * 1.6 + p.x * 0.13)
+		_beacon_node.draw_circle(p, 2.0, Pal.g(0.3 + 1.2 * b * b), true, -1.0, true)
 
 func _draw() -> void:
 	if painted and Pal.tex("doku/sehir"):
 		var t := Pal.tex("doku/sehir")
 		var sc := painted_height / t.get_height()
 		draw_set_transform(Vector2(x_from, -painted_height * 0.9), 0.0, Vector2(sc, sc))
-		draw_texture_rect(t, Rect2(0, 0, (x_to - x_from) / sc, t.get_height()), true, Pal.g(painted_shade))
+		var fl := flash if react_to_lightning else 0.0
+		_drawn_flash = fl
+		draw_texture_rect(t, Rect2(0, 0, (x_to - x_from) / sc, t.get_height()), true, Pal.g(painted_shade * (1.0 + fl * 1.6)))
 		draw_set_transform(Vector2.ZERO)
 		return
-	if sky:
-		var r := Rect2(x_from, -1400, x_to - x_from, 1400)
-		draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
-			PackedColorArray([Pal.g(0.0), Pal.g(0.0), Pal.g(0.065), Pal.g(0.065)]))
-	if moon != Vector2.ZERO:
-		for k in 5:
-			draw_circle(moon, 90.0 - k * 16.0, Pal.g(1.0, 0.025), true, -1.0, true)
-		var mt := Pal.tex("kare/ay")
-		if mt:
-			draw_texture_rect(mt, Rect2(moon - mt.get_size() * 0.9, mt.get_size() * 1.8), false, Pal.g(1.4))
-		else:
-			draw_circle(moon, 26.0, Pal.g(1.25), true, -1.0, true)
+	_beacon_pts.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var x := x_from
@@ -53,7 +120,9 @@ func _draw() -> void:
 		draw_line(Vector2(x, top), Vector2(x + bw, top), Pal.g(s + 0.05), 2.0)
 		if rng.randf() < 0.35:
 			var ax := x + bw * rng.randf_range(0.2, 0.8)
-			draw_line(Vector2(ax, top), Vector2(ax, top - rng.randf_range(20, 70)), Pal.g(s + 0.03), 2.0)
+			var at := top - rng.randf_range(20, 70)
+			draw_line(Vector2(ax, top), Vector2(ax, at), Pal.g(s + 0.03), 2.0)
+			_beacon_pts.append(Vector2(ax, at))
 		if rng.randf() < 0.25:
 			var tx := x + bw * 0.6
 			draw_rect(Rect2(tx, top - 34, 30, 26), Pal.g(s + 0.02))

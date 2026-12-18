@@ -22,13 +22,19 @@ class_name Lamp
 ## Tabela gibi yanıp söner: bir süre yanar, sonra kesik kesik çakıp kısa sönük kalır.
 @export var blink := false
 
-const RAYS := 64
+const RAYS := 48
 var fan := PackedVector2Array()   # global koordinat: [kaynak, kenar noktaları...]
 var _t := 0.0
-var _flick := 1.0
+var _flick := 1.0          # görünen parlaklık (yumuşak)
+var _flick_on := 1.0       # hedef / oyun mantığı (1 açık, 0.15 sönük)
 var _flick_t := 0.0
 var _blink_seq: Array[float] = []   # [süre, parlaklık, süre, parlaklık...]
+var _stutter := 0
+var _hum := 1.0
 var _cone: Node2D
+var _fan_tick := 0
+var _fan_idx := PackedInt32Array()
+var _player: Node2D
 
 func _ready() -> void:
 	add_to_group("lamps")
@@ -45,7 +51,11 @@ func current_angle() -> float:
 	return deg_to_rad(direction_deg + swing_deg * sin(_t * swing_speed + swing_phase))
 
 func lit() -> bool:
-	return _flick > 0.5
+	return _flick_on > 0.5
+
+## Görsel parlaklık (0..~1): yağmur, su birikintisi gibi dış efektler okur.
+func glow_level() -> float:
+	return _flick * _hum * intensity
 
 func illuminates(p: Vector2) -> bool:
 	return melts and lit() and fan.size() > 2 and Geometry2D.is_point_in_polygon(p, fan)
@@ -53,17 +63,51 @@ func illuminates(p: Vector2) -> bool:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if flicker and not Engine.is_editor_hint():
+		# eski ampul: arada bir birkaç kez kekeleyerek söner/yanar
 		_flick_t -= delta
 		if _flick_t <= 0.0:
-			_flick = 1.0
-			if randf() < 0.01:
-				_flick_t = randf_range(0.05, 0.25)
-				_flick = 0.2
+			if _stutter > 0:
+				_stutter -= 1
+				_flick_on = 0.15 if _flick_on > 0.5 else 1.0
+				_flick_t = randf_range(0.03, 0.14) if _flick_on < 0.5 else randf_range(0.04, 0.2)
+			else:
+				_flick_on = 1.0
+				if randf() < 0.01:
+					_stutter = randi_range(1, 3) * 2 - 1
+					_flick_t = 0.0
 	if blink and not Engine.is_editor_hint():
 		_update_blink(delta)
-	_update_fan()
-	_cone.queue_redraw()
-	queue_redraw()
+	# Işın yelpazesi (49 raycast) pahalı: ekran dışındaki lamba seyrek yenilenir.
+	# Ekrandaki lamba (pres gibi hareketli gölgeler için) ve oyuncu yakınındaki sallanan lamba her adım.
+	_fan_tick -= 1
+	var busy := _on_screen() or (swing_deg != 0.0 and _near_player())
+	if _fan_tick <= 0 or busy:
+		_update_fan()
+		_fan_tick = 8 if _near_player() else 30
+
+func _near_player() -> bool:
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player")
+		if _player == null:
+			return false
+	return _player.global_position.distance_squared_to(global_position) < pow(length + 250.0, 2.0)
+
+func _on_screen() -> bool:
+	return Rect2(global_position - Vector2(length, length), Vector2(length, length) * 2.0).intersects(Pal.view_rect(self))
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		_cone.queue_redraw()
+		queue_redraw()
+		return
+	# telli ampul gibi: ani kesilme yerine çok kısa sönüş / yanış.
+	# Tabela (blink) gaz tüpüdür: çakması keskin kalsın diye geçiş çok daha hızlı.
+	var rate := (60.0 if _flick_on > _flick else 40.0) if blink else (14.0 if _flick_on > _flick else 9.0)
+	_flick = move_toward(_flick, _flick_on, delta * rate)
+	_hum = 1.0 + 0.03 * sin(_t * 7.3) * sin(_t * 2.1 + swing_phase)
+	if _on_screen():
+		_cone.queue_redraw()
+		queue_redraw()
 
 func _update_blink(delta: float) -> void:
 	_flick_t -= delta
@@ -77,7 +121,7 @@ func _update_blink(delta: float) -> void:
 		if randf() < 0.5:
 			_blink_seq.append_array([randf_range(0.3, 0.9), 0.05])
 	_flick_t = _blink_seq.pop_front()
-	_flick = _blink_seq.pop_front()
+	_flick_on = _blink_seq.pop_front()   # hedef; görünen parlaklık _process'te ona yetişir
 
 func _update_fan() -> void:
 	var o := global_position
@@ -102,19 +146,32 @@ func _draw_cone() -> void:
 	if fan.size() < 3:
 		return
 	var o := global_position
-	var base := 0.3 * intensity * _flick
+	var base := 0.3 * intensity * _flick * _hum
 	var lo := Vector2.ZERO
-	var c0 := Pal.g(1.0, base)
-	for i in range(1, fan.size() - 1):
+	# tek çizim çağrısı: yelpaze üçgenleri (merkez + kenar noktaları) indeks dizisiyle
+	var n := fan.size()
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	pts.resize(n)
+	cols.resize(n)
+	pts[0] = lo
+	cols[0] = Color(1.0, 1.0, 1.0, base)
+	for i in range(1, n):
 		var p1 := fan[i]
-		var p2 := fan[i + 1]
-		var a1 := base * pow(1.0 - clampf((p1 - o).length() / length, 0.0, 1.0), 1.4)
-		var a2 := base * pow(1.0 - clampf((p2 - o).length() / length, 0.0, 1.0), 1.4)
-		_cone.draw_primitive(PackedVector2Array([lo, to_local(p1), to_local(p2)]),
-			PackedColorArray([c0, Pal.g(1.0, a1), Pal.g(1.0, a2)]), PackedVector2Array())
+		# kenarlara doğru yumuşak sönüm: keskin üçgen yerine hacimli ışık
+		var a1 := base * pow(1.0 - clampf((p1 - o).length() / length, 0.0, 1.0), 1.4) * _edge(i - 1)
+		pts[i] = p1 - o
+		cols[i] = Color(1.0, 1.0, 1.0, a1)
+	if _fan_idx.size() != (n - 2) * 3:
+		_fan_idx.resize((n - 2) * 3)
+		for i in n - 2:
+			_fan_idx[i * 3] = 0
+			_fan_idx[i * 3 + 1] = i + 1
+			_fan_idx[i * 3 + 2] = i + 2
+	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), _fan_idx, pts, cols)
 	# kaynak halesi
 	for k in 4:
-		_cone.draw_circle(lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * _flick), true, -1.0, true)
+		_cone.draw_circle(lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * _flick), true, -1.0, false)
 	# zemindeki ışık havuzu (orta ışının değdiği yer)
 	var mid := fan[fan.size() / 2]
 	var frac := (mid - o).length() / length
@@ -122,7 +179,7 @@ func _draw_cone() -> void:
 		var pool := 0.06 * intensity * _flick * (1.0 - frac)
 		_cone.draw_set_transform(to_local(mid), 0.0, Vector2(1.0, 0.22))
 		for k in 4:
-			_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, true)
+			_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, false)
 		_cone.draw_set_transform(Vector2.ZERO)
 	# ışında süzülen toz
 	var a := current_angle()
@@ -131,8 +188,29 @@ func _draw_cone() -> void:
 		var u := fposmod(float(i) * 0.137 + _t * (0.03 + 0.01 * (i % 3)), 1.0)
 		var v := fposmod(float(i) * 0.618 + sin(_t * 0.4 + i) * 0.05, 1.0)
 		var p := o + Vector2.from_angle(a + (v - 0.5) * sp) * (u * length)
-		if Geometry2D.is_point_in_polygon(p, fan):
-			_cone.draw_circle(to_local(p), 1.1, Pal.g(1.0, 0.35 * _flick * (1.0 - u)), true, -1.0, true)
+		# yelpaze açıya göre sıralı: o yöndeki ışının boyuyla kıyasla (poligon testi yerine)
+		var j := clampi(roundi(v * RAYS), 0, RAYS) + 1
+		if u * length < (fan[j] - o).length():
+			_cone.draw_circle(p - o, 1.1, Color(1.0, 1.0, 1.0, 0.35 * _flick * (1.0 - u)), true, -1.0, false)
+
+func _edge(j: int) -> float:
+	var e := float(mini(j, RAYS - j)) / float(RAYS)
+	return smoothstep(0.0, 0.24, e)
+
+## Lambanın etrafında dönen pervaneler (yalnız oyunda).
+func _draw_moths() -> void:
+	if Engine.is_editor_hint() or fixture == 2:
+		return
+	var lvl := clampf(_flick, 0.15, 1.0)
+	for i in 3:
+		var ph := float(i) * 2.1 + swing_phase * 3.0 + position.x * 0.01
+		var p := Vector2(sin(_t * (1.3 + i * 0.37) + ph) * (14.0 + i * 7.0) + sin(_t * 4.1 + ph * 3.0) * 4.0,
+			cos(_t * (1.7 + i * 0.29) + ph * 1.3) * (7.0 + i * 4.0) + 12.0 + sin(_t * 5.3 + ph) * 3.0)
+		var flap := absf(sin(_t * 34.0 + ph * 7.0))
+		var c := Pal.g(0.9 * lvl + 0.1)
+		draw_line(p + Vector2(-2.6 * flap - 0.4, -1.2), p, c, 1.0, true)
+		draw_line(p + Vector2(2.6 * flap + 0.4, -1.2), p, c, 1.0, true)
+		draw_circle(p, 0.9, c, true, -1.0, true)
 
 ## Boyalı lamba sprite'ları. Sabitler: dokudaki ampul merkezi ve direk tabanı (piksel).
 const STREET_BULB := Vector2(103, 76)
@@ -140,7 +218,11 @@ const STREET_BASE_Y := 293.0
 const HANG_BULB := Vector2(46, 209)
 
 func _draw() -> void:
-	var glow := Pal.g(Pal.NEON * 1.4 * _flick * intensity)
+	_draw_fixture()
+	_draw_moths()
+
+func _draw_fixture() -> void:
+	var glow := Pal.g(Pal.NEON * 1.4 * _flick * _hum * intensity)
 	if fixture == 0 and Pal.tex("kare/lamba_sokak"):
 		var t := Pal.tex("kare/lamba_sokak")
 		var s := post_base.y / (STREET_BASE_Y - STREET_BULB.y)

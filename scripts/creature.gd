@@ -65,6 +65,26 @@ var _v2 := false          # yeni animasyon seti yüklü mü
 var _fall_v := 0.0        # son havadaki düşüş hızı (iniş sertliği için)
 var _air_t := 0.0
 
+# --- yumuşak animasyon durumu (yalnız görsel, render hızında güncellenir)
+## Kareler arası çapraz geçiş süreleri (sn): aynı aile içinde / aileler arasında.
+const XFADE_SAME := 0.07
+const XFADE_SWITCH := 0.12
+var _cur_frame := ""
+var _prev_frame := ""
+var _xfade := 1.0         # 0 -> 1: önceki kare sönüyor
+var _xfade_len := XFADE_SWITCH
+var _vis_facing := 1.0    # -1..1 arası yumuşak dönüş
+var _sq := 0.0            # yay: + basılma (yassı), - esneme (uzun)
+var _sq_v := 0.0
+var _air_stretch := 0.0
+var _tilt := 0.0
+var _liq_vis := 0.0
+var _heat_vis := 0.0
+var _cam: Camera2D
+var _cam_off := Vector2.ZERO
+var _fx_dirty := false
+var _fx: Node2D           # damla/buhar: dünya koordinatında çizilir (interpolasyonla titremesin)
+
 func _ready() -> void:
 	_ensure_inputs()
 	add_to_group("player")
@@ -83,6 +103,12 @@ func _ready() -> void:
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/katran.gdshader")
 		material = _mat
+	_cam = get_node_or_null("Camera2D")
+	_fx = Node2D.new()
+	_fx.top_level = true
+	_fx.z_index = -1
+	add_child(_fx)
+	_fx.draw.connect(_draw_fx)
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			_demo = true
@@ -114,8 +140,15 @@ func _apply_shape(s: Vector2) -> void:
 
 # ---------------------------------------------------------------- fizik
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	_t += delta
+	_update_fx(delta)
+	queue_redraw()
+	if not _drips.is_empty() or not _steam.is_empty() or _fx_dirty:
+		_fx.queue_redraw()
+		_fx_dirty = not _drips.is_empty() or not _steam.is_empty()
+
+func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("restart") and not finished:
 		respawn()
 	in_light = _check_light()
@@ -127,6 +160,8 @@ func _physics_process(delta: float) -> void:
 	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else speed_liquid
 	velocity.x = move_toward(velocity.x, dir * spd, accel * delta)
 	if dir != 0.0:
+		if signf(dir) != facing and is_on_floor():
+			_sq_v += 1.2    # dönüşte gövde hafifçe basılır
 		facing = signf(dir)
 
 	if is_on_floor():
@@ -143,6 +178,9 @@ func _physics_process(delta: float) -> void:
 		if _v2:
 			_play(["ziplamab_0"], 22.0)
 		_coyote = 0.0
+		_sq_v -= 4.0      # kalkışta yukarı esneme
+		for i in 3:
+			_spawn_drip(Vector2(randf_range(-10, 10), -3), Vector2(randf_range(-70, 70), randf_range(-140, -60)), randf_range(1.0, 2.0))
 	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
 		velocity.y += gravity * delta * 1.2
 
@@ -158,8 +196,7 @@ func _physics_process(delta: float) -> void:
 	_was_floor = is_on_floor()
 	if global_position.y > 1400.0:
 		respawn()
-	_update_fx(delta)
-	queue_redraw()
+	_update_camera(delta)
 
 func _check_light() -> bool:
 	var p := global_position + Vector2(0, -_shape.size.y * 0.5)
@@ -190,7 +227,8 @@ func _to_liquid() -> void:
 	liquid_left = liquid_duration
 	_apply_shape(LIQUID_SIZE)
 	collision_mask = MASK_LIQUID
-	_play(["erime_2", "erime_3", "erime_4", "erime_5"], 11.0)
+	_play(["erime_1", "erime_2", "erime_3", "erime_4", "erime_5"], 12.0)
+	_sq_v += 3.0
 	for i in 14:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-40, -10)), Vector2(randf_range(-90, 90), randf_range(-120, 0)), randf_range(1.5, 3.5))
 	form_changed.emit(true)
@@ -215,11 +253,14 @@ func _try_solid() -> bool:
 	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
 	_squash = 0.8
+	_sq_v -= 3.5      # yükselirken uzar, sonra yaylanıp oturur
 	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 14.0)
 	form_changed.emit(false)
 	return true
 
 func _on_land() -> void:
+	# düşüş hızına göre jöle gibi basılıp yaylanma
+	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0)
 	if not _v2:
 		_squash = 1.0
 		return
@@ -283,7 +324,7 @@ func _frame_v2(moving: bool) -> String:
 		return "irkilme_%d" % clampi(int((heat - 0.5) / 0.5 * 4.0), 0, 3)
 	if moving:
 		return "yurumeb_%d" % (int(_walk * 1.33) % 8)
-	return "bekleme_%d" % (int(_t * 5.0) % 6)
+	return "bekleme_%d" % (int(_t * 4.0) % 6)
 
 func respawn() -> void:
 	global_position = respawn_point
@@ -293,6 +334,13 @@ func respawn() -> void:
 	_melt_vis = 0.0
 	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
+	_seq = []
+	_sq = 0.0
+	_sq_v = 0.0
+	_air_stretch = 0.0
+	_tilt = 0.0
+	_vis_facing = facing
+	reset_physics_interpolation()
 
 func finish() -> void:
 	if finished:
@@ -303,39 +351,110 @@ func finish() -> void:
 # ---------------------------------------------------------------- görsel
 
 func _spawn_drip(local_from: Vector2, vel: Vector2, r: float) -> void:
-	_drips.append({"p": global_position + local_from, "v": vel, "r": r, "life": 0.9, "floor": global_position.y})
+	_drips.append({"p": global_position + local_from, "v": vel, "r": r, "life": 0.9, "floor": global_position.y, "landed": false})
+
+static func _ease(x: float) -> float:
+	return x * x * (3.0 - 2.0 * x)
 
 func _update_fx(delta: float) -> void:
+	var dt := minf(delta, 1.0 / 30.0)
 	var target := 1.0 if form == Form.LIQUID else heat * 0.35
 	_melt_vis = move_toward(_melt_vis, target, delta * (3.5 if form == Form.LIQUID else 2.0))
 	_seq_t += delta
 	_walk += absf(velocity.x) * delta * (0.045 if form == Form.SOLID else 0.06)
+	_liq_vis = move_toward(_liq_vis, 1.0 if form == Form.LIQUID else 0.0, delta * 3.0)
+	_heat_vis = lerpf(_heat_vis, heat if form == Form.SOLID else 0.0, 1.0 - exp(-8.0 * dt))
 	if _mat:
-		_mat.set_shader_parameter("heat", heat if form == Form.SOLID else 0.0)
-		_mat.set_shader_parameter("liquid", 1.0 if form == Form.LIQUID else 0.0)
+		_mat.set_shader_parameter("heat", _heat_vis)
+		_mat.set_shader_parameter("liquid", _liq_vis)
 	_squash = move_toward(_squash, 0.0, delta * 5.0)
 	_blink_t -= delta
 	if _blink_t < 0.0:
 		_blink_t = randf_range(2.5, 5.5)
 
+	# kare seçimi + çapraz geçiş: kareler birbirine kesilmeden erir
+	if _has_art:
+		var f := _current_frame()
+		if f != _cur_frame:
+			var same := _cur_frame != "" and _cur_frame.get_slice("_", 0) == f.get_slice("_", 0)
+			if _xfade >= 0.5 or _prev_frame == "":
+				_prev_frame = _cur_frame
+				_xfade = 0.0
+			_cur_frame = f
+			_xfade_len = XFADE_SAME if same else XFADE_SWITCH
+		_xfade = minf(1.0, _xfade + delta / _xfade_len)
+
+	# yön: tek karede ters dönmek yerine kısa bir dönüş
+	_vis_facing = lerpf(_vis_facing, facing, 1.0 - exp(-16.0 * dt))
+	# yaylı basılma / esneme (az sönümlü: katran gibi titrer)
+	_sq_v += (-330.0 * _sq - 15.0 * _sq_v) * dt
+	_sq = clampf(_sq + _sq_v * dt, -0.45, 0.55)
+	var air := 0.0
+	if not is_on_floor() and _air_t > 0.04:
+		air = clampf(absf(velocity.y) / 1500.0, 0.0, 0.12) * (1.0 - _liq_vis)
+	_air_stretch = lerpf(_air_stretch, air, 1.0 - exp(-10.0 * dt))
+	var tt := 0.0
+	if form == Form.SOLID:
+		tt = clampf(velocity.x / speed_solid, -1.0, 1.0) * (0.05 if is_on_floor() else 0.08)
+	_tilt = lerpf(_tilt, tt, 1.0 - exp(-9.0 * dt))
+
 	var h := _shape.size.y
 	var rate := heat * 16.0 if form == Form.SOLID else (5.0 if absf(velocity.x) > 10.0 else 0.6)
 	if randf() < rate * delta:
 		_spawn_drip(Vector2(randf_range(-12, 12), -h * randf_range(0.2, 0.8)), Vector2(randf_range(-15, 15), 0), randf_range(1.2, 2.8))
-	if in_light and randf() < 10.0 * delta:
-		_steam.append({"p": global_position + Vector2(randf_range(-12, 12), -h), "v": Vector2(randf_range(-10, 10), randf_range(-50, -25)), "life": 1.0})
+	if in_light and randf() < 14.0 * delta:
+		_steam.append({"p": global_position + Vector2(randf_range(-12, 12), -h * randf_range(0.6, 1.0)),
+			"v": Vector2(randf_range(-12, 12), randf_range(-55, -25)), "life": 1.0, "r": randf_range(2.5, 4.5)})
 
 	for d in _drips:
+		d["life"] = d["life"] - delta
+		if d["landed"]:
+			continue
 		d["v"] = d["v"] + Vector2(0, 900.0 * delta)
 		d["p"] = d["p"] + d["v"] * delta
-		d["life"] = d["life"] - delta
 		if d["p"].y >= d["floor"]:
-			d["life"] = 0.0
-	_drips = _drips.filter(func(d): return d["life"] > 0.0)
+			# yere değen damla küçük bir leke olup söner
+			d["p"] = Vector2(d["p"].x, d["floor"])
+			d["landed"] = true
+			d["life"] = minf(d["life"], 0.35)
+	if not _drips.is_empty() and _drips.any(func(d): return d["life"] <= 0.0):
+		_drips = _drips.filter(func(d): return d["life"] > 0.0)
 	for s in _steam:
+		s["v"] = s["v"] * (1.0 - 0.6 * delta) + Vector2(sin(_t * 2.0 + s["r"]) * 6.0 * delta, 0)
 		s["p"] = s["p"] + s["v"] * delta
-		s["life"] = s["life"] - delta * 0.8
-	_steam = _steam.filter(func(s): return s["life"] > 0.0)
+		s["life"] = s["life"] - delta * 0.7
+	if not _steam.is_empty() and _steam[0]["life"] <= 0.0:
+		_steam = _steam.filter(func(s): return s["life"] > 0.0)
+
+## Kamera hareket yönüne doğru yavaşça önden bakar, hızlı düşüşte aşağı iner.
+func _update_camera(delta: float) -> void:
+	if _cam == null:
+		return
+	var look := Vector2(facing * 46.0 + clampf(velocity.x * 0.1, -30.0, 30.0), 0.0)
+	if not is_on_floor() and velocity.y > 250.0:
+		look.y = clampf((velocity.y - 250.0) * 0.12, 0.0, 70.0)
+	_cam_off = _cam_off.lerp(look, 1.0 - exp(-2.2 * minf(delta, 0.1)))
+	_cam.offset = _cam_off
+
+## Damla ve buhar: dünya koordinatında (üst düzey düğüm).
+func _draw_fx() -> void:
+	var rim_v := Pal.RIM * (1.0 + heat * 0.9)
+	for s in _steam:
+		var life: float = s["life"]
+		_fx.draw_circle(s["p"], s["r"] + (1.0 - life) * 9.0, Pal.g(0.85, 0.11 * sin(PI * life)), true, -1.0, false)
+	for d in _drips:
+		var p: Vector2 = d["p"]
+		var r: float = d["r"] * clampf(d["life"] * 4.0, 0.0, 1.0)
+		if d["landed"]:
+			_fx.draw_set_transform(p, 0.0, Vector2(1.8, 0.4))
+			_fx.draw_circle(Vector2.ZERO, r, Pal.g(Pal.BODY), true, -1.0, true)
+			_fx.draw_set_transform(Vector2.ZERO)
+			continue
+		var stretch := clampf(d["v"].length() / 500.0, 0.0, 1.0)
+		_fx.draw_set_transform(p, d["v"].angle() - PI * 0.5, Vector2(1.0 - stretch * 0.25, 1.0 + stretch * 0.8))
+		_fx.draw_circle(Vector2.ZERO, r, Pal.g(Pal.BODY), true, -1.0, true)
+		_fx.draw_arc(Vector2.ZERO, r, 0.0, TAU, 10, Pal.g(rim_v, 0.35), 1.0, true)
+		_fx.draw_set_transform(Vector2.ZERO)
 
 func _outline(w: float, h: float, m: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -377,10 +496,6 @@ func _draw() -> void:
 	var rim_v := Pal.RIM * (1.0 + heat * 0.9)
 	var rim := Pal.g(rim_v, 0.35 + heat * 0.55)
 
-	# buhar (arkada)
-	for s in _steam:
-		draw_circle(to_local(s["p"]), 3.0 + (1.0 - s["life"]) * 6.0, Pal.g(0.8, 0.08 * s["life"]), true, -1.0, true)
-
 	draw_colored_polygon(pts, Pal.g(Pal.BODY))
 	var closed := pts.duplicate()
 	closed.append(pts[0])
@@ -405,29 +520,25 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, er, Pal.g(Pal.NEON * 1.2), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
 
-	# damlalar
-	for d in _drips:
-		var lp := to_local(d["p"])
-		draw_circle(lp, d["r"], Pal.g(Pal.BODY), true, -1.0, true)
-		draw_arc(lp, d["r"], 0.0, TAU, 10, Pal.g(rim_v, 0.4), 1.0, true)
-
 func _draw_art() -> void:
-	var rim_v := Pal.RIM * (1.0 + heat * 0.9)
-	for s in _steam:
-		draw_circle(to_local(s["p"]), 3.0 + (1.0 - s["life"]) * 6.0, Pal.g(0.8, 0.08 * s["life"]), true, -1.0, true)
-	var fname := _current_frame()
+	if _cur_frame == "":
+		return
+	var breath := 0.0
+	if form == Form.SOLID and is_on_floor() and absf(velocity.x) < 12.0:
+		breath = sin(_t * 2.2) * 0.012
+	var sq := Vector2(1.0 + _sq * 0.22 - _air_stretch * 0.55, 1.0 - _sq * 0.26 + _air_stretch + breath)
+	var fs := signf(_vis_facing) if absf(_vis_facing) > 0.001 else facing
+	var fx := fs * lerpf(0.3, 1.0, absf(_vis_facing))
+	draw_set_transform(Vector2.ZERO, _tilt, Vector2(fx * sq.x, sq.y))
+	_draw_frame(_cur_frame, 1.0)
+	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame:
+		_draw_frame(_prev_frame, 1.0 - _ease(_xfade))
+	draw_set_transform(Vector2.ZERO)
+
+func _draw_frame(fname: String, alpha: float) -> void:
 	var t := Pal.tex("kare/" + fname)
-	if t:
-		var sc: float = ART_SCALE[fname.get_slice("_", 0)]
-		var sz := t.get_size() * sc
-		var breath := 1.0
-		if fname == "yurume_0" and not _v2:
-			breath = 1.0 + sin(_t * 2.4) * 0.018
-		var sq := Vector2(1.0 + _squash * 0.08, 1.0 - _squash * 0.06)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing * sq.x, sq.y * breath))
-		draw_texture_rect(t, Rect2(-sz.x * 0.5, -sz.y + 4.0 * sc, sz.x, sz.y), false)
-		draw_set_transform(Vector2.ZERO)
-	for d in _drips:
-		var lp := to_local(d["p"])
-		draw_circle(lp, d["r"], Pal.g(Pal.BODY), true, -1.0, true)
-		draw_arc(lp, d["r"], 0.0, TAU, 10, Pal.g(rim_v, 0.35), 1.0, true)
+	if t == null:
+		return
+	var sc: float = ART_SCALE.get(fname.get_slice("_", 0), 0.2)
+	var sz := t.get_size() * sc
+	draw_texture_rect(t, Rect2(-sz.x * 0.5, -sz.y + 4.0 * sc, sz.x, sz.y), false, Color(1, 1, 1, alpha))
