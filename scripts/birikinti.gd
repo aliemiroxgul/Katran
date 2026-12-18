@@ -9,6 +9,11 @@ class_name Birikinti
 	set(v):
 		width = v
 		queue_redraw()
+## Su, kaldırımın ön yüzüne doğru bu kadar iner: yansıma burada boy boy okunur (yan bakışta düz su çizgisi okunmaz).
+@export var derin := 38.0:
+	set(v):
+		derin = v
+		queue_redraw()
 @export var donusum := false
 ## Dönüşümden sonra yeni kontrol noktası (yerel). Boşsa birikintinin kendisi.
 @export var sonra_nokta := Vector2.ZERO
@@ -58,7 +63,7 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter("ak", 0.0 if Pal.ters else 1.0)
 		_mat.set_shader_parameter("rim_value", 0.62)
 		var ustte := absf(_p.global_position.x - global_position.x) < width * 0.45 and absf(_p.global_position.y - global_position.y) < 30.0
-		if donusum and not _oldu and Pal.ters and ustte and _p.in_light and _p.is_on_floor() and absf(_p.velocity.x) < 30.0:
+		if donusum and not _oldu and Pal.ters and ustte and _p.in_light and _p.is_on_floor() and absf(_p.velocity.x) < 30.0 and _p._don_t <= 0.0 and not _p.kilitli:
 			_bekle += delta
 			if _bekle > 0.7:
 				_donustur()
@@ -81,11 +86,37 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, h / width))
 		draw_circle(Vector2.ZERO, width * 0.5, Pal.g(0.05))
 		draw_set_transform(Vector2.ZERO)
+	# su ön yüzü: kaldırıma oyulmuş, suyla dolu çukur
+	var w := width * 0.45
+	_su_yuzu(Pal.g(0.035), self)
+	for k in 4:   # yatay su çizgileri, ağır kıpırtı
+		var y := derin * (0.2 + k * 0.22) + sin(_t * 1.7 + k) * 1.2
+		draw_line(Vector2(-w * (0.85 - k * 0.12), y), Vector2(w * (0.8 - k * 0.1), y), Pal.g(0.5, 0.07 + _dalga * 0.2), 1.0, true)
+	draw_line(Vector2(-w, derin), Vector2(w, derin), Pal.g(0.18), 1.5, true)
 	# su yüzeyi lambayı yansıtır: koyu yansıma bu parıltının üstünde okunur
 	draw_set_transform(Vector2(0, h * 0.06), 0.0, Vector2(1.0, h * 0.38 / (width * 0.44)))
 	for k in 3:
 		draw_circle(Vector2.ZERO, width * 0.44 * (1.0 - k * 0.22), Pal.g(0.75, 0.22 + k * 0.1), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
+
+## Kaldırıma inen su yüzü: kenarlarda taşa yedirilir (keskin kutu durmasın), alt kenar dalgalı.
+func _su_yuzu(c: Color, ci: CanvasItem) -> void:
+	var w := width * 0.45
+	var yed := minf(26.0, w * 0.3)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var n := 14
+	for i in n + 1:   # üst kenar soldan sağa
+		var x := lerpf(-w, w, float(i) / n)
+		pts.append(Vector2(x, 0))
+		cols.append(Color(c, c.a * clampf((w - absf(x)) / yed, 0.0, 1.0)))
+	for i in range(n, -1, -1):   # alt kenar sağdan sola, dalgalı ve ortada daha derin
+		var u := float(i) / n
+		var x := lerpf(-w, w, u)
+		var y := derin * (0.55 + 0.45 * sin(PI * u)) + sin(_t * 1.4 + u * 9.0) * 1.2
+		pts.append(Vector2(x, y))
+		cols.append(Color(c, c.a * clampf((w - absf(x)) / yed, 0.0, 1.0)))
+	ci.draw_polygon(pts, cols)
 
 ## Yansımanın görüneceği su yüzeyi: birikintinin iç elipsi.
 func _ciz_maske() -> void:
@@ -95,6 +126,7 @@ func _ciz_maske() -> void:
 		var a := TAU * i / 32.0
 		pts.append(Vector2(cos(a) * width * 0.45, sin(a) * h * 0.4 + h * 0.04))
 	_maske.draw_colored_polygon(pts, Color(0, 0, 0, 0.85))
+	_su_yuzu(Color(0, 0, 0, 0.9), _maske)
 
 func _ciz_yansima() -> void:
 	if _p == null:
@@ -114,8 +146,10 @@ func _ciz_yansima() -> void:
 		if a <= 0.001:
 			return
 	var dal := sin(_t * 7.0) * (1.0 + _dalga * 6.0)
-	# yansıma suyun içine bütün sığsın: boy suyun derinliğine göre basılır (yan bakış perspektifi)
-	_p.yansima_ciz(_yansima, Vector2(ofs.x + dal, y0), a, clampf(h * 0.8 / 68.0, 0.2, 0.55))
+	# yansıma suyun içine bütün sığsın; oyuncu zıplarsa yansıma da sudan uzaklaşır
+	var basik := clampf((derin - y0) * 0.9 / 68.0, 0.25, 0.8)
+	var yuk := minf(0.0, ofs.y - h * 0.15)
+	_p.yansima_ciz(_yansima, Vector2(ofs.x + dal, y0 - yuk * basik), a, basik)
 
 # ------------------------------------------------------------------ dönüşüm (önsöz)
 
@@ -138,7 +172,7 @@ func _sahne_adim(delta: float) -> void:
 		Pal.ters = false
 		Pal.add_shake(1.0)
 		_negatif()
-		_p.heat = 0.0
+		_p.heat = -0.5   # Katran'a kaçmak için biraz pay: erime ~2 sn sonra başlar
 		_p.respawn_point = global_position + sonra_nokta if sonra_nokta != Vector2.ZERO else _p.global_position
 	if _sahne > KOPUS + 0.8:
 		_sahne = 0.0

@@ -36,7 +36,7 @@ func _ana(ilk := 0) -> void:
 	var bl := Oyun.bolumler()
 	var son := clampi(Oyun.son_oynanan(), 0, maxi(bl.size() - 1, 0))
 	if Oyun.en_son() > 0 or son > 0:
-		l.append({"yazi": "DEVAM ET  ·  BÖLÜM %d" % (son + 1), "id": "devam"})
+		l.append({"yazi": "DEVAM ET  ·  %s" % Oyun.bolum_adi(bl[son]), "id": "devam"})
 	l.append({"yazi": "YENİ OYUN", "id": "yeni"})
 	l.append({"yazi": "BÖLÜMLER", "id": "bolum"})
 	l.append({"yazi": "AYARLAR", "id": "ayar"})
@@ -48,8 +48,7 @@ func _bolumler_sayfa() -> void:
 	var l: Array = []
 	var bl := Oyun.bolumler()
 	for i in bl.size():
-		var no := int(bl[i].get_file().substr(6, 2))
-		l.append({"yazi": "ÖNSÖZ" if no == 0 else "BÖLÜM %d" % no, "kilitli": i > Oyun.en_son(), "yol": bl[i]})
+		l.append({"yazi": Oyun.bolum_adi(bl[i]), "kilitli": i > Oyun.en_son(), "yol": bl[i]})
 	l.append({"yazi": "GERİ", "id": "geri"})
 	_liste.kur(l, clampi(Oyun.son_oynanan(), 0, l.size() - 1))
 

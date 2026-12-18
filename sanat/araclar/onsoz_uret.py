@@ -39,8 +39,8 @@ ORAN = {"bank": 212 / 419, "firin": 297 / 422, "bisiklet": 277 / 431, "posta": 2
         "saksi": 217 / 166, "kedi": 114 / 199, "bahce_duvar": 167 / 584}
 
 def suslu(ad, art, x, taban, w, shade=1.0, z=None):
-    """taban: süsün oturduğu y (0 = sokak). Decor ortadan çizildiği için yarı boy yukarı alınır."""
-    y = taban - w * ORAN[art.split("/")[1]] * 0.5 + 2
+    """taban: süsün oturduğu y (0 = sokak). Decor alt kenarından çizilir; 2 px gömülür ki havada durmasın."""
+    y = taban + 2
     kv = dict(script='ExtResource("decor")', position=v2(x, y), art='"%s"' % art, width=float(w), shade=shade)
     if z is not None:
         kv["z_index"] = z
@@ -106,11 +106,14 @@ for ad, x in LAMBA:
          fixture=0, post_base=v2(-56, 250))
     node("Guve" + ad[1:], "Node2D", "World", script='ExtResource("guve")', position=v2(x, -262), adet=3 if ad != "L4" else 4,
          lamba_path='NodePath("../%s")' % ad)
-    node("K" + ad[1:], "Area2D", "World", script='ExtResource("zone")', position=v2(x, 0), size=v2(60, 80))
+    node("K" + ad[1:], "Area2D", "World", script='ExtResource("zone")', position=v2(x, 0), size=v2(60, 80), kural=1)
+# Katran'ın dönüş yolu: gölgede kontrol noktaları
+for i, x in enumerate((1920, 1180, 760)):
+    node("KK%d" % i, "Area2D", "World", script='ExtResource("zone")', position=v2(x, 0), size=v2(60, 120), kural=2)
 
 # önsöz sokağının süsleri (normal hayat)
 suslu("Bank", "kare/bank", 1000, 0, 130)
-suslu("Kedi", "kare/kedi", 990, -36, 48)
+suslu("Kedi", "kare/kedi", 990, -30, 48)
 suslu("Bisiklet", "kare/bisiklet", 300, 0, 110)
 suslu("Posta", "kare/posta", 740, 0, 40)
 suslu("Durak", "kare/durak", 1600, 0, 34)
@@ -118,7 +121,7 @@ suslu("Firin", "kare/firin", 1680, 0, 190, 1.0, -1)
 suslu("Saksi1", "kare/saksi", 1710, 0, 34)
 suslu("Saksi2", "kare/saksi", 2030, 0, 30)
 node("Birikinti", "Node2D", "World", script='ExtResource("birikinti")', position=v2(2150, -3), width=230.0,
-     donusum="true", sonra_nokta=v2(-260, 3))
+     donusum="true", sonra_nokta=v2(-230, 3))
 
 node("Katran", "CharacterBody2D", "World", script='ExtResource("creature")', position=v2(120, 0), z_index=2)
 node("Camera2D", "Camera2D", "World/Katran", position=v2(0, -70), zoom=v2(1.3, 1.3), position_smoothing_enabled="true",

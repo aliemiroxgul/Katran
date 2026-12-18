@@ -22,7 +22,8 @@ func _ready() -> void:
 			if _g.all(func(o): return o["p"].distance_to(yer) > 44.0):
 				break
 		_g.append({"p": yer,
-			"s": r.randf_range(1.2, 1.9), "k": r.randf_range(2.5, 6.0), "f": r.randf() * 10.0})
+			"s": [0.8, 1.3, 2.1][r.randi() % 3] * r.randf_range(0.9, 1.1),
+			"k": r.randf_range(2.5, 6.0), "f": r.randf() * 10.0})   # s: üç derinlik
 	_g.sort_custom(func(a, b): return a["f"] < b["f"])
 
 func _process(delta: float) -> void:
@@ -49,7 +50,18 @@ func _draw() -> void:
 			ac = 0.15
 		var c: Vector2 = g["p"]
 		var s: float = g["s"]
-		for dx in [-5.0 * s, 5.0 * s]:
-			draw_set_transform(c + Vector2(dx, 0), 0.0, Vector2(1.0, 0.55 * ac))
-			draw_circle(Vector2.ZERO, 2.2 * s, Pal.g(Pal.NEON, a), true, -1.0, true)
-			draw_set_transform(Vector2.ZERO)
+		var uzak := clampf((s - 0.8) / 1.3, 0.0, 1.0)   # yakındakiler daha parlak
+		var parlak := lerpf(1.1, 2.4, uzak)
+		for yon in [-1.0, 1.0]:
+			# badem: iki ucu sivri, iç köşe hafif aşağıda; üstte ince kapak çizgisi
+			var m := c + Vector2(yon * 5.5 * s, 0)
+			var pts := PackedVector2Array()
+			for k in 12:
+				var t := TAU * k / 12.0
+				var x := cos(t) * 3.4 * s
+				var y := sin(t) * 1.5 * s * ac * (1.0 - 0.35 * absf(cos(t)))
+				if x * yon < 0.0:
+					y += 0.5 * s   # iç köşe
+				pts.append(m + Vector2(x, y))
+			draw_colored_polygon(pts, Pal.g(parlak, a * lerpf(0.55, 1.0, uzak)))
+			draw_line(m + Vector2(-3.6 * s, -1.2 * s * ac), m + Vector2(3.6 * s, -1.9 * s * ac), Pal.g(0.25, a), maxf(1.0, s * 0.6), true)

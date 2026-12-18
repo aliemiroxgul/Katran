@@ -78,9 +78,11 @@ func _draw() -> void:
 	var f_orta := Pal.font(600, 1)
 	var f_kalin := Pal.font(700, 2)
 	var sz := size
-	if _player and _done_t < 0.0:
+	# final şalteri / dönüşüm: oyuncu kilitliyken arayüz susar, sahne konuşur
+	var sus: bool = _player != null and _player.kilitli
+	if _player and _done_t < 0.0 and not sus:
 		_draw_hal(f_orta, f_ince)
-	if _kontrol_a > 0.01:
+	if _kontrol_a > 0.01 and not sus:
 		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 16, Pal.g(0.55, _kontrol_a))
 
 	# uyarı şeridi
@@ -155,11 +157,9 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 func _draw_ak(f_orta: Font, f_ince: Font) -> void:
 	var p := _player
 	var o := Vector2(36, 44)
-	_yazi(f_orta, o, "SICAK" if p.in_light else "SOĞUK", 18, Pal.g(1.1))
+	# önsöz yazısız: yalnız sıcaklık çubuğu (donma gövdede kırağı ve titremeyle görünür)
 	var bar := Rect2(o + Vector2(0, 12), Vector2(180, 5))
 	draw_rect(bar, Pal.g(0.15, 0.9))
 	var oran := 1.0 - _heat_vis
 	if oran > 0.002:
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * oran, bar.size.y)), Pal.g(0.8 + oran * 0.9))
-	if not p.in_light and _heat_vis > 0.3:
-		_yazi(f_ince, o + Vector2(0, 42), "Donuyorsun", 17, Pal.g(0.9 + 0.6 * absf(sin(_t * 6.0))))

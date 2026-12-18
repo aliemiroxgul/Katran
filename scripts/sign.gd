@@ -20,3 +20,14 @@ func _draw() -> void:
 		draw_string(font, Vector2(-199, y + 2), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(-200, y), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, Pal.g(maxf(shade, 0.72)))
 		y += font_size * 1.35
+
+## Final şalteri gibi oyuncunun kilitlendiği anlarda ipucu yazıları söner.
+var _sil := 1.0
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	var p := get_tree().get_first_node_in_group("player")
+	var hedef := 0.0 if (p and p.get("kilitli")) else 1.0
+	if _sil != hedef:
+		_sil = move_toward(_sil, hedef, delta * 2.5)
+		modulate.a = _sil

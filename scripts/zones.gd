@@ -10,6 +10,8 @@ class_name Zone
 @export var transition_time := 3.6
 ## Kapalıysa ışıkta yükselme yok: oyuncu düşerken kararır ve sonraki sahneye geçer (önsözün logarı).
 @export var yukselerek := true
+## Kontrol noktası hangi kuralda geçerli: önsözde Ak'ın lambası Katran için güvenli değildir.
+@export_enum("Hep", "Ak", "Katran") var kural := 0
 
 func _ready() -> void:
 	collision_layer = 0
@@ -26,6 +28,8 @@ func _on_enter(b: Node) -> void:
 	if not (b is Creature):
 		return
 	if kind == 0:
+		if (kural == 1 and not Pal.ters) or (kural == 2 and Pal.ters):
+			return
 		if b.respawn_point.distance_to(global_position) > 4.0:
 			Ses.cal("kontrol", global_position)
 		b.respawn_point = Vector2(global_position.x, global_position.y)

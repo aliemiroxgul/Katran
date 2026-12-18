@@ -348,6 +348,8 @@ func _condense() -> void:
 	var y0 := global_position.y
 	var ok := false
 	for dy in [0.0, -14.0, -28.0, -42.0, 12.0, 24.0, 36.0, 48.0]:   # yükselen gaz: önce yukarı (ızgaranın üstü)
+		if dy < 0.0 and test_move(Transform2D(0.0, Vector2(global_position.x, y0)), Vector2(0, dy)):
+			continue   # yukarıda katı engel (tente vb.): içinden ışınlanma
 		global_position.y = y0 + dy
 		if _try_solid():
 			ok = true
@@ -356,8 +358,7 @@ func _condense() -> void:
 		heat = 0.2
 		velocity.y = 0.0
 		reset_physics_interpolation()
-	elif not _yer_ac(LIQUID_SIZE, MASK_LIQUID):
-		global_position.y = y0
+	elif not _sivi_yer(y0):
 		gas_left = 0.4   # sıvıya da yer yok: gaz biraz daha kalsın
 		return
 	else:
@@ -369,6 +370,10 @@ func _condense() -> void:
 		Ses.cal("yogus", global_position)
 	for i in 10:
 		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-30, -6)), Vector2(randf_range(-60, 60), randf_range(-40, 40)), randf_range(1.2, 2.6))
+
+func _sivi_yer(y0: float) -> bool:
+	global_position.y = y0
+	return _yer_ac(LIQUID_SIZE, MASK_LIQUID)
 
 func _to_liquid() -> void:
 	if not _yer_ac(LIQUID_SIZE, MASK_LIQUID):
@@ -609,11 +614,11 @@ func _update_fx(delta: float) -> void:
 
 	var h := _shape.size.y
 	var rate := heat * 16.0 if form == Form.SOLID else (5.0 if absf(velocity.x) > 10.0 else 0.6)
-	if form == Form.GAS:
-		rate = 0.0
+	if form == Form.GAS or Pal.ters:
+		rate = 0.0   # Ak erimez: damlamaz, ışıkta tütmez
 	if randf() < rate * delta:
 		_spawn_drip(Vector2(randf_range(-12, 12), -h * randf_range(0.2, 0.8)), Vector2(randf_range(-15, 15), 0), randf_range(1.2, 2.8))
-	if in_light and randf() < 14.0 * delta:
+	if in_light and not Pal.ters and randf() < 14.0 * delta:
 		_steam.append({"p": global_position + Vector2(randf_range(-12, 12), -h * randf_range(0.6, 1.0)),
 			"v": Vector2(randf_range(-12, 12), randf_range(-55, -25)), "life": 1.0, "r": randf_range(2.5, 4.5)})
 
@@ -658,7 +663,7 @@ func _draw_fx() -> void:
 	var rim_v := Pal.RIM * (1.0 + heat * 0.9)
 	for s in _steam:
 		var life: float = s["life"]
-		_fx.draw_circle(s["p"], s["r"] + (1.0 - life) * 9.0, Pal.g(0.85, 0.11 * sin(PI * life)), true, -1.0, false)
+		_fx.draw_circle(s["p"], s["r"] * 0.7 + (1.0 - life) * 4.0, Pal.g(0.95, 0.14 * sin(PI * life)), true, -1.0, true)
 	for d in _drips:
 		var p: Vector2 = d["p"]
 		var r: float = d["r"] * clampf(d["life"] * 4.0, 0.0, 1.0)
@@ -746,7 +751,11 @@ func _draw_art() -> void:
 	var sq := Vector2(1.0 + _sq * 0.22 - _air_stretch * 0.55, 1.0 - _sq * 0.26 + _air_stretch + breath)
 	var fs := signf(_vis_facing) if absf(_vis_facing) > 0.001 else facing
 	var fx := fs * lerpf(0.3, 1.0, absf(_vis_facing))
-	draw_set_transform(Vector2.ZERO, _tilt, Vector2(fx * sq.x, sq.y))
+	var titre := Vector2.ZERO
+	if Pal.ters and heat > 0.5:
+		var k := (heat - 0.5) * 2.0 * (1.6 if _don_t > 0.0 else 1.0)
+		titre = Vector2(sin(_t * 113.0), sin(_t * 71.0 + 1.3) * 0.5) * 1.6 * k
+	draw_set_transform(titre, _tilt, Vector2(fx * sq.x, sq.y))
 	_draw_frame(_cur_frame, 1.0)
 	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame:
 		_draw_frame(_prev_frame, 1.0 - _ease(_xfade))

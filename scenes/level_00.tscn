@@ -146,7 +146,7 @@ style = 1
 
 [node name="DuvarSus" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(1280.0, -19.446917808219176)
+position = Vector2(1280.0, 2.0)
 art = "kare/bahce_duvar"
 width = 150.0
 shade = 1.0
@@ -199,6 +199,7 @@ lamba_path = NodePath("../L0")
 script = ExtResource("zone")
 position = Vector2(150.0, 0.0)
 size = Vector2(60.0, 80.0)
+kural = 1
 
 [node name="L1" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -218,6 +219,7 @@ lamba_path = NodePath("../L1")
 script = ExtResource("zone")
 position = Vector2(560.0, 0.0)
 size = Vector2(60.0, 80.0)
+kural = 1
 
 [node name="L2" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -237,6 +239,7 @@ lamba_path = NodePath("../L2")
 script = ExtResource("zone")
 position = Vector2(960.0, 0.0)
 size = Vector2(60.0, 80.0)
+kural = 1
 
 [node name="L3" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -256,6 +259,7 @@ lamba_path = NodePath("../L3")
 script = ExtResource("zone")
 position = Vector2(1500.0, 0.0)
 size = Vector2(60.0, 80.0)
+kural = 1
 
 [node name="L4" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -275,45 +279,64 @@ lamba_path = NodePath("../L4")
 script = ExtResource("zone")
 position = Vector2(2150.0, 0.0)
 size = Vector2(60.0, 80.0)
+kural = 1
+
+[node name="KK0" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1920.0, 0.0)
+size = Vector2(60.0, 120.0)
+kural = 2
+
+[node name="KK1" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1180.0, 0.0)
+size = Vector2(60.0, 120.0)
+kural = 2
+
+[node name="KK2" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(760.0, 0.0)
+size = Vector2(60.0, 120.0)
+kural = 2
 
 [node name="Bank" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(1000.0, -30.887828162291164)
+position = Vector2(1000.0, 2.0)
 art = "kare/bank"
 width = 130.0
 shade = 1.0
 
 [node name="Kedi" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(990.0, -47.74874371859296)
+position = Vector2(990.0, -28.0)
 art = "kare/kedi"
 width = 48.0
 shade = 1.0
 
 [node name="Bisiklet" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(300.0, -33.348027842227374)
+position = Vector2(300.0, 2.0)
 art = "kare/bisiklet"
 width = 110.0
 shade = 1.0
 
 [node name="Posta" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(740.0, -41.67647058823529)
+position = Vector2(740.0, 2.0)
 art = "kare/posta"
 width = 40.0
 shade = 1.0
 
 [node name="Durak" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(1600.0, -56.519230769230774)
+position = Vector2(1600.0, 2.0)
 art = "kare/durak"
 width = 34.0
 shade = 1.0
 
 [node name="Firin" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(1680.0, -64.86018957345972)
+position = Vector2(1680.0, 2.0)
 art = "kare/firin"
 width = 190.0
 shade = 1.0
@@ -321,14 +344,14 @@ z_index = -1
 
 [node name="Saksi1" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(1710.0, -20.222891566265062)
+position = Vector2(1710.0, 2.0)
 art = "kare/saksi"
 width = 34.0
 shade = 1.0
 
 [node name="Saksi2" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(2030.0, -17.60843373493976)
+position = Vector2(2030.0, 2.0)
 art = "kare/saksi"
 width = 30.0
 shade = 1.0
@@ -338,7 +361,7 @@ script = ExtResource("birikinti")
 position = Vector2(2150.0, -3.0)
 width = 230.0
 donusum = true
-sonra_nokta = Vector2(-260.0, 3.0)
+sonra_nokta = Vector2(-230.0, 3.0)
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

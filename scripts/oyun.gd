@@ -17,6 +17,7 @@ var _sahne: Node
 
 func _ready() -> void:
 	_i = self
+	_kayit_tasi()
 	ThemeDB.fallback_font = Pal.font(500)
 	ThemeDB.fallback_font_size = 16
 	layer = 100
@@ -149,6 +150,23 @@ static func _cfg() -> ConfigFile:
 	var c := ConfigFile.new()
 	c.load(AYAR)
 	return c
+
+## Önsöz (level_00) listenin başına girdi: eski kayıtlardaki bölüm sırası bir kaydı. Bir kez taşınır.
+static func _kayit_tasi() -> void:
+	var c := _cfg()
+	if c.has_section_key("ilerleme", "surum"):
+		return
+	if c.has_section("ilerleme") and bolumler().size() > 0 and bolumler()[0].get_file() == "level_00.tscn":
+		for k in ["en_son", "son_oynanan"]:
+			if c.has_section_key("ilerleme", k):
+				c.set_value("ilerleme", k, int(c.get_value("ilerleme", k)) + 1)
+	c.set_value("ilerleme", "surum", 2)
+	c.save(AYAR)
+
+## Menüde görünen bölüm adı: level_00 ÖNSÖZ, diğerleri dosya numarası.
+static func bolum_adi(yol: String) -> String:
+	var no := int(yol.get_file().substr(6, 2))
+	return "ÖNSÖZ" if no == 0 else "BÖLÜM %d" % no
 
 static func _ayar_oku(bol: String, ad: String, vars):
 	return _cfg().get_value(bol, ad, vars)
