@@ -48,3 +48,11 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 - Işık merdiveni: üst üste ızgaralar, her birinin altında kafesli lamba; gaz sütun boyunca çıkar.
 - Yeni sanat (Codex gpt-6.3-astra): `sanat/codex_metro` (kafes lamba, projektör, şalter, kepenk,
   trafo), `sanat/anim_gaz` (6 karelik gaz bulutu). Referanslar: `referans/level2*`.
+
+### Bölüm 2 revizesi
+- Alt kattaki şalter bölümünde arka duvarda tünel oyuğu: arada bir boş metro treni geçer
+  (`metro_train.gd`), kamera hafifçe sarsılır (`Pal.add_shake`), tavandan toz dökülür.
+- Tavandaki düz siyah dolgu tuğla oldu; trafolardan buhar, alt katta tavan damlaları.
+- Çıkış: tavandaki ızgaradan inen yanıp sönen ışık sütunu yaratığı Bölüm 3'e taşır
+  (sonraki sahne yoksa `zones.gd` bölüm sonu kartına döner).
+- Üretilecek sanat: `sanat/GEREKEN_ASSETLER.md`.
