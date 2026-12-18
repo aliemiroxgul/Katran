@@ -14,7 +14,7 @@ class_name Lamp
 ## Kapalıysa ışık sadece süstür (ay ışığı gibi), eritmez.
 @export var melts := true
 @export_range(0.0, 2.0) var intensity := 1.0
-@export_enum("Sokak Lambasi", "Ampul", "Yok", "Kafes", "Projektor") var fixture := 0
+@export_enum("Sokak Lambasi", "Ampul", "Yok", "Kafes", "Projektor", "Ocak", "Fener") var fixture := 0
 ## Sokak lambası direğinin zemine değdiği nokta (yerel).
 @export var post_base := Vector2(-56, 250)
 @export var wire_length := 22.0
@@ -25,6 +25,14 @@ class_name Lamp
 @export var off := false
 ## 0'dan büyükse koni yerine bu genişlikte paralel (yayılmayan) bir ışık sütunu.
 @export var beam_width := 0.0
+## Vardiya: > 0 ise lamba bu sürelerle (sn) düzenli yanar / söner. Yanmadan önce kısa kekeleme uyarır.
+@export var cycle_on := 0.0
+@export var cycle_off := 0.0
+@export var cycle_phase := 0.0
+## Sürekli dönüş (derece/sn): deniz feneri.
+@export var spin_speed := 0.0
+## Ocak (fixture 5): ağzın ışık kaynağına göre yeri; gövde bunun altına çizilir.
+@export var mouth := Vector2.ZERO
 
 const RAYS := 48
 var fan := PackedVector2Array()   # global koordinat: [kaynak, kenar noktaları...]
@@ -52,7 +60,7 @@ func _ready() -> void:
 	_update_fan()
 
 func current_angle() -> float:
-	return deg_to_rad(direction_deg + swing_deg * sin(_t * swing_speed + swing_phase))
+	return deg_to_rad(direction_deg + swing_deg * sin(_t * swing_speed + swing_phase) + spin_speed * _t)
 
 func lit() -> bool:
 	return not off and _flick_on > 0.5
@@ -99,10 +107,20 @@ func _physics_process(delta: float) -> void:
 					_flick_t = 0.0
 	if blink and not off and not Engine.is_editor_hint():
 		_update_blink(delta)
+	if cycle_on > 0.0 and not off and not Engine.is_editor_hint():
+		var per := cycle_on + cycle_off
+		var c := fmod(_t + cycle_phase, per)
+		if c < cycle_on:
+			_flick_on = 1.0
+		elif c > per - 0.7:
+			# uyarı: yanmadan önce sönük kekeleme (eritmez)
+			_flick_on = 0.32 if fmod(c * 9.0, 1.0) < 0.45 else 0.06
+		else:
+			_flick_on = 0.0
 	# Işın yelpazesi (49 raycast) pahalı: ekran dışındaki lamba seyrek yenilenir.
 	# Ekrandaki lamba (pres gibi hareketli gölgeler için) ve oyuncu yakınındaki sallanan lamba her adım.
 	_fan_tick -= 1
-	var busy := _on_screen() or (swing_deg != 0.0 and _near_player())
+	var busy := _on_screen() or ((swing_deg != 0.0 or spin_speed != 0.0) and _near_player())
 	if _fan_tick <= 0 or busy:
 		_update_fan()
 		_fan_tick = 8 if _near_player() else 30
@@ -127,6 +145,9 @@ func _process(delta: float) -> void:
 	var rate := (60.0 if _flick_on > _flick else 40.0) if blink else (14.0 if _flick_on > _flick else 9.0)
 	_flick = move_toward(_flick, _flick_on, delta * rate)
 	_hum = 1.0 + 0.03 * sin(_t * 7.3) * sin(_t * 2.1 + swing_phase)
+	if fixture == 5:
+		# ocak ağzı: alev gibi düzensiz nefes
+		_hum = 1.0 + 0.09 * sin(_t * 11.0) * sin(_t * 3.7) + 0.05 * sin(_t * 23.0 + 1.0)
 	if _on_screen():
 		_cone.queue_redraw()
 		queue_redraw()
@@ -335,6 +356,12 @@ func _draw_fixture() -> void:
 	if fixture == 4:
 		_draw_flood(glow)
 		return
+	if fixture == 5:
+		_draw_furnace(glow)
+		return
+	if fixture == 6:
+		_draw_lens(glow)
+		return
 	match fixture:
 		0:
 			var top := Vector2(post_base.x, -26)
@@ -411,4 +438,60 @@ func _draw_flood(glow: Color) -> void:
 		draw_set_transform(Vector2.ZERO)
 	draw_set_transform(Vector2.ZERO, a, Vector2(0.3, 1.0))
 	draw_circle(Vector2.ZERO, 11.0, glow, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+## Döküm ocağı: ışık kaynağı ocak ağzıdır, gövde aşağıda. Doku: kare/ocak (ağız üst ortada).
+func _draw_furnace(glow: Color) -> void:
+	var lv := _flick * _hum * intensity
+	draw_set_transform(mouth)
+	var t := Pal.tex("kare/ocak")
+	if t:
+		var w := 150.0
+		var h := w * t.get_height() / t.get_width()
+		draw_texture_rect(t, Rect2(-w * 0.5, -6.0, w, h), false)
+	else:
+		draw_rect(Rect2(-70, 0, 140, 110), Pal.g(0.07))
+		draw_rect(Rect2(-70, 0, 140, 110), Pal.g(0.24), false, 2.0, true)
+		draw_rect(Rect2(-78, -8, 156, 14), Pal.g(0.13))
+		draw_line(Vector2(-78, -8), Vector2(78, -8), Pal.g(0.42), 1.5, true)
+		for i in 5:
+			var x := -56.0 + i * 28.0
+			draw_line(Vector2(x, 14), Vector2(x, 100), Pal.g(0.04), 3.0)
+		draw_rect(Rect2(-40, 40, 80, 46), Pal.g(0.03))
+		# kapak yarığından sızan kor
+		draw_rect(Rect2(-36, 76, 72, 6), Pal.g(1.1 * lv, 0.9))
+	# ağız: geniş sıcak parıltı
+	draw_set_transform(mouth + Vector2(0, -2), 0.0, Vector2(1.0, 0.22))
+	draw_circle(Vector2.ZERO, 44.0, Pal.g(1.4 * lv, 0.25), true, -1.0, true)
+	draw_circle(Vector2.ZERO, 30.0, Pal.g(1.8 * lv), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	# kıvılcımlar
+	for i in 6:
+		var ph := float(i) * 1.7
+		var u := fmod(_t * 0.8 + ph * 0.37, 1.0)
+		var p := mouth + Vector2(sin(ph * 3.1 + _t) * 22.0 * u + (i - 3) * 6.0, -u * 90.0)
+		draw_circle(p, 1.3 * (1.0 - u), Pal.g(2.2 * lv, 1.0 - u), true, -1.0, true)
+
+## Fener merceği: katmanlı cam silindir, ortasında lamba. Doku: kare/fener_mercek.
+func _draw_lens(glow: Color) -> void:
+	var t := Pal.tex("kare/fener_mercek")
+	if t:
+		var h := 110.0
+		var w := h * t.get_width() / t.get_height()
+		draw_texture_rect(t, Rect2(-w * 0.5, -h * 0.55, w, h), false)
+	else:
+		draw_rect(Rect2(-34, -58, 68, 116), Pal.g(0.12, 0.85))
+		for i in 9:
+			var y := -54.0 + i * 13.0
+			draw_line(Vector2(-34, y), Vector2(34, y), Pal.g(0.45), 1.5, true)
+		draw_rect(Rect2(-34, -58, 68, 116), Pal.g(0.5), false, 2.0, true)
+		draw_rect(Rect2(-44, 58, 88, 14), Pal.g(0.14))
+		draw_rect(Rect2(-40, -72, 80, 14), Pal.g(0.14))
+	var lv := _flick * _hum * intensity
+	draw_circle(Vector2.ZERO, 22.0, Pal.g(1.2 * lv, 0.3), true, -1.0, true)
+	draw_circle(Vector2.ZERO, 10.0, Pal.g(2.4 * lv), true, -1.0, true)
+	# ışının çıktığı yüzde parlama
+	var d := Vector2.from_angle(current_angle())
+	draw_set_transform(d * 26.0, current_angle(), Vector2(0.35, 1.0))
+	draw_circle(Vector2.ZERO, 30.0, Pal.g(1.6 * lv, 0.6), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)

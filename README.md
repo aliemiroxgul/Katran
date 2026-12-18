@@ -56,3 +56,13 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 - Çıkış: tavandaki ızgaradan inen yanıp sönen ışık sütunu yaratığı Bölüm 3'e taşır
   (sonraki sahne yoksa `zones.gd` bölüm sonu kartına döner).
 - Üretilecek sanat: `sanat/GEREKEN_ASSETLER.md`.
+
+## Bölüm 3: döküm fabrikası (`scenes/level_03.tscn`)
+- **Vardiya lambaları** (`lamp.gd`: `cycle_on`, `cycle_off`, `cycle_phase`): düzenli yanar/söner;
+  yanmadan önce sönük kekeleyerek uyarır (uyarı eritmez).
+- **Taşıyıcı bant** (`block.gd` style 7, `belt_speed`): üstündeki katıyı ve sıvıyı taşır.
+- Pres sırası bandın üstünde: pres eritir, bant sıvıyı dar geçitten (24 px) geçirir.
+- **Ocak** (`lamp.gd` fixture 5, yukarı bakan ışık): ağzında eriyip buharlaşan gaz ızgaradan üst kata çıkar.
+- Üst kat: ters akan bant + vardiya lambaları, şalter projektörü söndürüp kepengi açar, çatı penceresinden ışık sütunu.
+- Yeni arka plan `factory_back.gd`; süslerde dönen dişli ve tüten pota (`decor.gd`: `spin`, `smoke`).
+  Sanatı gelmemiş süsler prosedürel yedek siluetle çizilir.

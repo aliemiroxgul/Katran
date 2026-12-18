@@ -1,0 +1,3 @@
+kapi.png
+trafo.png
+salter_kutu.png
