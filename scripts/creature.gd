@@ -4,15 +4,18 @@ class_name Creature
 ## KATI  : yürür, zıplar, kol çeker. Izgaralar (katman 2) üstünde durur.
 ## SIVI  : yavaş akar, zıplayamaz, ızgaralardan ve dar deliklerden geçer.
 ## Işıkta ısı birikir; ısı dolunca sıvıya döner. Sıvılık süreli: karanlıkta sayaç azalır,
-## bitince (üstte yer varsa) tekrar katılaşır. Işık altındaki sıvının sayacı dolu kalır.
+## bitince (üstte yer varsa) tekrar katılaşır.
+## GAZ   : ışıkta kalan sıvı buharlaşır. Gaz yükselir, ızgaralardan yukarı süzülür; ışıkta sayacı dolu
+##         kalır, karanlıkta sayaç bitince yoğuşup katılaşır (yer yoksa sıvı olarak düşer).
 
 signal form_changed(liquid: bool)
 signal finished_level
 
-enum Form { SOLID, LIQUID }
+enum Form { SOLID, LIQUID, GAS }
 
 const SOLID_SIZE := Vector2(28, 50)
 const LIQUID_SIZE := Vector2(54, 12)
+const GAS_SIZE := Vector2(34, 30)
 const MASK_SOLID := 1 | 2
 const MASK_LIQUID := 1
 
@@ -27,6 +30,12 @@ const MASK_LIQUID := 1
 @export var cool_time := 2.5
 ## Sıvı kalma süresi (sn), karanlıkta sayılır.
 @export var liquid_duration := 5.0
+## Işıktaki sıvının buharlaşma süresi (sn).
+@export var vapor_time := 1.2
+## Gaz kalma süresi (sn), karanlıkta sayılır.
+@export var gas_duration := 3.0
+@export var speed_gas := 140.0
+@export var gas_rise := 120.0
 
 var form := Form.SOLID
 var heat := 0.0
@@ -35,6 +44,10 @@ var in_light := false
 var facing := 1.0
 var respawn_point := Vector2.ZERO
 var finished := false
+var vapor := 0.0          # sıvının buharlaşma ilerlemesi (0..1)
+var gas_left := 0.0
+var ascending := false    # bölüm sonu: ışık sütununda yükseliş
+var _ascend_x := 0.0
 
 var _shape: RectangleShape2D
 var _col: CollisionShape2D
@@ -60,7 +73,7 @@ var _has_art := false
 ## onlar, yoksa ilk set (yurume, ziplama, surunme) kullanılır. Ölçekler kafa boyu eşit olsun diye ayarlı.
 const ART_SCALE := {"yurume": 0.188, "ziplama": 0.188, "erime": 0.171, "surunme": 0.25,
 	"bekleme": 0.207, "yurumeb": 0.207, "ziplamab": 0.212, "inis": 0.2, "surunmeb": 0.262,
-	"damla": 0.2, "cekme": 0.131, "irkilme": 0.127}
+	"damla": 0.2, "cekme": 0.131, "irkilme": 0.127, "gaz": 0.19}
 var _v2 := false          # yeni animasyon seti yüklü mü
 var _fall_v := 0.0        # son havadaki düşüş hızı (iniş sertliği için)
 var _air_t := 0.0
@@ -149,6 +162,9 @@ func _process(delta: float) -> void:
 		_fx_dirty = not _drips.is_empty() or not _steam.is_empty()
 
 func _physics_process(delta: float) -> void:
+	if ascending:
+		_ascend_step(delta)
+		return
 	if Input.is_action_just_pressed("restart") and not finished:
 		respawn()
 	in_light = _check_light()
@@ -157,14 +173,18 @@ func _physics_process(delta: float) -> void:
 	var dir := 0.0 if finished else Input.get_axis("move_left", "move_right")
 	if _demo:
 		dir = 1.0
-	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else speed_liquid
+	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else (speed_liquid if form == Form.LIQUID else speed_gas)
 	velocity.x = move_toward(velocity.x, dir * spd, accel * delta)
 	if dir != 0.0:
 		if signf(dir) != facing and is_on_floor():
 			_sq_v += 1.2    # dönüşte gövde hafifçe basılır
 		facing = signf(dir)
 
-	if is_on_floor():
+	if form == Form.GAS:
+		# gaz: yerçekimi yok, yavaşça yükselir, hafifçe salınır
+		velocity.y = move_toward(velocity.y, -gas_rise + sin(_t * 2.3) * 18.0, 520.0 * delta)
+		_coyote = 0.0
+	elif is_on_floor():
 		_coyote = 0.1
 	else:
 		_coyote -= delta
@@ -181,7 +201,7 @@ func _physics_process(delta: float) -> void:
 		_sq_v -= 4.0      # kalkışta yukarı esneme
 		for i in 3:
 			_spawn_drip(Vector2(randf_range(-10, 10), -3), Vector2(randf_range(-70, 70), randf_range(-140, -60)), randf_range(1.0, 2.0))
-	if velocity.y < 0.0 and not Input.is_action_pressed("jump"):
+	if form != Form.GAS and velocity.y < 0.0 and not Input.is_action_pressed("jump"):
 		velocity.y += gravity * delta * 1.2
 
 	if not is_on_floor():
@@ -213,13 +233,63 @@ func _update_heat(delta: float) -> void:
 			heat = maxf(0.0, heat - delta / cool_time)
 		if heat >= 1.0:
 			_to_liquid()
-	else:
+	elif form == Form.LIQUID:
 		if in_light:
 			liquid_left = liquid_duration
+			vapor = minf(1.0, vapor + delta / vapor_time)
+			if vapor >= 1.0:
+				_to_gas()
+				return
 		else:
 			liquid_left -= delta
+			vapor = maxf(0.0, vapor - delta / cool_time)
 		if liquid_left <= 0.0 and not _try_solid():
 			liquid_left = 0.0   # üstte yer yok: yer açılana kadar sıvı kal
+	else:
+		if in_light:
+			gas_left = gas_duration
+		else:
+			gas_left -= delta
+		if gas_left <= 0.0:
+			_condense()
+
+func _to_gas() -> void:
+	form = Form.GAS
+	vapor = 0.0
+	gas_left = gas_duration
+	_apply_shape(GAS_SIZE)
+	collision_mask = MASK_LIQUID
+	velocity.y = -60.0
+	_seq = []
+	for i in 12:
+		_steam.append({"p": global_position + Vector2(randf_range(-20, 20), randf_range(-14, 0)),
+			"v": Vector2(randf_range(-30, 30), randf_range(-80, -30)), "life": 1.0, "r": randf_range(3.0, 6.0)})
+	form_changed.emit(true)
+
+## Gaz soğur: yer varsa doğrudan katılaşıp düşer, yoksa sıvı damlası olur.
+func _condense() -> void:
+	vapor = 0.0
+	# tavana yapışık gaz: katı beden sığacak kadar aşağıda yer ara
+	var y0 := global_position.y
+	var ok := false
+	for dy in [0.0, 12.0, 24.0, 36.0, 48.0]:
+		global_position.y = y0 + dy
+		if _try_solid():
+			ok = true
+			break
+	if ok:
+		heat = 0.2
+		velocity.y = 0.0
+		reset_physics_interpolation()
+	else:
+		global_position.y = y0
+		form = Form.LIQUID
+		liquid_left = liquid_duration
+		_apply_shape(LIQUID_SIZE)
+		collision_mask = MASK_LIQUID
+		form_changed.emit(true)
+	for i in 10:
+		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-30, -6)), Vector2(randf_range(-60, 60), randf_range(-40, 40)), randf_range(1.2, 2.6))
 
 func _to_liquid() -> void:
 	form = Form.LIQUID
@@ -294,7 +364,9 @@ func _current_frame() -> String:
 	var moving := absf(velocity.x) > 12.0
 	if _v2:
 		return _frame_v2(moving)
-	if form == Form.LIQUID:
+	if form == Form.GAS and Pal.tex("kare/gaz_0"):
+		return "gaz_%d" % (int(_t * 7.0) % 6)
+	if form != Form.SOLID:
 		return "surunme_%d" % (int(_walk) % 4) if moving else "surunme_0"
 	if not is_on_floor():
 		return "ziplama_1" if velocity.y < -120.0 else "ziplama_2"
@@ -305,6 +377,8 @@ func _current_frame() -> String:
 	return "yurume_%d" % (int(_walk) % 6) if moving else "yurume_0"
 
 func _frame_v2(moving: bool) -> String:
+	if form == Form.GAS:
+		return "gaz_%d" % (int(_t * 7.0) % 6)
 	if form == Form.LIQUID:
 		if not is_on_floor() and _air_t > 0.05:
 			if velocity.y < 250.0:
@@ -331,6 +405,7 @@ func respawn() -> void:
 	velocity = Vector2.ZERO
 	form = Form.SOLID
 	heat = 0.0
+	vapor = 0.0
 	_melt_vis = 0.0
 	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
@@ -348,6 +423,30 @@ func finish() -> void:
 	finished = true
 	finished_level.emit()
 
+## Bölüm sonu: ışık sütununun ortasına çekilip otomatik yukarı süzülür.
+func ascend(beam_x: float) -> void:
+	if ascending:
+		return
+	ascending = true
+	_ascend_x = beam_x
+	if form != Form.SOLID:
+		form = Form.SOLID
+		heat = 0.0
+		_apply_shape(SOLID_SIZE)
+	_col.set_deferred("disabled", true)
+	velocity = Vector2.ZERO
+	_sq_v -= 3.0
+	finish()
+
+func _ascend_step(delta: float) -> void:
+	global_position.x = lerpf(global_position.x, _ascend_x, 1.0 - exp(-4.0 * delta))
+	velocity.x = 0.0
+	velocity.y = move_toward(velocity.y, -230.0, 260.0 * delta)
+	global_position.y += velocity.y * delta
+	_air_t += delta
+	if randf() < 10.0 * delta:
+		_spawn_drip(Vector2(randf_range(-10, 10), -randf_range(5, 40)), Vector2(randf_range(-20, 20), 60), randf_range(1.0, 2.2))
+
 # ---------------------------------------------------------------- görsel
 
 func _spawn_drip(local_from: Vector2, vel: Vector2, r: float) -> void:
@@ -358,11 +457,14 @@ static func _ease(x: float) -> float:
 
 func _update_fx(delta: float) -> void:
 	var dt := minf(delta, 1.0 / 30.0)
-	var target := 1.0 if form == Form.LIQUID else heat * 0.35
+	var target := 1.0 if form != Form.SOLID else heat * 0.35
 	_melt_vis = move_toward(_melt_vis, target, delta * (3.5 if form == Form.LIQUID else 2.0))
 	_seq_t += delta
 	_walk += absf(velocity.x) * delta * (0.045 if form == Form.SOLID else 0.06)
-	_liq_vis = move_toward(_liq_vis, 1.0 if form == Form.LIQUID else 0.0, delta * 3.0)
+	_liq_vis = move_toward(_liq_vis, 1.0 if form != Form.SOLID else 0.0, delta * 3.0)
+	if form == Form.GAS and randf() < 9.0 * delta:
+		_steam.append({"p": global_position + Vector2(randf_range(-16, 16), randf_range(-26, -4)),
+			"v": Vector2(randf_range(-14, 14) - velocity.x * 0.2, randf_range(10, 40)), "life": 1.0, "r": randf_range(2.5, 5.0)})
 	_heat_vis = lerpf(_heat_vis, heat if form == Form.SOLID else 0.0, 1.0 - exp(-8.0 * dt))
 	if _mat:
 		_mat.set_shader_parameter("heat", _heat_vis)
@@ -390,7 +492,7 @@ func _update_fx(delta: float) -> void:
 	_sq_v += (-330.0 * _sq - 15.0 * _sq_v) * dt
 	_sq = clampf(_sq + _sq_v * dt, -0.45, 0.55)
 	var air := 0.0
-	if not is_on_floor() and _air_t > 0.04:
+	if form != Form.GAS and not is_on_floor() and _air_t > 0.04:
 		air = clampf(absf(velocity.y) / 1500.0, 0.0, 0.12) * (1.0 - _liq_vis)
 	_air_stretch = lerpf(_air_stretch, air, 1.0 - exp(-10.0 * dt))
 	var tt := 0.0
@@ -400,6 +502,8 @@ func _update_fx(delta: float) -> void:
 
 	var h := _shape.size.y
 	var rate := heat * 16.0 if form == Form.SOLID else (5.0 if absf(velocity.x) > 10.0 else 0.6)
+	if form == Form.GAS:
+		rate = 0.0
 	if randf() < rate * delta:
 		_spawn_drip(Vector2(randf_range(-12, 12), -h * randf_range(0.2, 0.8)), Vector2(randf_range(-15, 15), 0), randf_range(1.2, 2.8))
 	if in_light and randf() < 14.0 * delta:

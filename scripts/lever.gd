@@ -4,6 +4,11 @@ class_name Lever
 ## Duvar kolu. Yalnız katı beden çekebilir (sıvının eli yok).
 
 @export var door_path: NodePath
+## Şalter: çekilince bu lambaları kapatır (power_on = true ise yakar).
+@export var lamp_paths: Array[NodePath] = []
+@export var power_on := false
+## "salter": trafo şalteri görünümü (kare/salter_kutu + kare/salter_kol).
+@export var look := ""
 
 var pulled := false
 var _player: Creature = null
@@ -40,9 +45,17 @@ func _process(_delta: float) -> void:
 		var d := get_node_or_null(door_path)
 		if d and d.has_method("open"):
 			d.open()
+		for lp in lamp_paths:
+			var l := get_node_or_null(lp)
+			if l and l.has_method("set_power"):
+				l.set_power(power_on)
 	queue_redraw()
 
 func _draw() -> void:
+	if look == "salter" and Pal.tex("kare/salter_kutu"):
+		_draw_breaker()
+		_draw_hint()
+		return
 	var t := Pal.tex("kare/kol_asagi" if pulled else "kare/kol_yukari")
 	if t:
 		var h := 50.0
@@ -66,3 +79,22 @@ func _draw_hint() -> void:
 		var font := ThemeDB.fallback_font
 		var txt := "[E]" if _player.form == Creature.Form.SOLID else "katılaşmalısın"
 		draw_string(font, Vector2(-60, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Pal.g(0.9))
+
+func _draw_breaker() -> void:
+	var box := Pal.tex("kare/salter_kutu")
+	var h := 96.0
+	var w := h * box.get_width() / box.get_height()
+	var top := -h - 8.0
+	draw_texture_rect(box, Rect2(-w * 0.5, top, w, h), false)
+	# kol: kutunun ön yüzündeki pime takılı, yukarı (açık) -> aşağı (kapalı) döner
+	var pivot := Vector2(w * 0.12, top + h * 0.5)
+	var kol := Pal.tex("kare/salter_kol")
+	if kol:
+		var kh := 54.0
+		var kw := kh * kol.get_width() / kol.get_height()
+		# dokuda tutamak yukarıda, delik altta: deliği pime oturt
+		draw_set_transform(pivot, (_angle + 0.65) / 1.3 * 2.6, Vector2.ONE)
+		draw_texture_rect(kol, Rect2(-kw * 0.5, -kh * 0.9, kw, kh), false)
+		draw_set_transform(Vector2.ZERO)
+	var c := Vector2(-w * 0.28, top + 8.0)
+	draw_circle(c, 2.5, Pal.g(Pal.NEON * 1.2 if pulled else 0.25), true, -1.0, true)

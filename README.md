@@ -34,3 +34,17 @@ Hata ayıklama: `-- --shot=D:/x.png` 2 sn sonra tek ekran görüntüsü alıp ç
 Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json` (sıra başına bir ad, kütle merkezine hizalı).
 `codex_tek.ps1` artık masaüstü Codex'in codex.exe'sini kullanır (npm CLI 0.165 gpt-6.3-astra'yı açmıyor).
 `yurumeb_0` ve `surunmeb_0` yoksa oyun ilk sete döner.
+
+
+## Bölüm 2: metro / trafo (`scenes/level_02.tscn`)
+
+- Bölüm 1'de lambalar ölü (`off = true`); yalnız logar ağzındaki dar, yanıp sönen ışık sütunu
+  (`beam_width`) yanar. Çıkışa girince yaratık o sütunda kendiliğinden yükselir, ekran kararır,
+  bölüm 2 açılır (`zones.gd`: `next_scene`, `beam_path`).
+- Işık yine eritir. Işıkta kalan sıvı **buharlaşır** (`vapor_time`): gaz yükselir, ızgaralardan
+  yukarı süzülür (sıvı aşağı süzülür). Işıkta gaz sayacı dolu kalır; karanlıkta `gas_duration`
+  bitince yoğuşup katılaşır.
+- Şalter (`lever.gd`, `look = "salter"`, `lamp_paths`) kepengi açar, projektörü söndürür.
+- Işık merdiveni: üst üste ızgaralar, her birinin altında kafesli lamba; gaz sütun boyunca çıkar.
+- Yeni sanat (Codex gpt-6.3-astra): `sanat/codex_metro` (kafes lamba, projektör, şalter, kepenk,
+  trafo), `sanat/anim_gaz` (6 karelik gaz bulutu). Referanslar: `referans/level2*`.

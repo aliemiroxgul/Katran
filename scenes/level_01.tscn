@@ -243,7 +243,7 @@ door_path = NodePath("../Door")
 [node name="StreetLamp" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
-blink = true
+off = true
 position = Vector2(700, -250)
 length = 300
 spread_deg = 46
@@ -253,7 +253,7 @@ post_base = Vector2(-56, 250)
 [node name="StreetLamp2" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
-blink = true
+off = true
 position = Vector2(1700, -250)
 length = 300
 spread_deg = 40
@@ -264,7 +264,7 @@ intensity = 0.8
 [node name="Bulb" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
-blink = true
+off = true
 position = Vector2(1450, 58)
 length = 430
 spread_deg = 40
@@ -274,7 +274,7 @@ wire_length = 18
 [node name="SwingBulb" type="Node2D" parent="World"]
 script = ExtResource("lamp")
 melts = false
-blink = true
+off = true
 position = Vector2(2010, 58)
 length = 430
 spread_deg = 26
@@ -290,7 +290,9 @@ length = 520
 spread_deg = 12
 fixture = 2
 melts = false
-intensity = 0.7
+blink = true
+beam_width = 38.0
+intensity = 1.1
 
 [node name="Cp0" type="Area2D" parent="World"]
 script = ExtResource("zone")
@@ -313,6 +315,8 @@ script = ExtResource("zone")
 position = Vector2(2745, 262)
 kind = 1
 size = Vector2(110, 90)
+next_scene = "res://scenes/level_02.tscn"
+beam_path = NodePath("../MoonBeam")
 
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
@@ -477,6 +481,7 @@ mouse_filter = 2
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
+next_title = "B Ö L Ü M   2"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

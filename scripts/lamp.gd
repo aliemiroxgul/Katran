@@ -14,13 +14,17 @@ class_name Lamp
 ## Kapalıysa ışık sadece süstür (ay ışığı gibi), eritmez.
 @export var melts := true
 @export_range(0.0, 2.0) var intensity := 1.0
-@export_enum("Sokak Lambasi", "Ampul", "Yok") var fixture := 0
+@export_enum("Sokak Lambasi", "Ampul", "Yok", "Kafes", "Projektor") var fixture := 0
 ## Sokak lambası direğinin zemine değdiği nokta (yerel).
 @export var post_base := Vector2(-56, 250)
 @export var wire_length := 22.0
 @export var flicker := false
 ## Tabela gibi yanıp söner: bir süre yanar, sonra kesik kesik çakıp kısa sönük kalır.
 @export var blink := false
+## Ölü lamba: armatür durur, ışık yok. Şalter (lever.gd) açıp kapatabilir.
+@export var off := false
+## 0'dan büyükse koni yerine bu genişlikte paralel (yayılmayan) bir ışık sütunu.
+@export var beam_width := 0.0
 
 const RAYS := 48
 var fan := PackedVector2Array()   # global koordinat: [kaynak, kenar noktaları...]
@@ -51,7 +55,23 @@ func current_angle() -> float:
 	return deg_to_rad(direction_deg + swing_deg * sin(_t * swing_speed + swing_phase))
 
 func lit() -> bool:
-	return _flick_on > 0.5
+	return not off and _flick_on > 0.5
+
+## Şalter: lambayı açar / kapatır.
+func set_power(on: bool) -> void:
+	off = not on
+	if off:
+		_flick_on = 0.0
+	else:
+		_flick_on = 1.0
+		_blink_seq.clear()
+		_flick_t = 0.0
+
+## Tabela yanıp sönmesini durdurup sürekli yakar (bölüm sonu yükselişi).
+func hold_on() -> void:
+	blink = false
+	off = false
+	_flick_on = 1.0
 
 ## Görsel parlaklık (0..~1): yağmur, su birikintisi gibi dış efektler okur.
 func glow_level() -> float:
@@ -62,7 +82,9 @@ func illuminates(p: Vector2) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if flicker and not Engine.is_editor_hint():
+	if off:
+		_flick_on = 0.0
+	if flicker and not off and not Engine.is_editor_hint():
 		# eski ampul: arada bir birkaç kez kekeleyerek söner/yanar
 		_flick_t -= delta
 		if _flick_t <= 0.0:
@@ -75,7 +97,7 @@ func _physics_process(delta: float) -> void:
 				if randf() < 0.01:
 					_stutter = randi_range(1, 3) * 2 - 1
 					_flick_t = 0.0
-	if blink and not Engine.is_editor_hint():
+	if blink and not off and not Engine.is_editor_hint():
 		_update_blink(delta)
 	# Işın yelpazesi (49 raycast) pahalı: ekran dışındaki lamba seyrek yenilenir.
 	# Ekrandaki lamba (pres gibi hareketli gölgeler için) ve oyuncu yakınındaki sallanan lamba her adım.
@@ -124,6 +146,9 @@ func _update_blink(delta: float) -> void:
 	_flick_on = _blink_seq.pop_front()   # hedef; görünen parlaklık _process'te ona yetişir
 
 func _update_fan() -> void:
+	if beam_width > 0.0:
+		_update_beam()
+		return
 	var o := global_position
 	var a := current_angle()
 	var sp := deg_to_rad(spread_deg)
@@ -142,8 +167,74 @@ func _update_fan() -> void:
 		pts.append(to)
 	fan = pts
 
+## Paralel ışın: başlangıçları kaynak çizgisine yayılmış RAYS+1 ışın.
+## fan = [sol baş, uçlar..., sağ baş]  (poligon testi için kapalı şekil)
+func _update_beam() -> void:
+	var o := global_position
+	var a := current_angle()
+	var d := Vector2.from_angle(a)
+	var side := d.orthogonal()
+	var space: PhysicsDirectSpaceState2D = null
+	if not Engine.is_editor_hint() and is_inside_tree():
+		space = get_world_2d().direct_space_state
+	var ends := PackedVector2Array()
+	for i in RAYS + 1:
+		var s0 := o + side * beam_width * (float(i) / RAYS - 0.5)
+		var to := s0 + d * length
+		if space:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(s0, to, 1))
+			if not hit.is_empty():
+				to = hit.position
+		ends.append(to)
+	var pts := PackedVector2Array([o - side * beam_width * 0.5])
+	pts.append_array(ends)
+	pts.append(o + side * beam_width * 0.5)
+	fan = pts
+
+func _draw_beam() -> void:
+	var o := global_position
+	var a := current_angle()
+	var d := Vector2.from_angle(a)
+	var side := d.orthogonal()
+	var base := 0.34 * intensity * _flick * _hum
+	if base <= 0.002:
+		return
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for i in RAYS + 1:
+		var u := float(i) / RAYS
+		var s0 := side * beam_width * (u - 0.5)
+		var e := fan[i + 1] - o
+		var edge := smoothstep(0.0, 0.3, minf(u, 1.0 - u))
+		var l := (e - s0).length() / length
+		pts.append(s0)
+		pts.append(e)
+		cols.append(Color(1, 1, 1, base * edge))
+		cols.append(Color(1, 1, 1, base * edge * (0.35 + 0.65 * (1.0 - l))))
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), idx, pts, cols)
+	# kaynakta parlak çizgi + değdiği yerde ışık havuzu
+	_cone.draw_line(-side * beam_width * 0.5, side * beam_width * 0.5, Pal.g(1.6, 0.8 * _flick), 2.0, true)
+	var mid := fan[fan.size() / 2] - o
+	_cone.draw_set_transform(mid, 0.0, Vector2(1.0, 0.25))
+	for k in 3:
+		_cone.draw_circle(Vector2.ZERO, beam_width * (1.6 - k * 0.4), Pal.g(1.0, 0.08 * base / 0.34), true, -1.0, false)
+	_cone.draw_set_transform(Vector2.ZERO)
+	# sütunda yukarı süzülen toz
+	for i in 26:
+		var u := fposmod(float(i) * 0.173 - _t * (0.05 + 0.02 * (i % 3)), 1.0)
+		var v := fposmod(float(i) * 0.618, 1.0)
+		var p := side * beam_width * (v - 0.5) * 0.9 + d * (u * (mid.length()))
+		_cone.draw_circle(p, 1.1, Color(1, 1, 1, 0.4 * _flick * sin(PI * u)), true, -1.0, false)
+
 func _draw_cone() -> void:
-	if fan.size() < 3:
+	if off or fan.size() < 3:
+		return
+	if beam_width > 0.0:
+		_draw_beam()
 		return
 	var o := global_position
 	var base := 0.3 * intensity * _flick * _hum
@@ -199,7 +290,7 @@ func _edge(j: int) -> float:
 
 ## Lambanın etrafında dönen pervaneler (yalnız oyunda).
 func _draw_moths() -> void:
-	if Engine.is_editor_hint() or fixture == 2:
+	if Engine.is_editor_hint() or fixture == 2 or off:
 		return
 	var lvl := clampf(_flick, 0.15, 1.0)
 	for i in 3:
@@ -238,6 +329,12 @@ func _draw_fixture() -> void:
 		draw_set_transform(Vector2.ZERO)
 		draw_circle(Vector2.ZERO, 4.0, glow, true, -1.0, true)
 		return
+	if fixture == 3:
+		_draw_cage(glow)
+		return
+	if fixture == 4:
+		_draw_flood(glow)
+		return
 	match fixture:
 		0:
 			var top := Vector2(post_base.x, -26)
@@ -268,3 +365,50 @@ func _draw_fixture() -> void:
 				shade_pts.append((p as Vector2).rotated(rot))
 			draw_colored_polygon(shade_pts, Pal.g(0.22))
 			draw_circle(Vector2.ZERO + (-up * 2.0), 4.5, glow, true, -1.0, true)
+
+## Kafesli sanayi lambası: zincirle asılı. Sprite (kare/kafes_lamba) varsa o.
+const CAGE_BULB := Vector2(0.5, 0.69)   # dokudaki ampulün göreli yeri
+func _draw_cage(glow: Color) -> void:
+	var up := -Vector2.from_angle(current_angle())
+	var rot := up.angle() + PI * 0.5
+	var t := Pal.tex("kare/kafes_lamba")
+	if t:
+		var h := 58.0 + wire_length
+		var w := h * t.get_width() / t.get_height()
+		draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
+		draw_texture_rect(t, Rect2(-w * CAGE_BULB.x, -h * CAGE_BULB.y, w, h), false)
+		draw_set_transform(Vector2.ZERO)
+		draw_circle(Vector2.ZERO, 4.5, glow, true, -1.0, true)
+		return
+	var hook := up * (wire_length + 14.0)
+	for i in 5:
+		var p := hook.lerp(up * 14.0, float(i) / 4.0)
+		draw_arc(p, 2.2, 0.0, TAU, 8, Pal.g(0.32), 1.2, true)
+	draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
+	draw_colored_polygon(PackedVector2Array([Vector2(-6, -16), Vector2(6, -16), Vector2(12, -8), Vector2(-12, -8)]), Pal.g(0.2))
+	for x in [-8.0, -3.0, 3.0, 8.0]:
+		draw_line(Vector2(x * 1.2, -8), Vector2(x, 6), Pal.g(0.45), 1.2, true)
+	draw_arc(Vector2(0, 0), 9.0, 0.0, PI, 10, Pal.g(0.45), 1.2, true)
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(Vector2.ZERO, 4.5, glow, true, -1.0, true)
+
+## Duvar projektörü: kola bağlı dikdörtgen far, camı ışık yönüne bakar.
+func _draw_flood(glow: Color) -> void:
+	var a := current_angle()
+	var t := Pal.tex("kare/projektor")
+	if t:
+		var w := 62.0
+		var h := w * t.get_height() / t.get_width()
+		# dokudaki cam yukarı-sağa (~-25°) bakıyor: ışın yönüne çevir
+		draw_set_transform(Vector2.ZERO, a + 0.44, Vector2.ONE)
+		draw_texture_rect(t, Rect2(-w * 0.78, -h * 0.55, w, h), false)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_set_transform(Vector2.ZERO, a, Vector2.ONE)
+		draw_rect(Rect2(-26, -13, 26, 26), Pal.g(0.18))
+		draw_rect(Rect2(-26, -13, 26, 26), Pal.g(0.42), false, 1.5, true)
+		draw_line(Vector2(-26, 0), Vector2(-40, 10), Pal.g(0.3), 4.0, true)
+		draw_set_transform(Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO, a, Vector2(0.3, 1.0))
+	draw_circle(Vector2.ZERO, 11.0, glow, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)

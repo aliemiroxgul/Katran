@@ -8,6 +8,9 @@ class_name Door
 		size = v
 		_sync()
 
+## Doku: "kare/kapi" çelik kapı, "kare/kepenk" kepenk.
+@export var art := "kare/kapi"
+
 var open_amount := 0.0:
 	set(v):
 		open_amount = v
@@ -39,7 +42,7 @@ func open() -> void:
 
 func _draw() -> void:
 	var h := size.y * (1.0 - open_amount)
-	var t := Pal.tex("kare/kapi")
+	var t := Pal.tex(art)
 	if t:
 		# kapı yukarı kayıyor: görünen kısım dokunun alt bölümü, üst kenar duvarın içinde kalır
 		var src_h := t.get_height() * (1.0 - open_amount)

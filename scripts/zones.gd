@@ -4,6 +4,10 @@ class_name Zone
 
 @export_enum("Kontrol Noktasi", "Cikis") var kind := 0
 @export var size := Vector2(60, 80)
+## Çıkış: doluysa oyuncu bu x'teki ışık sütununda yükselir, sonra bu sahneye geçilir.
+@export_file("*.tscn") var next_scene := ""
+@export var beam_path: NodePath
+@export var transition_time := 3.6
 
 func _ready() -> void:
 	collision_layer = 0
@@ -21,5 +25,12 @@ func _on_enter(b: Node) -> void:
 		return
 	if kind == 0:
 		b.respawn_point = Vector2(global_position.x, global_position.y)
-	else:
+	elif next_scene == "":
 		b.finish()
+	else:
+		var beam := get_node_or_null(beam_path)
+		if beam and beam.has_method("hold_on"):
+			beam.hold_on()
+		b.ascend(beam.global_position.x if beam else global_position.x)
+		await get_tree().create_timer(transition_time).timeout
+		get_tree().change_scene_to_file(next_scene)
