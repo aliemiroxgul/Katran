@@ -1,221 +1,358 @@
 extends Lamp
 class_name Fenerci
-## Fenerci: Ak'ın solgun bekçisi. Sırığın ucundaki fenerle önündeki zemini aydınlatarak devriye gezer;
-## fenerin ışığı Katran'ı eritir. Katı Katran'ı ışığında görürse bir an durur, sonra fenerini ona çevirip
-## peşine düşer; göremezse (gölgede kalırsan, eriyip sızarsan) bir süre sonra devriyesine döner.
-## Bir damla boya (F) fenerin camını boyar: ışık söner, fenerci yere yığılır ve damlayı geri bırakır.
-## Düğümün konumu fenerdir (ışığın kaynağı); gövde arkada çizilir. Sahneye zemine yakın bir yere konur,
-## açılışta fener yüksekliğine oturur.
+## Fenerci: Ak'ın solgun bekçisi. Sırığının ucundaki fener önündeki zemini aydınlatır; ışık Katran'ı eritir.
+##
+## Davranış:
+##   DEVRIYE  iki sınır arasında yürür; uçurum ya da duvarda durup fenerini sallayarak döner.
+##   SUPHE    ışığında katı Katran'ı görür ya da arkasında adım / iniş sesi duyar: durur, o yana döner,
+##            başının üstündeki "?" dolar. Dolarsa FARK; gölgeye kaçarsan ya da sıvılaşırsan söner.
+##   FARK     irkilir, fenerini kaldırıp çevredeki düşmanları çağırır (DusmanOrtak.cagir): kaçma payı.
+##   TAKIP    fenerini Katran'a çevirip peşine düşer (uçurum ve duvarda durur).
+##   ARAMA    izini kaybedince son gördüğü yere yürür, iki yana bakınır, sonra devriyeye döner.
+##   SILME    önden boyanınca fenerin camı kapanır: ışık söner, fenerci camı siler (koruma sn).
+##            Silerken bir damla daha yerse yığılır; bitirirse fener kekeleyip yeniden yanar.
+##   BAYGIN   yığılır, damlayı geri bırakır; bir daha kalkmaz.
+## Arkasından gelen damla tek vuruşta yığar (SİNSİ VURUŞ).
+## Düğümün konumu fenerdir (ışığın kaynağı); ayaklar `_ayak` (global) ve fener her karede elin yerine gider.
 
-## Devriye sınırları (başlangıç x'ine göre).
 @export var patrol := Vector2(-160, 160)
 @export var walk_speed := 42.0
-@export var chase_speed := 80.0
-## Görmeden bu kadar geçerse peşini bırakır.
-@export var lose_time := 1.3
-## Başlangıçta baktığı yön (1 sağ, -1 sol).
+@export var chase_speed := 82.0
+@export var lose_time := 1.4
 @export var yon := 1.0
+## Cam silme süresi: bu sürede fener sönük ve bir damla daha fenerciyi yığar.
+@export var koruma := 4.5
 
-## Gövdenin dünya boyu (piksel) ve fenerin ayaklara göre yeri (sağa bakarken).
-const BOY := 62.0
-const FENER := Vector2(25.0, -23.0)
-const KARE_ADIM := 15.0   # yürüme karesinin değiştiği yol (px)
+const BOY := 70.0
+const SC := BOY / 306.0
+const KARE_ADIM := 15.0
+## Fenerin karedeki yeri (kare pikseli, ayak ortasına göre, sağa bakarken). kes_dusman.py ile ölçüldü.
+const FENER_PX := {
+	"fenerci_0": Vector2(204, -117), "fenerci_1": Vector2(198, -102), "fenerci_2": Vector2(199, -117), "fenerci_3": Vector2(208, -125),
+	"fenerf_0": Vector2(163, -270), "fenerf_1": Vector2(197, -151), "fenerf_2": Vector2(222, -212), "fenerf_3": Vector2(142, -362),
+	"fenersil_0": Vector2(150, -179), "fenersil_1": Vector2(142, -151), "fenersil_2": Vector2(149, -131), "fenersil_3": Vector2(249, -165),
+	"fenerv_0": Vector2(178, -164), "fenerv_1": Vector2(131, -54), "fenerv_2": Vector2(131, -54),
+}
 
-enum { YURU, DUR, FARK, TAKIP, BOYALI }
-var _durum := YURU
+enum { DEVRIYE, DUR, SUPHE, FARK, TAKIP, ARAMA, SILME, BAYGIN }
+var _durum := DEVRIYE
 var _st := 0.0
+var _suphe := 0.0
 var _gorme := 0.0
-var _home := Vector2.ZERO
-var _ayak_y := 0.0
+var _home_x := 0.0
+var _ayak := Vector2.ZERO
 var _adim := 0.0
 var _hiz := 0.0
 var _pl: Creature
+var _son := Vector2.ZERO
+var _kulak := {}
 var _boya := Color.WHITE
-var _benek: Array = []     # boyalıyken gövdedeki lekeler {p (birim), r}
+var _cam := Color.WHITE
+var _benek: Array = []
+var _damlalar: Array = []
+var _vur_t := -1.0
+var _geri := 0.0
 var _vur_yon := 1.0
-var _geri := 0.0           # vurulunca geri savrulma
+var _kare := "fenerci_0"
+var _bak := 0.0
+var _hazir := false
+
+var boya_yaricap := 30.0
 
 func _ready() -> void:
-	length = 230.0 if length == 320.0 else length
-	spread_deg = 44.0 if spread_deg == 46.0 else spread_deg
+	length = 240.0 if length == 320.0 else length
+	spread_deg = 46.0
 	burn = 0.85
 	super._ready()
 	fixture = 2
-	add_to_group("boya_hedef")
 	if Engine.is_editor_hint():
 		return
-	_home = position
-	_ayak_y = global_position.y
+	add_to_group("boya_hedef")
+	add_to_group("dusman")
+	_ayak = global_position
 	_zemine_otur.call_deferred()
 
-## Aşağıdaki zemini bulur: ayaklar zemine, fener FENER yüksekliğine.
 func _zemine_otur() -> void:
 	var uzay := get_world_2d().direct_space_state
-	var q := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -20), global_position + Vector2(0, 600), 1 | 2)
-	var h := uzay.intersect_ray(q)
-	if h:
-		_ayak_y = h["position"].y
-	global_position.y = _ayak_y + FENER.y
-	_home = position
+	var h := uzay.intersect_ray(PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -20), global_position + Vector2(0, 600), 1 | 2))
+	_ayak = Vector2(global_position.x, h["position"].y if h else global_position.y)
+	_home_x = _ayak.x
+	global_position = _fener_hedef()
+	_hazir = true
 
-func _ayak() -> Vector2:
-	return Vector2(global_position.x - yon * FENER.x, _ayak_y)
+func _fener_hedef() -> Vector2:
+	var fp: Vector2 = FENER_PX.get(_kare, FENER_PX["fenerci_0"]) * SC
+	return _ayak + Vector2(fp.x * yon, fp.y)
+
+# ------------------------------------------------------------------ boya arayüzü
 
 func boya_acik() -> bool:
-	return _durum != BOYALI
+	return _durum != BAYGIN
 func boya_nokta() -> Vector2:
-	return _ayak() + Vector2(0, -BOY * 0.55)
-var boya_yaricap := 30.0
+	return _ayak + Vector2(0, -BOY * 0.55)
 func boya_hiz() -> Vector2:
 	return Vector2(_hiz * yon, 0)
 
 func boya_vur(renk: Color, v: Vector2) -> void:
-	if _durum == BOYALI:
+	if _durum == BAYGIN:
 		return
-	_durum = BOYALI
-	_st = 0.0
-	_boya = renk
+	_vur_t = 0.0
 	_vur_yon = signf(v.x) if absf(v.x) > 0.01 else -yon
-	_geri = 1.0
-	melts = false
+	_boya = renk
+	var arkadan := absf(v.x) > 0.05 and signf(v.x) == yon
+	if _durum == SILME or arkadan:
+		_bayil(arkadan and _durum != SILME)
+		return
+	# önden: camı boyanır, fener söner, fenerci silmeye başlar
+	_durum = SILME
+	_st = 0.0
+	_geri = 0.6
+	_cam = renk
 	set_power(false)
+	melts = false
+	remove_from_group("alarm")
+	Ses.cal("catirti", global_position, -6.0, 0.2)
+	Hud.uyar("FENERİ BOYANDI · SİLERKEN BİR DAMLA DAHA", 1.8)
+
+func _bayil(sinsi: bool) -> void:
+	_durum = BAYGIN
+	_st = 0.0
+	_geri = 1.0
+	set_power(false)
+	melts = false
 	remove_from_group("boya_hedef")
-	for i in 9:
-		_benek.append({"p": Vector2(randf_range(-0.35, 0.3), randf_range(-0.95, -0.25)), "r": randf_range(0.07, 0.15)})
-	Ses.cal("catirti", global_position, -4.0, 0.15)
+	remove_from_group("alarm")
+	remove_from_group("dusman")
+	for i in 6:
+		_benek.append({"p": Vector2(randf_range(-0.35, 0.3), randf_range(-0.95, -0.25)), "r": randf_range(0.05, 0.1)})
+	Ses.cal("catirti", global_position, -2.0, 0.15)
+	if sinsi:
+		Hud.uyar("SİNSİ VURUŞ", 1.2)
+
+## Başka bir düşman çağırdı: o yere bakmaya gider.
+func uyar(poz: Vector2) -> void:
+	if _durum in [DEVRIYE, DUR, ARAMA, SUPHE]:
+		_son = poz
+		_durum = ARAMA
+		_st = 0.0
+		_bak = 0.0
+
+# ------------------------------------------------------------------ akış
 
 func _gorunur() -> bool:
 	if _pl == null or not is_instance_valid(_pl):
 		_pl = get_tree().get_first_node_in_group("player")
 		if _pl == null:
 			return false
-	if _pl.finished or _pl.form != Creature.Form.SOLID or off or fan.size() < 3:
+	if _pl.finished or _pl.form != Creature.Form.SOLID or not lit() or fan.size() < 3:
 		return false
-	return Geometry2D.is_point_in_polygon(_pl.global_position + Vector2(0, -26), fan)
+	# ışık önündeki zemini tarar: ayaklar ya da gövde ışıktaysa görür
+	return Geometry2D.is_point_in_polygon(_pl.global_position + Vector2(0, -6), fan) \
+		or Geometry2D.is_point_in_polygon(_pl.global_position + Vector2(0, -26), fan)
 
-## Önü duvar ya da uçurum mu?
 func _onu_kapali() -> bool:
 	var uzay := get_world_2d().direct_space_state
-	var ayak := _ayak()
-	var on := ayak + Vector2(yon * 26.0, 0)
-	var q := PhysicsRayQueryParameters2D.create(ayak + Vector2(0, -20), on + Vector2(yon * 10.0, -20), 1 | 2)
-	if uzay.intersect_ray(q):
+	var on := _ayak + Vector2(yon * 30.0, 0)
+	if uzay.intersect_ray(PhysicsRayQueryParameters2D.create(_ayak + Vector2(0, -20), on + Vector2(yon * 10.0, -20), 1 | 2)):
 		return true
-	q = PhysicsRayQueryParameters2D.create(on + Vector2(0, -8), on + Vector2(0, 30), 1 | 2)
-	return uzay.intersect_ray(q).is_empty()
+	return uzay.intersect_ray(PhysicsRayQueryParameters2D.create(on + Vector2(0, -8), on + Vector2(0, 30), 1 | 2)).is_empty()
+
+## Işık yalnız önündeki yarım dairede döner.
+func _yonlu(ac: float) -> float:
+	if yon > 0.0:
+		return clampf(wrapf(ac, -180.0, 180.0), -70.0, 85.0)
+	return clampf(wrapf(ac, 0.0, 360.0), 95.0, 250.0)
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or not _hazir:
 		super._physics_process(delta)
 		return
 	_st += delta
+	if _vur_t >= 0.0:
+		_vur_t += delta
 	var gor := _gorunur()
+	if gor:
+		_son = _pl.global_position
+	var duydu := DusmanOrtak.duydu(_ayak + Vector2(0, -30), _pl, _kulak) if _pl else false
 	_hiz = 0.0
-	var hedef_aci := 90.0 - yon * 58.0 + sin(_t * 3.0) * 3.0
+	var hedef := 90.0 - yon * 58.0 + sin(_t * 3.0) * 3.0
 	match _durum:
-		YURU:
+		DEVRIYE:
 			_hiz = walk_speed
-			var sinir_disi := (yon > 0.0 and position.x >= _home.x + patrol.y) or (yon < 0.0 and position.x <= _home.x + patrol.x)
-			if sinir_disi or _onu_kapali():
+			var sinir := (yon > 0.0 and _ayak.x >= _home_x + patrol.y) or (yon < 0.0 and _ayak.x <= _home_x + patrol.x)
+			if sinir or _onu_kapali():
 				_durum = DUR
 				_st = 0.0
 				_hiz = 0.0
-			if gor:
-				_fark()
+			_algila(gor, duydu)
 		DUR:
-			# fenerini iki yana sallayıp döner
-			hedef_aci = 90.0 - yon * (58.0 - 40.0 * sin(clampf(_st / 0.9, 0.0, 1.0) * PI))
+			hedef = 90.0 - yon * (58.0 - 40.0 * sin(clampf(_st / 0.9, 0.0, 1.0) * PI))
 			if _st > 0.9:
-				_don()
-				_durum = YURU
+				yon = -yon
+				_durum = DEVRIYE
+			_algila(gor, duydu)
+		SUPHE:
+			var d := _son + Vector2(0, -24) - global_position
+			if absf(d.x) > 12.0 and signf(d.x) != yon and _st > 0.2:
+				yon = signf(d.x)
+			hedef = _yonlu(rad_to_deg(d.angle()))
 			if gor:
+				_suphe += delta * (3.2 if d.length() < 170.0 else 2.0)
+			else:
+				_suphe -= delta * 0.4
+				if duydu:
+					_son = _pl.global_position
+					_suphe = maxf(_suphe, 0.3)
+			if _suphe >= 1.0:
 				_fark()
+			elif _suphe <= 0.0 and _st > 1.0:
+				_suphe = 0.0
+				_durum = DEVRIYE
 		FARK:
-			# irkilir, feneri kaldırır: kaçma payı
-			hedef_aci = 90.0 - yon * 75.0
-			if _st > 0.45:
+			hedef = 90.0 - yon * 82.0
+			if _st > 0.7:
 				_durum = TAKIP
 				_st = 0.0
+				add_to_group("alarm")
 		TAKIP:
 			if _pl and is_instance_valid(_pl):
 				var d := _pl.global_position + Vector2(0, -24) - global_position
-				if absf(d.x) > 14.0 and signf(d.x) != yon:
-					_don()
-				var ac := rad_to_deg(d.angle())
-				# fener önündeki yarım daireden çıkamaz
-				hedef_aci = clampf(ac, -20.0, 80.0) if yon > 0.0 else (clampf(ac if ac > 0.0 else ac + 360.0, 100.0, 200.0))
-				if absf(d.x) > 70.0 and not _onu_kapali():
+				var dx := _pl.global_position.x - _ayak.x
+				if absf(dx) > 18.0 and signf(dx) != yon:
+					yon = signf(dx)
+				hedef = _yonlu(rad_to_deg(d.angle()))
+				if absf(dx) > 80.0 and not _onu_kapali():
 					_hiz = chase_speed
 			_gorme = 0.0 if gor else _gorme + delta
-			if _gorme > lose_time or (_pl and (_pl.finished or _pl.form != Creature.Form.SOLID)):
-				_durum = DUR
+			if _gorme > lose_time or (_pl and (_pl.finished or _pl.form != Creature.Form.SOLID) and _gorme > 0.35):
+				_durum = ARAMA
 				_st = 0.0
+				_bak = 0.0
+				remove_from_group("alarm")
 				Ses.cal("kayip", global_position, -6.0)
-		BOYALI:
+		ARAMA:
+			var dx := _son.x - _ayak.x
+			if absf(dx) > 30.0 and _st < 4.0 and _bak == 0.0 and not _onu_kapali():
+				yon = signf(dx)
+				_hiz = walk_speed * 1.25
+			else:
+				var once := _bak
+				_bak += delta
+				if int(once / 1.3) != int(_bak / 1.3):
+					yon = -yon
+				hedef = 90.0 - yon * (40.0 + 22.0 * sin(_bak * 2.6))
+				if _bak > 4.0:
+					_durum = DEVRIYE
+					_st = 0.0
+			_algila(gor, duydu)
+		SILME:
+			hedef = 90.0
+			_geri = move_toward(_geri, 0.0, delta * 2.0)
+			_ayak.x += _vur_yon * 60.0 * _geri * delta
+			if _st > koruma:
+				set_power(true)
+				melts = true
+				_durum = ARAMA
+				_st = 0.0
+				_bak = 0.0
+				_son = _pl.global_position if _pl else _ayak
+		BAYGIN:
 			_geri = move_toward(_geri, 0.0, delta * 2.5)
-			position.x += _vur_yon * 70.0 * _geri * delta
-			hedef_aci = 90.0
-	position.x += yon * _hiz * delta
+			_ayak.x += _vur_yon * 70.0 * _geri * delta
+			hedef = 90.0
+	_ayak.x += yon * _hiz * delta
 	_adim += _hiz * delta / KARE_ADIM
-	direction_deg = rad_to_deg(lerp_angle(deg_to_rad(direction_deg), deg_to_rad(hedef_aci), 1.0 - exp(-6.0 * delta)))
+	_kare = _kare_sec()
+	global_position = global_position.lerp(_fener_hedef(), 1.0 - exp(-16.0 * delta))
+	direction_deg = rad_to_deg(lerp_angle(deg_to_rad(direction_deg), deg_to_rad(hedef), 1.0 - exp(-6.0 * delta)))
+	if _durum in [SILME, BAYGIN]:
+		DusmanOrtak.damlat(_damlalar, _ayak + Vector2(0, -BOY * 0.5), BOY * 0.22, _ayak.y, delta, BoyaAtici.mat(_boya, 0.7), 3.0 if _st < 2.5 else 0.5)
 	super._physics_process(delta)
+
+func _algila(gor: bool, duydu: bool) -> void:
+	if not (gor or duydu):
+		return
+	_durum = SUPHE
+	_st = 0.0
+	_suphe = maxf(_suphe, 0.3 if duydu and not gor else 0.1)
+	_son = _pl.global_position
+	Ses.cal("fark", global_position, -14.0, 0.3)
 
 func _fark() -> void:
 	_durum = FARK
 	_st = 0.0
 	_gorme = 0.0
+	_suphe = 1.0
 	Ses.cal("fark", global_position, -4.0)
 	Pal.add_shake(1.5)
+	DusmanOrtak.cagir(self, _son)
 
-func _don() -> void:
-	yon = -yon
-	position.x += yon * FENER.x * 2.0   # fener gövdenin öbür yanına geçer, gövde yerinde kalır
-
-func _process(delta: float) -> void:
-	super._process(delta)
-	if not Engine.is_editor_hint() and Rect2(global_position - Vector2(120, 120), Vector2(240, 240)).intersects(Pal.view_rect(self)):
-		queue_redraw()
-
-func _kare() -> String:
-	if _durum == BOYALI:
-		return "fenerv_%d" % (0 if _st < 0.18 else (1 if _st < 0.45 else 2))
+func _kare_sec() -> String:
+	match _durum:
+		BAYGIN:
+			return "fenerv_%d" % (0 if _st < 0.2 else (1 if _st < 0.5 else 2))
+		SILME:
+			if _st < 0.45:
+				return "fenersil_0"
+			if _st > koruma - 0.5:
+				return "fenersil_3"
+			return "fenersil_%d" % (1 + int(_st * 4.0) % 2)
+		SUPHE:
+			return "fenerf_2" if _suphe > 0.5 else "fenerf_1"
+		FARK:
+			return "fenerf_0" if _st < 0.3 else "fenerf_3"
+		ARAMA:
+			if _hiz == 0.0:
+				return "fenerf_1" if fmod(_bak, 1.3) < 0.65 else "fenerf_2"
 	if _hiz > 0.0:
 		return "fenerci_%d" % (int(_adim) % 4)
 	return "fenerci_0"
 
+func _process(delta: float) -> void:
+	super._process(delta)
+	if not Engine.is_editor_hint() and Rect2(global_position - Vector2(160, 160), Vector2(320, 320)).intersects(Pal.view_rect(self)):
+		queue_redraw()
+
 func _draw() -> void:
-	var ayak := to_local(_ayak())
-	var tx0 := Pal.tex("kare/fenerci_0")
-	var ad := _kare()
-	var tx := Pal.tex("kare/" + ad)
-	if tx and tx0:
-		var sc := BOY / tx0.get_height()
-		var sz := tx.get_size() * sc
-		var bob := 0.0 if _durum == BOYALI else absf(sin(_adim * PI)) * -1.5
-		draw_set_transform(ayak + Vector2(0, bob), 0.0, Vector2(yon, 1.0))
-		# boyalıyken sheet'teki koyu lekeler boyanın rengini alır
-		var mod := Color.WHITE.lerp(BoyaAtici.mat(_boya), 0.5) if _durum == BOYALI else Color.WHITE
-		draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y, sz.x, sz.y), false, mod)
+	if Engine.is_editor_hint() or not _hazir:
+		_draw_sonme()
+		return
+	var ay := to_local(_ayak)
+	DusmanOrtak.golge(self, ay + Vector2(0, 1), BOY * 0.42, 0.55)
+	var tx := Pal.tex("kare/" + _kare)
+	var flas := clampf(1.0 - _vur_t / 0.12, 0.0, 1.0) if _vur_t >= 0.0 else 0.0
+	if tx:
+		var sz := tx.get_size() * SC
+		var bob := absf(sin(_adim * PI)) * -1.5 if _hiz > 0.0 else 0.0
+		var mod := Color.WHITE.lerp(BoyaAtici.mat(_boya), 0.5) if _durum == BAYGIN else Color.WHITE
+		mod = mod.lerp(Color(2.5, 2.5, 2.5), flas)
+		draw_set_transform(ay + Vector2(0, bob), 0.0, Vector2(yon, 1.0))
+		draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y + 4.0 * SC, sz.x, sz.y), false, mod)
 		draw_set_transform(Vector2.ZERO)
-	else:
-		# yedek çizim: solgun mum gövde, sırık, fener
-		draw_set_transform(ayak, 0.0, Vector2(yon, 1.0))
-		draw_colored_polygon(PackedVector2Array([Vector2(-14, 0), Vector2(-16, -30), Vector2(-8, -52), Vector2(8, -54), Vector2(14, -34), Vector2(12, 0)]), Pal.g(0.72))
-		Ciz.daire(self, Vector2(4, -44), 2.0, Pal.g(0.02))
-		draw_line(Vector2(6, -32), FENER + Vector2(0, -8), Pal.g(0.35), 2.0, true)
-		draw_set_transform(Vector2.ZERO)
-	# boya lekeleri gövdede
-	if _durum == BOYALI:
+	if _durum == SILME:
+		# boyalı cam: silindikçe temizlenir, yanmadan hemen önce kekeler
+		var temiz := clampf((_st - 0.45) / maxf(koruma - 1.0, 0.1), 0.0, 1.0)
+		Ciz.daire(self, Vector2.ZERO, 6.5, Color(BoyaAtici.mat(_cam, 0.85), 0.95 - temiz * 0.75))
+		if _st > koruma - 0.7 and fmod(_st * 12.0, 1.0) < 0.5:
+			Ciz.daire(self, Vector2.ZERO, 5.0, Pal.g(2.2, 0.85))
+	elif lit():
+		var gl := _flick * _hum
+		Ciz.daire(self, Vector2.ZERO, 13.0, Pal.g(1.3 * gl, 0.16))
+		Ciz.daire(self, Vector2.ZERO, 8.0, Pal.g(1.7 * gl, 0.25))
+		Ciz.daire(self, Vector2.ZERO, 4.0, Pal.g(2.8 * gl))
+	if _durum == BAYGIN:
 		var u := clampf(_st / 0.12, 0.0, 1.0)
 		for b in _benek:
-			var p: Vector2 = ayak + Vector2(b["p"].x * BOY * yon, b["p"].y * BOY * (0.75 if _st > 0.45 else 1.0))
-			Ciz.daire(self, p, b["r"] * BOY * u * 0.6, Color(BoyaAtici.mat(_boya, 0.7), 0.85))
-		draw_set_transform(ayak, 0.0, Vector2(1.0, 0.25))
-		Ciz.daire(self, Vector2.ZERO, BOY * 0.5 * u, Color(BoyaAtici.mat(_boya, 0.5), 0.3))
+			var p: Vector2 = ay + Vector2(b["p"].x * BOY * yon, b["p"].y * BOY * (0.6 if _st > 0.5 else 1.0))
+			Ciz.daire(self, p, b["r"] * BOY * u * 0.6, Color(BoyaAtici.mat(_boya, 0.6), 0.55))
+		draw_set_transform(ay, 0.0, Vector2(1.0, 0.25))
+		Ciz.daire(self, Vector2.ZERO, BOY * 0.55 * u, Color(BoyaAtici.mat(_boya, 0.5), 0.3))
 		draw_set_transform(Vector2.ZERO)
-	elif lit():
-		# fener camı: yanan çekirdek
-		var gl := _flick * _hum
-		Ciz.daire(self, Vector2.ZERO, 9.0, Pal.g(1.6 * gl, 0.25))
-		Ciz.daire(self, Vector2.ZERO, 4.0, Pal.g(2.8 * gl))
+	DusmanOrtak.damla_ciz(self, _damlalar.map(func(d): return {"p": to_local(d["p"]), "v": d["v"], "renk": d["renk"], "l": d["l"]}))
+	var isaret := ""
+	if _durum == SUPHE or (_durum == ARAMA and _hiz == 0.0):
+		isaret = "?"
+	elif _durum == FARK or (_durum == TAKIP and _st < 0.8):
+		isaret = "!"
+	DusmanOrtak.isaret(self, ay + Vector2(-yon * 4.0, -BOY - 16.0), isaret, _suphe if _durum == SUPHE else 1.0, _t)
 	_draw_sonme()

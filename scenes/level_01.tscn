@@ -25,6 +25,7 @@
 
 [ext_resource type="Script" path="res://scripts/fenerci.gd" id="fenerci"]
 [ext_resource type="Script" path="res://scripts/ampul_guve.gd" id="ampul_guve"]
+[ext_resource type="Script" path="res://scripts/gardiyan.gd" id="gardiyan"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -631,6 +632,12 @@ yon = -1.0
 [node name="AmpulGuve1" type="Node2D" parent="World"]
 script = ExtResource("ampul_guve")
 position = Vector2(1320, 330)
+
+[node name="Gardiyan1" type="Node2D" parent="World"]
+script = ExtResource("gardiyan")
+position = Vector2(4300, -10)
+patrol = Vector2(-160, 160)
+yon = -1.0
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

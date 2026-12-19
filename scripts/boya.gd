@@ -117,10 +117,13 @@ func _basla() -> void:
 		if absf(d.x) > 4.0:
 			_pl.facing = signf(d.x)
 		yukari = d.y < -150.0 and absf(d.x) < absf(d.y) * 1.6
+	# kalkanlı hedef başını açık verdiyse yukarıdan, başına düşen yüksek bir yay
+	var lob: bool = hedef != null and hedef.has_method("boya_lob") and hedef.boya_lob(_pl.global_position)
+	yukari = yukari or lob
 	Oyun.cephane -= 1
 	_bekle = BEKLEME
 	var birak := _pl.play_throw(yukari)
-	_hazir = {"t": 0.0, "birak": birak, "yukari": yukari, "hedef": hedef, "no": randi() % RenkDamlasi.RENKLER.size()}
+	_hazir = {"t": 0.0, "birak": birak, "yukari": yukari, "hedef": hedef, "lob": lob, "no": randi() % RenkDamlasi.RENKLER.size()}
 
 ## Önündeki (ya da hemen arkasındaki, yakın) en yakın vurulabilir hedef; arada duvar olmamalı.
 func _hedef_bul() -> Node2D:
@@ -157,6 +160,8 @@ func _birak() -> void:
 		var sure := clampf(bas.distance_to(son) / 820.0, 0.28, 0.95)
 		if get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(bas, son, 1)):
 			sure = maxf(sure * 1.7, 0.7)   # alçak engel: daha yüksek yay
+		if _hazir.get("lob", false):
+			sure = maxf(bas.distance_to(son) / 520.0, 0.95)   # dik iniş: başına düşsün
 		if hedef.has_method("boya_hiz"):
 			son += hedef.boya_hiz() * sure   # önünü kes
 		v = yay_hizi(bas, son, sure)
