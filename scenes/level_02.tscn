@@ -806,6 +806,26 @@ style = 0
 script = ExtResource("zone")
 position = Vector2(8900, -100)
 
+[node name="IpucuPeron1" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(4330, -210)
+text = "Lambalar eritir · ıslak zeminde\nsıvı olursan elektrik çarpar"
+
+[node name="IpucuPeron2" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(4560, -250)
+text = "Yolcunun arkasında yürü:\ngölgesi seni korur"
+
+[node name="IpucuSinyal" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(5120, -230)
+text = "Yanıp sönen sırayla direklere E\nTren gelirse nişe saklan"
+
+[node name="IpucuTren" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(5960, -230)
+text = "Trenin üstüne çık · kirişe\nyaklaşınca eri, altından sız"
+
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
 position = Vector2(80, 0)

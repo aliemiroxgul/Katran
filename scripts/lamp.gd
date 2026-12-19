@@ -38,6 +38,7 @@ class_name Lamp
 
 const RAYS := 48
 var fan := PackedVector2Array()   # global koordinat: [kaynak, kenar noktaları...]
+var _parlamaz := PackedByteArray()   # fan noktası parlamaz bir gövdeye mi değdi (yolcu silüeti)
 var _t := 0.0
 var _flick := 1.0          # görünen parlaklık (yumuşak)
 var _flick_on := 1.0       # hedef / oyun mantığı (1 açık, 0.15 sönük)
@@ -204,6 +205,8 @@ func _update_fan() -> void:
 	var space: PhysicsDirectSpaceState2D = null
 	if not Engine.is_editor_hint() and is_inside_tree():
 		space = get_world_2d().direct_space_state
+	_parlamaz.resize(RAYS + 2)
+	_parlamaz.fill(0)
 	for i in RAYS + 1:
 		var ang := a - sp * 0.5 + sp * float(i) / RAYS
 		var to := o + Vector2.from_angle(ang) * length
@@ -212,6 +215,8 @@ func _update_fan() -> void:
 			var hit := space.intersect_ray(q)
 			if not hit.is_empty():
 				to = hit.position
+				if hit.collider is Yolcu:
+					_parlamaz[i + 1] = 1
 		pts.append(to)
 	fan = pts
 
@@ -386,7 +391,7 @@ func _draw_splash(o: Vector2, base: float) -> void:
 		var p := fan[i]
 		var d := (p - o).length() / length
 		var a := 0.0
-		if d < 0.985:
+		if d < 0.985 and (i >= _parlamaz.size() or _parlamaz[i] == 0):
 			a = base * 2.4 * pow(1.0 - d, 1.3) * _edge(i - 1)
 		if a > 0.01 and pa > 0.01 and prev.distance_squared_to(p) < 900.0:
 			var c := Color(1.6, 1.6, 1.6, minf(a, pa))
