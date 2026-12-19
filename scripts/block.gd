@@ -32,6 +32,12 @@ func _ready() -> void:
 	set_process(style == 7 and belt_speed != 0.0)
 	_sync()
 
+## Bir kola bağlanırsa (lamp_paths) bant yönü tersine döner.
+func set_power(_on: bool) -> void:
+	if style == 7:
+		belt_speed = -belt_speed
+		set_process(belt_speed != 0.0)
+
 func _process(delta: float) -> void:
 	_belt = fmod(_belt + belt_speed * delta, 1000.0)
 	if Engine.is_editor_hint() or Rect2(global_position, size).grow(40.0).intersects(Pal.view_rect(self)):

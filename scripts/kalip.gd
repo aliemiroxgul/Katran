@@ -20,6 +20,8 @@ class_name Kalip
 		queue_redraw()
 ## Verdiği serinlik (sn).
 @export var koruma := 4.0
+## Anahtar kalıbı: Katran'ı anahtar biçiminde döker (koruma süresince); kilitli kapıyı açar.
+@export var anahtar := false
 
 const GEN := 84.0
 const BOY := 64.0
@@ -102,7 +104,8 @@ func _physics_process(delta: float) -> void:
 					_buhar_ekle(Vector2(yon * GEN * 0.5, -randf_range(6, 30)), Vector2(yon * randf_range(60, 120), randf_range(-40, -10)), randf_range(7, 12))
 			if _d >= 0.8 and not _dokum_yapildi:
 				_dokum_yapildi = true
-				_pl.sogut(koruma)
+				if _pl.sogut(koruma) and anahtar:
+					AnahtarIz.tak(_pl, koruma)
 				Ses.cal("katilas", global_position)
 			if _d >= SURE:
 				_cikar()
