@@ -16,6 +16,9 @@ class_name Hud
 ## Açılış başlığının görünürlüğü (0..1): dünyadaki ipucu yazıları bu sırada çekilir.
 static var baslik_a := 0.0
 static var _uyari := ""
+## Zamana karşı parkurun kalan süresi (ParkurSayac yazar); -1: sayaç yok.
+static var parkur_kalan := -1.0
+static var parkur_sure := 1.0
 static var _uyari_t := 0.0
 static var _uyari_sure := 0.0
 
@@ -146,6 +149,8 @@ func _draw() -> void:
 		_draw_bilmece(f_kalin, f_ince)
 
 	# uyarı şeridi
+	if parkur_kalan >= 0.0:
+		_draw_parkur()
 	if _uyari != "" and _uyari_t < _uyari_sure:
 		var a := clampf(_uyari_t / 0.12, 0.0, 1.0) * clampf((_uyari_sure - _uyari_t) / 0.4, 0.0, 1.0)
 		var nab := 0.75 + 0.25 * absf(sin(_uyari_t * 9.0))
@@ -319,3 +324,23 @@ func _draw_damla(f: Font) -> void:
 		var dw := int(_bolum_durum.get_slice("/", 1)) * 6.0 * 3.4
 		Arayuz.kutu(self, Rect2(r.end.x - dw - 14.0, 68, dw + 14.0, 28), Color(0, 0, 0, 0.6 * da))
 		Arayuz.damlalar(self, Vector2(r.end.x - dw - 3.0, 81), _bolum_durum, _t, da, 6.0)
+
+
+## Zamana karşı parkur: üst ortada büyük sayaç ve azalan çizgi. Son 3 saniyede nabız atar.
+func _draw_parkur() -> void:
+	var sz := size
+	var k := clampf(parkur_kalan / maxf(parkur_sure, 0.1), 0.0, 1.0)
+	var son := parkur_kalan < 3.0
+	var nab := 0.5 + 0.5 * absf(sin(_t * 8.0)) if son else 1.0
+	var f := Pal.font(800, 2)
+	var yz := "%.1f" % parkur_kalan
+	var boy := 44 if not son else int(44 + 6 * nab)
+	var w := f.get_string_size(yz, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
+	var p := Vector2(sz.x * 0.5 - w * 0.5, 92)
+	draw_string_outline(f, p, yz, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, 8, Color(0, 0, 0, 0.75))
+	draw_string(f, p, yz, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, Pal.g(1.0 + 0.6 * nab if son else 1.3))
+	var cw := 260.0
+	var cr := Rect2(sz.x * 0.5 - cw * 0.5, 104, cw, 4)
+	draw_rect(cr.grow(2.0), Color(0, 0, 0, 0.6))
+	draw_rect(cr, Pal.g(0.22, 0.95))
+	draw_rect(Rect2(cr.position, Vector2(cw * k, 4)), Pal.g(0.9 + 0.6 * k))
