@@ -17,6 +17,7 @@
 
 [ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
 [ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
+[ext_resource type="Script" path="res://scripts/ucusan.gd" id="ucusan"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -511,6 +512,12 @@ limit_top = -640
 limit_right = 3600
 limit_bottom = 420
 
+
+[node name="Ucusan" type="Node2D" parent="."]
+script = ExtResource("ucusan")
+count = 9
+wind = 230.0
+floor_y = 0.0
 
 [node name="FX" type="CanvasLayer" parent="."]
 layer = 10

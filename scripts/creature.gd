@@ -99,6 +99,15 @@ var _cam: Camera2D
 var _cam_off := Vector2.ZERO
 var _fx_dirty := false
 var _fx: Node2D           # damla/buhar: dünya koordinatında çizilir (interpolasyonla titremesin)
+# --- yaratıcı ayrıntılar
+var _izler: Array[Dictionary] = []     # zemindeki katran izleri (katı: ayak izi, sıvı: sürünme lekesi)
+var _iz_sira := 1.0
+var _iz_mesafe := 0.0
+var _halkalar: Array[Dictionary] = []  # sert inişte toz halkası
+var _toplanma: Array[Dictionary] = []  # yeniden doğuşta etrafından toplanan katran
+var _tavan_tozu: Array[Dictionary] = []
+var _bos_t := 0.0                      # boşta bekleme süresi
+var _bakis_t := 0.0                    # etrafa bakınma (baş çevirme) süresi
 
 func _ready() -> void:
 	_ensure_inputs()
@@ -221,6 +230,14 @@ func _physics_process(delta: float) -> void:
 			if _adim > (52.0 if form == Form.SOLID else 72.0):
 				_adim = 0.0
 				Ses.cal("adim" if form == Form.SOLID else "sivi_adim", global_position)
+				if form == Form.SOLID:
+					_iz_sira = -_iz_sira
+					_iz_birak(global_position + Vector2(_iz_sira * 5.0, 0), 0)
+			if form == Form.LIQUID:
+				_iz_mesafe += absf(velocity.x) * delta
+				if _iz_mesafe > 16.0:
+					_iz_mesafe = 0.0
+					_iz_birak(global_position + Vector2(-facing * 14.0, 0), 1)
 	_was_floor = is_on_floor()
 	if global_position.y > 1400.0:
 		respawn()
@@ -349,6 +366,14 @@ func _try_solid() -> bool:
 func _on_land() -> void:
 	if _fall_v > 160.0 and form != Form.GAS:
 		Ses.cal("inis" if form == Form.SOLID else "inis_sivi", global_position, lerpf(-10.0, 0.0, clampf((_fall_v - 160.0) / 700.0, 0.0, 1.0)))
+	if _fall_v > 380.0 and form != Form.GAS:
+		var guc := clampf((_fall_v - 380.0) / 600.0, 0.0, 1.0)
+		_halkalar.append({"p": global_position, "t": 0.0, "g": 0.5 + guc})
+		if form == Form.SOLID:
+			for i in int(4 + guc * 6):
+				var yon := -1.0 if i % 2 == 0 else 1.0
+				_spawn_drip(Vector2(yon * randf_range(6, 14), -4), Vector2(yon * randf_range(80, 220) * (0.6 + guc), randf_range(-200, -80)), randf_range(1.2, 2.4))
+		_iz_birak(global_position, 2)
 	# düşüş hızına göre jöle gibi basılıp yaylanma
 	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0)
 	if not _v2:
@@ -423,6 +448,12 @@ func _frame_v2(moving: bool) -> String:
 func respawn() -> void:
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
+	_toplanma.clear()
+	for i in 16:
+		var a := randf() * TAU
+		var r := randf_range(40.0, 90.0)
+		_toplanma.append({"from": respawn_point + Vector2(cos(a) * r, -absf(sin(a)) * r * 0.7 - 6.0), "t": -randf() * 0.15, "r": randf_range(2.0, 4.0)})
+	_halkalar.append({"p": respawn_point, "t": 0.0, "g": 0.7})
 	velocity = Vector2.ZERO
 	form = Form.SOLID
 	heat = 0.0
@@ -436,6 +467,11 @@ func respawn() -> void:
 	_air_stretch = 0.0
 	_tilt = 0.0
 	_vis_facing = facing
+	# su birikintisinden toplanıp doğrulur
+	_liq_vis = 1.0
+	_melt_vis = 1.0
+	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 12.0)
+	_sq_v -= 3.0
 	reset_physics_interpolation()
 
 func finish() -> void:
@@ -470,6 +506,14 @@ func _ascend_step(delta: float) -> void:
 		_spawn_drip(Vector2(randf_range(-10, 10), -randf_range(5, 40)), Vector2(randf_range(-20, 20), 60), randf_range(1.0, 2.2))
 
 # ---------------------------------------------------------------- görsel
+
+## Zemine katran izi: tür 0 ayak izi, 1 sürünme lekesi, 2 iniş lekesi. Yalnız katı zemine bırakılır.
+func _iz_birak(p: Vector2, tur: int) -> void:
+	if not is_on_floor():
+		return
+	_izler.append({"p": p, "l": 1.0, "k": tur, "s": randf_range(0.85, 1.15), "f": facing})
+	if _izler.size() > 60:
+		_izler.pop_front()
 
 func _spawn_drip(local_from: Vector2, vel: Vector2, r: float) -> void:
 	_drips.append({"p": global_position + local_from, "v": vel, "r": r, "life": 0.9, "floor": global_position.y, "landed": false})
@@ -509,7 +553,8 @@ func _update_fx(delta: float) -> void:
 		_xfade = minf(1.0, _xfade + delta / _xfade_len)
 
 	# yön: tek karede ters dönmek yerine kısa bir dönüş
-	_vis_facing = lerpf(_vis_facing, facing, 1.0 - exp(-16.0 * dt))
+	var bak := -facing if _bakis_t > 0.0 and _bakis_t < 0.85 else facing
+	_vis_facing = lerpf(_vis_facing, bak, 1.0 - exp(-(9.0 if _bakis_t > 0.0 else 16.0) * dt))
 	# yaylı basılma / esneme (az sönümlü: katran gibi titrer)
 	_sq_v += (-330.0 * _sq - 15.0 * _sq_v) * dt
 	_sq = clampf(_sq + _sq_v * dt, -0.45, 0.55)
@@ -531,6 +576,46 @@ func _update_fx(delta: float) -> void:
 	if in_light and randf() < 14.0 * delta:
 		_steam.append({"p": global_position + Vector2(randf_range(-12, 12), -h * randf_range(0.6, 1.0)),
 			"v": Vector2(randf_range(-12, 12), randf_range(-55, -25)), "life": 1.0, "r": randf_range(2.5, 4.5)})
+
+	# izler söner; halkalar açılır; toplanan katran bedene akar
+	for z in _izler:
+		z["l"] = z["l"] - delta / (9.0 if z["k"] != 0 else 6.0)
+	if not _izler.is_empty() and _izler[0]["l"] <= 0.0:
+		_izler = _izler.filter(func(z): return z["l"] > 0.0)
+	for hk in _halkalar:
+		hk["t"] = hk["t"] + delta
+	if not _halkalar.is_empty():
+		_halkalar = _halkalar.filter(func(x): return x["t"] < 0.6)
+	for g in _toplanma:
+		g["t"] = g["t"] + delta * 2.4
+	if not _toplanma.is_empty():
+		_toplanma = _toplanma.filter(func(g): return g["t"] < 1.0)
+	# boşta: arada bir başını çevirip etrafa bakar, silkinir
+	if form == Form.SOLID and is_on_floor() and absf(velocity.x) < 12.0 and not finished:
+		_bos_t += delta
+		if _bos_t > 3.5 and _bakis_t <= 0.0 and randf() < delta * 0.6:
+			_bakis_t = randf_range(0.7, 1.2)
+			_bos_t = 0.0
+			if randf() < 0.4:
+				_sq_v += 2.6   # silkinme
+				for i in 4:
+					_spawn_drip(Vector2(randf_range(-12, 12), -_shape.size.y * randf_range(0.4, 0.9)), Vector2(randf_range(-90, 90), randf_range(-120, -40)), randf_range(1.0, 2.0))
+	else:
+		_bos_t = 0.0
+		_bakis_t = 0.0
+	_bakis_t = maxf(0.0, _bakis_t - delta)
+	# büyük sarsıntıda tavandan toz dökülür
+	if Pal.shake > 2.5 and randf() < delta * Pal.shake * 6.0:
+		var vr := Pal.view_rect(self)
+		_tavan_tozu.append({"p": Vector2(randf_range(vr.position.x, vr.end.x), vr.position.y - 4.0), "v": Vector2(randf_range(-8, 8), randf_range(40, 90)), "l": 1.0, "r": randf_range(0.8, 1.8)})
+	for t in _tavan_tozu:
+		t["v"] = t["v"] + Vector2(sin(_t * 3.0 + t["r"] * 5.0) * 10.0 * delta, 160.0 * delta)
+		t["p"] = t["p"] + t["v"] * delta
+		t["l"] = t["l"] - delta * 0.45
+	if not _tavan_tozu.is_empty():
+		_tavan_tozu = _tavan_tozu.filter(func(t): return t["l"] > 0.0)
+	if not _izler.is_empty() or not _halkalar.is_empty() or not _toplanma.is_empty() or not _tavan_tozu.is_empty() or heat > 0.2:
+		_fx_dirty = true
 
 	for d in _drips:
 		d["life"] = d["life"] - delta
@@ -571,6 +656,56 @@ func _update_camera(delta: float) -> void:
 ## Damla ve buhar: dünya koordinatında (üst düzey düğüm).
 func _draw_fx() -> void:
 	var rim_v := Pal.RIM * (1.0 + heat * 0.9)
+	# zemindeki katran izleri: yaş parlaklık önce söner, sonra leke
+	for z in _izler:
+		var l: float = z["l"]
+		var p: Vector2 = z["p"] + Vector2(0, -0.5)
+		var a := clampf(l * 1.6, 0.0, 1.0)
+		var sc: float = z["s"]
+		match int(z["k"]):
+			0:
+				_fx.draw_set_transform(p, 0.0, Vector2(1.0, 0.32))
+				_fx.draw_circle(Vector2.ZERO, 5.0 * sc, Color(0, 0, 0, 0.55 * a), true, -1.0, true)
+				_fx.draw_circle(Vector2(z["f"] * 4.0, 0), 2.6 * sc, Color(0, 0, 0, 0.5 * a), true, -1.0, true)
+			1:
+				_fx.draw_set_transform(p, 0.0, Vector2(2.6, 0.22))
+				_fx.draw_circle(Vector2.ZERO, 7.0 * sc, Color(0, 0, 0, 0.45 * a), true, -1.0, true)
+			_:
+				_fx.draw_set_transform(p, 0.0, Vector2(3.0, 0.3))
+				_fx.draw_circle(Vector2.ZERO, 9.0 * sc, Color(0, 0, 0, 0.6 * a), true, -1.0, true)
+		if l > 0.6:
+			_fx.draw_circle(Vector2(-2, -1.5), 1.4, Pal.g(0.9, (l - 0.6) * 0.8), true, -1.0, true)
+		_fx.draw_set_transform(Vector2.ZERO)
+	# sert iniş / doğuş halkası
+	for h in _halkalar:
+		var k: float = h["t"] / 0.6
+		var g: float = h["g"]
+		_fx.draw_set_transform(h["p"], 0.0, Vector2(1.0, 0.18))
+		_fx.draw_arc(Vector2.ZERO, 12.0 + k * 70.0 * g, 0.0, TAU, 40, Pal.g(0.7, 0.35 * (1.0 - k) * g), 3.0 * (1.0 - k) + 0.5, true)
+		_fx.draw_set_transform(Vector2.ZERO)
+	# yeniden doğuş: katran damlaları bedene akar
+	for q in _toplanma:
+		var u := clampf(q["t"], 0.0, 1.0)
+		if u <= 0.0:
+			continue
+		var e := u * u * (3.0 - 2.0 * u)
+		var hedef := global_position + Vector2(0, -16)
+		var pos: Vector2 = (q["from"] as Vector2).lerp(hedef, e)
+		_fx.draw_circle(pos, q["r"] * (1.0 - e * 0.6), Pal.g(Pal.BODY), true, -1.0, true)
+		_fx.draw_arc(pos, q["r"] * (1.0 - e * 0.6), 0.0, TAU, 10, Pal.g(rim_v, 0.4), 1.0, true)
+	# ısınınca başın üstünde titreyen sıcak hava
+	if heat > 0.2 and form == Form.SOLID:
+		var top := global_position + Vector2(0, -_shape.size.y - 4)
+		for k in 3:
+			var u := fposmod(_t * 0.9 + k * 0.33, 1.0)
+			var pts := PackedVector2Array()
+			for i in 7:
+				var y := -u * 46.0 - i * 4.0
+				pts.append(top + Vector2((k - 1) * 9.0 + sin(_t * 7.0 + i * 0.9 + k * 2.0) * 3.0, y))
+			_fx.draw_polyline(pts, Pal.g(1.0, 0.18 * (heat - 0.2) * sin(PI * u)), 1.2, true)
+	# tavandan dökülen toz
+	for t in _tavan_tozu:
+		_fx.draw_circle(t["p"], t["r"], Pal.g(0.6, 0.5 * t["l"]), true, -1.0, false)
 	for s in _steam:
 		var life: float = s["life"]
 		_fx.draw_circle(s["p"], s["r"] + (1.0 - life) * 9.0, Pal.g(0.85, 0.11 * sin(PI * life)), true, -1.0, false)

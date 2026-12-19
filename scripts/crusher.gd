@@ -84,6 +84,10 @@ func _physics_process(delta: float) -> void:
 	_slam = maxf(0.0, _slam - delta * 3.0)
 	for d in _dust:
 		d["p"] = d["p"] + d["v"] * delta
+		if d.has("spark"):
+			d["v"] = d["v"] + Vector2(0, 900.0 * delta)
+			d["life"] = d["life"] - delta * 1.8
+			continue
 		d["v"] = d["v"] * (1.0 - 3.0 * delta)
 		d["life"] = d["life"] - delta * 1.4
 	_dust = _dust.filter(func(d): return d["life"] > 0.0)
@@ -107,6 +111,10 @@ func _on_slam() -> void:
 	for i in 14:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		_dust.append({"p": Vector2(side * width * 0.5, low_bottom + 12.0), "v": Vector2(side * randf_range(40, 150), randf_range(-60, -10)), "life": 1.0, "r": randf_range(2, 5)})
+	# metal metale: kenarlardan kısa, parlak kıvılcımlar
+	for i in 10:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_dust.append({"p": Vector2(side * width * 0.45, low_bottom + 8.0), "v": Vector2(side * randf_range(120, 320), randf_range(-260, -60)), "life": 0.7, "r": 0.0, "spark": true})
 
 func _draw() -> void:
 	var b := _bottom
@@ -146,6 +154,9 @@ func _draw() -> void:
 		draw_line(Vector2(-width * 0.45, b + 1.0), Vector2(width * 0.45, b + 1.0), Pal.g(Pal.NEON, 0.35 + 0.5 * blink), 1.5)
 	# toz ve sıçrayan katran
 	for d in _dust:
+		if d.has("spark"):
+			draw_line(d["p"], d["p"] - (d["v"] as Vector2) * 0.02, Pal.g(2.6, d["life"]), 1.2, true)
+			continue
 		draw_circle(d["p"], d["r"] * (1.6 - d["life"] * 0.6), Pal.g(0.55, 0.12 * d["life"]), true, -1.0, true)
 	if _slam > 0.0:
 		draw_line(Vector2(-width * 0.6, low_bottom + 15.0), Vector2(width * 0.6, low_bottom + 15.0), Pal.g(0.9, 0.3 * _slam), 2.0)

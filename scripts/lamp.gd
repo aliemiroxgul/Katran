@@ -49,6 +49,10 @@ var _cone: Node2D
 var _fan_tick := 0
 var _fan_idx := PackedInt32Array()
 var _player: Node2D
+var _patla := 0.0          # sönme anındaki parlama (1 -> 0)
+var _kor := 0.0            # sönen telin kızıl kalan izi
+var _kivilcim: Array[Dictionary] = []
+var _acilis := 0.0         # yanarken kekeleme süresi
 
 func _ready() -> void:
 	add_to_group("lamps")
@@ -69,10 +73,19 @@ func lit() -> bool:
 
 ## Şalter: lambayı açar / kapatır.
 func set_power(on: bool) -> void:
+	var onceden := lit()
 	off = not on
 	if off:
 		_flick_on = 0.0
+		if onceden and not Engine.is_editor_hint():
+			# ampul patlar gibi söner: kısa parlama, düşen kıvılcımlar, soğuyan tel
+			_patla = 1.0
+			_kor = 1.0
+			for i in 12:
+				_kivilcim.append({"p": Vector2.ZERO, "v": Vector2(randf_range(-110, 110), randf_range(-140, 20)), "l": randf_range(0.6, 1.0)})
+			Ses.cal("kivilcim", global_position, 2.0)
 	else:
+		_acilis = 0.5
 		_flick_on = 1.0
 		_blink_seq.clear()
 		_flick_t = 0.0
@@ -107,6 +120,9 @@ func _physics_process(delta: float) -> void:
 				if randf() < 0.01:
 					_stutter = randi_range(1, 3) * 2 - 1
 					_flick_t = 0.0
+	if _acilis > 0.0 and not off:
+		_acilis -= delta
+		_flick_on = 1.0 if (_acilis <= 0.0 or fmod(_acilis * 13.0, 1.0) < 0.55) else 0.1
 	if blink and not off and not Engine.is_editor_hint():
 		_update_blink(delta)
 	if cycle_on > 0.0 and not off and not Engine.is_editor_hint():
@@ -150,6 +166,14 @@ func _process(delta: float) -> void:
 	if fixture == 5:
 		# ocak ağzı: alev gibi düzensiz nefes
 		_hum = 1.0 + 0.09 * sin(_t * 11.0) * sin(_t * 3.7) + 0.05 * sin(_t * 23.0 + 1.0)
+	if _patla > 0.0 or _kor > 0.0 or not _kivilcim.is_empty():
+		_patla = maxf(0.0, _patla - delta * 5.0)
+		_kor = maxf(0.0, _kor - delta * 0.7)
+		for k in _kivilcim:
+			k["v"] = k["v"] + Vector2(0, 600.0 * delta)
+			k["p"] = k["p"] + k["v"] * delta
+			k["l"] = k["l"] - delta * 0.9
+		_kivilcim = _kivilcim.filter(func(k): return k["l"] > 0.0)
 	if _on_screen():
 		_cone.queue_redraw()
 		queue_redraw()
@@ -392,6 +416,19 @@ const HANG_BULB := Vector2(46, 209)
 func _draw() -> void:
 	_draw_fixture()
 	_draw_moths()
+	_draw_sonme()
+
+## Sönme efekti: beyaz parlama, soğuyan tel, yere süzülen kıvılcımlar.
+func _draw_sonme() -> void:
+	if _patla > 0.0:
+		draw_circle(Vector2.ZERO, 10.0 + 50.0 * (1.0 - _patla), Pal.g(2.0, 0.35 * _patla), true, -1.0, true)
+		draw_circle(Vector2.ZERO, 6.0, Pal.g(3.0 * _patla), true, -1.0, true)
+	if _kor > 0.0:
+		draw_circle(Vector2.ZERO, 2.5, Pal.g(1.6 * _kor, _kor), true, -1.0, true)
+	for k in _kivilcim:
+		var p: Vector2 = k["p"]
+		var v: Vector2 = k["v"]
+		draw_line(p, p - v * 0.03, Pal.g(2.4, k["l"]), 1.2, true)
 
 func _draw_fixture() -> void:
 	var glow := Pal.g(Pal.NEON * 1.4 * _flick * _hum * intensity)

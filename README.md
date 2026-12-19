@@ -133,3 +133,12 @@ Kod değişmeden yeni bölümde çalışır, dosya adı yeter:
   (ilk sütun `kare/ad.png` gibi `sanat/` altındaki yol) ve her klasöre `istem.txt` + `refs.txt` konur.
 - `python sanat/araclar/dal_kontrol.py`: yeni/güncellenen dalları ve dalda dosyası henüz olmayan istekleri listeler.
   Dosya dala girince istek kendiliğinden kapanır.
+
+## Animasyon güncellemesi (2026-12-19)
+
+- **Katran:** yürürken zemine sönen katran izleri (katıyken ayak izi, sıvıyken sürünme lekesi); sert inişte toz halkası ve sıçrayan katran; yeniden doğarken etraftan toplanan damlalar; boşta beklerken etrafa bakınma ve silkinme; ısınınca başının üstünde titreyen sıcak hava; büyük sarsıntılarda tavandan toz dökülmesi.
+- **Kontrol noktası:** duvarda katran damlası işareti; etkinken nefes alır gibi parlar, ilk değişte halka ve kıvılcım.
+- **Lambalar:** sönerken ampul patlaması, kıvılcım ve soğuyan tel; yanarken kekeleme.
+- **Kapı / kol / pres:** kapı açılırken toz ve yanıp sönen durum lambası; kol çekilince kıvılcım; pres inince metal kıvılcımı.
+- **Bölüm 4:** fırtınada takla atarak uçuşan gazete, kâğıt ve yapraklar (`ucusan.gd`).
+- **Bölüm 5:** fenerin etrafında süzülen, ışık üstlerinden geçince parlayan martılar (`martilar.gd`).

@@ -18,6 +18,7 @@
 
 [ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
 [ext_resource type="Script" path="res://scripts/sel.gd" id="sel"]
+[ext_resource type="Script" path="res://scripts/martilar.gd" id="martilar"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -76,6 +77,19 @@ height = 1100.0
 floors = PackedFloat32Array(0.0, -260.0, -520.0, -780.0)
 beam_path = NodePath("../World/Lighthouse")
 z_index = -5
+
+[node name="Martilar" type="Node2D" parent="."]
+script = ExtResource("martilar")
+position = Vector2(1980, -1120)
+count = 6
+radius = Vector2(520, 150)
+light_path = NodePath("../World/Lighthouse")
+
+[node name="MartilarLiman" type="Node2D" parent="."]
+script = ExtResource("martilar")
+position = Vector2(900, -420)
+count = 3
+radius = Vector2(380, 60)
 
 [node name="World" type="Node2D" parent="."]
 
