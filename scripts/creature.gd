@@ -365,7 +365,7 @@ func _check_light() -> bool:
 	var p := global_position + Vector2(0, -_shape.size.y * 0.5)
 	var tepe := global_position + Vector2(0, -_shape.size.y * 0.9)
 	light_burn = 0.0
-	for l in get_tree().get_nodes_in_group("lamps"):
+	for l in get_tree().get_nodes_in_group("lamps") + get_tree().get_nodes_in_group("yakicilar"):
 		if l.illuminates(p) or l.illuminates(tepe):
 			light_burn = maxf(light_burn, l.burn)
 	return light_burn > 0.0
