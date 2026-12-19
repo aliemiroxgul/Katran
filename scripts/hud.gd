@@ -13,6 +13,8 @@ class_name Hud
 ## Açılış başlığının ekranda kalma süresi.
 @export var title_sure := 4.5
 
+## Açılış başlığının görünürlüğü (0..1): dünyadaki ipucu yazıları bu sırada çekilir.
+static var baslik_a := 0.0
 static var _uyari := ""
 static var _uyari_t := 0.0
 static var _uyari_sure := 0.0
@@ -41,9 +43,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_uyari = ""
 	_uyari_sure = 0.0
+	baslik_a = 1.0 if title != "" else 0.0
+
+func _exit_tree() -> void:
+	baslik_a = 0.0
 
 func _process(delta: float) -> void:
 	_t += delta
+	baslik_a = 1.0 - smoothstep(title_sure * 0.53, title_sure, _t) if title != "" else 0.0
 	_uyari_t += delta
 	# hata ayıklama: -- --shot=D:/yol.png  verilirse 2 sn sonra (ya da --shot_at=sn) tek ekran görüntüsü alıp çıkar
 	for a in OS.get_cmdline_user_args():

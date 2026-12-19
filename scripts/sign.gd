@@ -47,4 +47,4 @@ func _process(delta: float) -> void:
 	var hedef := 0.0 if (p and p.get("kilitli")) else 1.0
 	if _sil != hedef:
 		_sil = move_toward(_sil, hedef, delta * 2.5)
-		modulate.a = _sil
+	modulate.a = _sil * (1.0 - Hud.baslik_a)

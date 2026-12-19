@@ -53,6 +53,7 @@ func _physics_process(delta: float) -> void:
 		YOK:
 			if regrow > 0.0 and _st > regrow and not _ustunde_alan():
 				_durum = SAGLAM
+				queue_redraw()   # yeniden çizilmezse zemin var ama görünmez kalıyordu
 				_dy = 0.0
 				_rot = 0.0
 				position = _orig

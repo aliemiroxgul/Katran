@@ -79,7 +79,8 @@ func _draw() -> void:
 	var ust := PackedVector2Array()
 	for i in n + 1:
 		var x := x0 + width * float(i) / n
-		ust.append(Vector2(x, minf(y + sin(x * 0.03 + _t * 2.2) * 3.0 + sin(x * 0.011 - _t * 1.3) * 4.0, yb - 2.0)))
+		# dalga tabanın altına inmesin: çokgen kendini keser, çizilemez
+		ust.append(Vector2(x, minf(y + sin(x * 0.03 + _t * 2.2) * 3.0 + sin(x * 0.011 - _t * 1.3) * 4.0, yb - 1.0)))
 	var govde := ust.duplicate()
 	govde.append(Vector2(width, yb))
 	govde.append(Vector2(0, yb))
