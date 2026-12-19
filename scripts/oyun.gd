@@ -64,6 +64,9 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_P):
+		var p := get_tree().get_first_node_in_group("player")
+		if p and p.get("ascending"):
+			return   # çıkış yükselişinde menü açılmaz
 		if not _duraklat.visible and _oyunda():
 			_ac_duraklat()
 			get_viewport().set_input_as_handled()
@@ -223,7 +226,7 @@ func _duraklat_sec(i: int) -> void:
 		1:
 			_kapat_duraklat()
 			var p := get_tree().get_first_node_in_group("player")
-			if p and p.has_method("respawn"):
+			if p and p.has_method("respawn") and not p.finished:
 				p.respawn()
 		2:
 			git(get_tree().current_scene.scene_file_path)
@@ -250,4 +253,4 @@ func _ciz_duraklat() -> void:
 	var font := Pal.font(700, 3)
 	_duraklat.draw_string(font, Vector2(0, sz.y * 0.3), "DURAKLATILDI" if _sayfa == "ana" else "AYARLAR", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 30, Pal.g(1.3))
 	_duraklat.draw_line(Vector2(sz.x * 0.5 - 60, sz.y * 0.3 + 18), Vector2(sz.x * 0.5 + 60, sz.y * 0.3 + 18), Pal.g(0.4), 1.0)
-	_duraklat.draw_string(Pal.font(400), Vector2(0, sz.y - 40), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 14, Pal.g(0.35))
+	_duraklat.draw_string(Pal.font(400), Vector2(0, sz.y - 40), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 15, Pal.g(0.8))

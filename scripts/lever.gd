@@ -18,6 +18,8 @@ class_name Lever
 var pulled := false
 var _player: Creature = null
 var _angle := -0.65
+var _kiv: Array[Dictionary] = []
+var _parla := 0.0
 
 func _ready() -> void:
 	collision_layer = 0
@@ -42,6 +44,12 @@ func _on_exit(b: Node) -> void:
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	_parla = maxf(0.0, _parla - _delta * 3.0)
+	for k in _kiv:
+		k["v"] = k["v"] + Vector2(0, 700.0 * _delta)
+		k["p"] = k["p"] + k["v"] * _delta
+		k["l"] = k["l"] - _delta
+	_kiv = _kiv.filter(func(k): return k["l"] > 0.0)
 	if _player and not pulled and Input.is_action_just_pressed("interact") and _player.form == Creature.Form.SOLID:
 		pulled = true
 		_player.facing = signf(global_position.x - _player.global_position.x) if absf(global_position.x - _player.global_position.x) > 2.0 else _player.facing
@@ -50,6 +58,11 @@ func _process(_delta: float) -> void:
 		if look == "salter":
 			Ses.cal("salter", global_position)
 		create_tween().tween_property(self, "_angle", 0.65, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		# çekilince kontaktan kıvılcım
+		_parla = 1.0
+		Pal.add_shake(1.5)
+		for i in 14:
+			_kiv.append({"p": Vector2(0, -40), "v": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(80, 240), "l": randf_range(0.5, 0.9)})
 		var d := get_node_or_null(door_path)
 		if d and d.has_method("open"):
 			d.open()
@@ -73,6 +86,11 @@ func _switch_lamps() -> void:
 			p.finish()
 
 func _draw() -> void:
+	if _parla > 0.0:
+		draw_circle(Vector2(0, -40), 8.0 + 30.0 * (1.0 - _parla), Pal.g(2.0, 0.3 * _parla), true, -1.0, true)
+	for k in _kiv:
+		var p: Vector2 = k["p"]
+		draw_line(p, p - (k["v"] as Vector2) * 0.025, Pal.g(2.6, k["l"]), 1.2, true)
 	if look == "salter" and Pal.tex("kare/salter_kutu"):
 		_draw_breaker()
 		_draw_hint()
@@ -99,7 +117,8 @@ func _draw_hint() -> void:
 	if _player and not pulled:
 		var font := Pal.font(600)
 		var txt := "E  çek" if _player.form == Creature.Form.SOLID else "Önce katılaş"
-		draw_string(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Pal.g(1.0))
+		draw_string_outline(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 5, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Pal.g(1.35))
 
 func _draw_breaker() -> void:
 	var box := Pal.tex("kare/salter_kutu")

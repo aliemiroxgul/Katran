@@ -105,6 +105,20 @@ var _cam: Camera2D
 var _cam_off := Vector2.ZERO
 var _fx_dirty := false
 var _fx: Node2D           # damla/buhar: dünya koordinatında çizilir (interpolasyonla titremesin)
+# --- yaratıcı ayrıntılar
+var _izler: Array[Dictionary] = []     # zemindeki katran izleri (katı: ayak izi, sıvı: sürünme lekesi)
+var _iz_sira := 1.0
+var _iz_mesafe := 0.0
+var _halkalar: Array[Dictionary] = []  # sert inişte toz halkası
+var _toplanma: Array[Dictionary] = []  # yeniden doğuşta etrafından toplanan katran
+var _tavan_tozu: Array[Dictionary] = []
+var _bos_t := 0.0                      # boşta bekleme süresi
+var _bakis_t := 0.0                    # etrafa bakınma (baş çevirme) süresi
+var _gaz_vis := 0.0                    # gaz bulutunun görünürlüğü (0..1): belirip söner
+var _gaz_puf: Array[Dictionary] = []   # bulutu oluşturan bulutçuklar (yerel, sabit dağılım)
+var _gaz_yuk := 0.0                    # yükseliş şiddeti (yumuşak): tümsekleri büyütür
+var _gaz_isik := 0.0                   # ışıkta parlama (yumuşak)
+var _gaz_kayma := Vector2.ZERO         # hareketin geride bıraktığı eğilme
 
 func _ready() -> void:
 	_ensure_inputs()
@@ -161,6 +175,29 @@ static func _ensure_inputs() -> void:
 func _apply_shape(s: Vector2) -> void:
 	_shape.size = s
 	_col.position = Vector2(0, -s.y * 0.5)
+	if is_inside_tree() and not ascending:
+		_yerlestir()
+
+## Biçim değişince yeni gövde duvara/kasaya gömülebilir: en yakın boş yere (önce yatay, sonra yukarı) kaydır.
+func _yerlestir() -> void:
+	if not _carpisiyor(Vector2.ZERO):
+		return
+	for d in [2, 4, 6, 8, 11, 14, 18, 22, 27, 32]:
+		for o in [Vector2(d, 0), Vector2(-d, 0), Vector2(0, -d)]:
+			if not _carpisiyor(o):
+				global_position += o
+				reset_physics_interpolation()
+				return
+
+func _carpisiyor(ofs: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	var r := RectangleShape2D.new()
+	r.size = _shape.size - Vector2(1, 1)
+	q.shape = r
+	q.transform = Transform2D(0.0, global_position + ofs + _col.position)
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	return not get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 # ---------------------------------------------------------------- fizik
 
@@ -219,7 +256,10 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		_fall_v = maxf(_fall_v, velocity.y)
 		_air_t += delta
+	var vy_once := velocity.y
 	move_and_slide()
+	if vy_once < -20.0 and is_on_ceiling():
+		_kose_duzelt(vy_once)
 	if is_on_floor() and not _was_floor:
 		_on_land()
 		_fall_v = 0.0
@@ -230,6 +270,14 @@ func _physics_process(delta: float) -> void:
 			if _adim > (52.0 if form == Form.SOLID else 72.0):
 				_adim = 0.0
 				Ses.cal(("ak_adim" if Pal.ters else "adim") if form == Form.SOLID else "sivi_adim", global_position)
+				if form == Form.SOLID and not Pal.ters:
+					_iz_sira = -_iz_sira
+					_iz_birak(global_position + Vector2(_iz_sira * 5.0, 0), 0)
+			if form == Form.LIQUID and not Pal.ters:
+				_iz_mesafe += absf(velocity.x) * delta
+				if _iz_mesafe > 16.0:
+					_iz_mesafe = 0.0
+					_iz_birak(global_position + Vector2(-facing * 14.0, 0), 1)
 	_was_floor = is_on_floor()
 	var olum_y := 1400.0
 	if _cam and _cam.limit_bottom < 100000:
@@ -237,6 +285,19 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > olum_y:
 		respawn()
 	_update_camera(delta)
+
+## Platform oyunlarındaki "köşe düzeltmesi": yükselirken bir tavanın köşesine birkaç piksel takılınca
+## yana kayıp yola devam eder. Gaz için daha cömert (ızgaranın kenarında asılı kalmasın).
+func _kose_duzelt(vy: float) -> void:
+	var menzil := 22 if form == Form.GAS else 9
+	var yukari := Vector2(0, -6)
+	for d in range(2, menzil + 1, 2):
+		for yon in [1.0, -1.0]:
+			var o := Vector2(d * yon, 0)
+			if not _carpisiyor(o) and not _carpisiyor(o + yukari):
+				global_position += o
+				velocity.y = vy
+				return
 
 func _check_light() -> bool:
 	var p := global_position + Vector2(0, -_shape.size.y * 0.5)
@@ -331,8 +392,8 @@ func _to_gas() -> void:
 	form = Form.GAS
 	vapor = 0.0
 	gas_left = gas_duration
-	_apply_shape(GAS_SIZE)
 	collision_mask = MASK_LIQUID
+	_apply_shape(GAS_SIZE)
 	velocity.y = -60.0
 	_seq = []
 	Ses.cal("gaz", global_position)
@@ -364,8 +425,8 @@ func _condense() -> void:
 	else:
 		form = Form.LIQUID
 		liquid_left = liquid_duration
-		_apply_shape(LIQUID_SIZE)
 		collision_mask = MASK_LIQUID
+		_apply_shape(LIQUID_SIZE)
 		form_changed.emit(true)
 		Ses.cal("yogus", global_position)
 	for i in 10:
@@ -382,8 +443,8 @@ func _to_liquid() -> void:
 	form = Form.LIQUID
 	heat = 1.0
 	liquid_left = liquid_duration
-	_apply_shape(LIQUID_SIZE)
 	collision_mask = MASK_LIQUID
+	_apply_shape(LIQUID_SIZE)
 	_play(["erime_1", "erime_2", "erime_3", "erime_4", "erime_5"], 12.0)
 	Ses.cal("eri", global_position)
 	_sq_v += 3.0
@@ -413,8 +474,8 @@ func _try_solid() -> bool:
 		return false
 	form = Form.SOLID
 	heat = 0.4
-	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
+	_apply_shape(SOLID_SIZE)
 	_squash = 0.8
 	_sq_v -= 3.5      # yükselirken uzar, sonra yaylanıp oturur
 	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 14.0)
@@ -425,6 +486,14 @@ func _try_solid() -> bool:
 func _on_land() -> void:
 	if _fall_v > 160.0 and form != Form.GAS:
 		Ses.cal(("ak_adim" if Pal.ters else "inis") if form == Form.SOLID else "inis_sivi", global_position, lerpf(-10.0, 0.0, clampf((_fall_v - 160.0) / 700.0, 0.0, 1.0)))
+	if _fall_v > 380.0 and form != Form.GAS and not Pal.ters:
+		var guc := clampf((_fall_v - 380.0) / 600.0, 0.0, 1.0)
+		_halkalar.append({"p": global_position, "t": 0.0, "g": 0.5 + guc})
+		if form == Form.SOLID:
+			for i in int(4 + guc * 6):
+				var yon := -1.0 if i % 2 == 0 else 1.0
+				_spawn_drip(Vector2(yon * randf_range(6, 14), -4), Vector2(yon * randf_range(80, 220) * (0.6 + guc), randf_range(-200, -80)), randf_range(1.2, 2.4))
+		_iz_birak(global_position, 2)
 	# düşüş hızına göre jöle gibi basılıp yaylanma
 	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0)
 	if not _v2:
@@ -499,15 +568,27 @@ func _frame_v2(moving: bool) -> String:
 func respawn() -> void:
 	if finished or ascending or kilitli:
 		return   # bölüm sonu / yükseliş / final: geri dönüş yok
+	var onceki := form
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
+	_toplanma.clear()
+	for i in 16:
+		var a := randf() * TAU
+		var r := randf_range(40.0, 90.0)
+		_toplanma.append({"from": respawn_point + Vector2(cos(a) * r, -absf(sin(a)) * r * 0.7 - 6.0), "t": -randf() * 0.15, "r": randf_range(2.0, 4.0)})
+	_halkalar.append({"p": respawn_point, "t": 0.0, "g": 0.7})
 	velocity = Vector2.ZERO
 	form = Form.SOLID
 	heat = 0.0
 	vapor = 0.0
+	liquid_left = 0.0
+	gas_left = 0.0
+	_jump_buf = 0.0
+	_fall_v = 0.0
+	_was_floor = true
 	_melt_vis = 0.0
-	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
+	_apply_shape(SOLID_SIZE)
 	_seq = []
 	_sq = 0.0
 	_sq_v = 0.0
@@ -523,7 +604,16 @@ func respawn() -> void:
 	gas_left = 0.0
 	_don_t = 0.0
 	_don_ses = false
+	# su birikintisinden toplanıp doğrulur
+	_liq_vis = 1.0
+	_melt_vis = 1.0
+	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 12.0)
+	_sq_v -= 3.0
 	reset_physics_interpolation()
+	if _cam:
+		_cam.reset_smoothing()
+	if onceki != Form.SOLID:
+		form_changed.emit(false)
 
 func finish() -> void:
 	if finished:
@@ -540,7 +630,9 @@ func ascend(beam_x: float) -> void:
 	if form != Form.SOLID:
 		form = Form.SOLID
 		heat = 0.0
+		collision_mask = MASK_SOLID
 		_apply_shape(SOLID_SIZE)
+		form_changed.emit(false)
 	_col.set_deferred("disabled", true)
 	Ses.cal("yukselis")
 	velocity = Vector2.ZERO
@@ -557,6 +649,14 @@ func _ascend_step(delta: float) -> void:
 		_spawn_drip(Vector2(randf_range(-10, 10), -randf_range(5, 40)), Vector2(randf_range(-20, 20), 60), randf_range(1.0, 2.2))
 
 # ---------------------------------------------------------------- görsel
+
+## Zemine katran izi: tür 0 ayak izi, 1 sürünme lekesi, 2 iniş lekesi. Yalnız katı zemine bırakılır.
+func _iz_birak(p: Vector2, tur: int) -> void:
+	if not is_on_floor():
+		return
+	_izler.append({"p": p, "l": 1.0, "k": tur, "s": randf_range(0.85, 1.15), "f": facing})
+	if _izler.size() > 60:
+		_izler.pop_front()
 
 func _spawn_drip(local_from: Vector2, vel: Vector2, r: float) -> void:
 	_drips.append({"p": global_position + local_from, "v": vel, "r": r, "life": 0.9, "floor": global_position.y, "landed": false})
@@ -575,6 +675,14 @@ func _update_fx(delta: float) -> void:
 		_steam.append({"p": global_position + Vector2(randf_range(-16, 16), randf_range(-26, -4)),
 			"v": Vector2(randf_range(-14, 14) - velocity.x * 0.2, randf_range(10, 40)), "life": 1.0, "r": randf_range(2.5, 5.0)})
 	_heat_vis = lerpf(_heat_vis, heat if form == Form.SOLID else 0.0, 1.0 - exp(-8.0 * dt))
+	_gaz_vis = move_toward(_gaz_vis, 1.0 if form == Form.GAS else 0.0, delta * (3.5 if form == Form.GAS else 4.5))
+	if _gaz_vis > 0.0:
+		_gaz_yuk = lerpf(_gaz_yuk, clampf(-velocity.y / 130.0, 0.0, 1.2), 1.0 - exp(-5.0 * dt))
+		_gaz_isik = lerpf(_gaz_isik, 1.0 if in_light else 0.0, 1.0 - exp(-6.0 * dt))
+		_gaz_kayma = _gaz_kayma.lerp(Vector2(-velocity.x * 0.06, 0.0), 1.0 - exp(-4.0 * dt))
+		# yoğuşmaya az kala ağırlaşır, damlalar düşer
+		if form == Form.GAS and not in_light and gas_left < 1.2 and randf() < 10.0 * delta:
+			_spawn_drip(Vector2(randf_range(-16, 16), -6), Vector2(randf_range(-10, 10), 40), randf_range(1.0, 1.8))
 	if _mat:
 		_ak_vis = move_toward(_ak_vis, 1.0 if Pal.ters else 0.0, delta * 2.5)
 		_mat.set_shader_parameter("heat", 0.0 if Pal.ters else _heat_vis)
@@ -599,7 +707,8 @@ func _update_fx(delta: float) -> void:
 		_xfade = minf(1.0, _xfade + delta / _xfade_len)
 
 	# yön: tek karede ters dönmek yerine kısa bir dönüş
-	_vis_facing = lerpf(_vis_facing, facing, 1.0 - exp(-16.0 * dt))
+	var bak := -facing if _bakis_t > 0.0 and _bakis_t < 0.85 else facing
+	_vis_facing = lerpf(_vis_facing, bak, 1.0 - exp(-(9.0 if _bakis_t > 0.0 else 16.0) * dt))
 	# yaylı basılma / esneme (az sönümlü: katran gibi titrer)
 	_sq_v += (-330.0 * _sq - 15.0 * _sq_v) * dt
 	_sq = clampf(_sq + _sq_v * dt, -0.45, 0.55)
@@ -621,6 +730,46 @@ func _update_fx(delta: float) -> void:
 	if in_light and not Pal.ters and randf() < 14.0 * delta:
 		_steam.append({"p": global_position + Vector2(randf_range(-12, 12), -h * randf_range(0.6, 1.0)),
 			"v": Vector2(randf_range(-12, 12), randf_range(-55, -25)), "life": 1.0, "r": randf_range(2.5, 4.5)})
+
+	# izler söner; halkalar açılır; toplanan katran bedene akar
+	for z in _izler:
+		z["l"] = z["l"] - delta / (9.0 if z["k"] != 0 else 6.0)
+	if not _izler.is_empty() and _izler[0]["l"] <= 0.0:
+		_izler = _izler.filter(func(z): return z["l"] > 0.0)
+	for hk in _halkalar:
+		hk["t"] = hk["t"] + delta
+	if not _halkalar.is_empty():
+		_halkalar = _halkalar.filter(func(x): return x["t"] < 0.6)
+	for g in _toplanma:
+		g["t"] = g["t"] + delta * 2.4
+	if not _toplanma.is_empty():
+		_toplanma = _toplanma.filter(func(g): return g["t"] < 1.0)
+	# boşta: arada bir başını çevirip etrafa bakar, silkinir
+	if form == Form.SOLID and is_on_floor() and absf(velocity.x) < 12.0 and not finished:
+		_bos_t += delta
+		if _bos_t > 3.5 and _bakis_t <= 0.0 and randf() < delta * 0.6:
+			_bakis_t = randf_range(0.7, 1.2)
+			_bos_t = 0.0
+			if randf() < 0.4:
+				_sq_v += 2.6   # silkinme
+				for i in 4:
+					_spawn_drip(Vector2(randf_range(-12, 12), -_shape.size.y * randf_range(0.4, 0.9)), Vector2(randf_range(-90, 90), randf_range(-120, -40)), randf_range(1.0, 2.0))
+	else:
+		_bos_t = 0.0
+		_bakis_t = 0.0
+	_bakis_t = maxf(0.0, _bakis_t - delta)
+	# büyük sarsıntıda tavandan toz dökülür
+	if Pal.shake > 2.5 and randf() < delta * Pal.shake * 6.0:
+		var vr := Pal.view_rect(self)
+		_tavan_tozu.append({"p": Vector2(randf_range(vr.position.x, vr.end.x), vr.position.y - 4.0), "v": Vector2(randf_range(-8, 8), randf_range(40, 90)), "l": 1.0, "r": randf_range(0.8, 1.8)})
+	for t in _tavan_tozu:
+		t["v"] = t["v"] + Vector2(sin(_t * 3.0 + t["r"] * 5.0) * 10.0 * delta, 160.0 * delta)
+		t["p"] = t["p"] + t["v"] * delta
+		t["l"] = t["l"] - delta * 0.45
+	if not _tavan_tozu.is_empty():
+		_tavan_tozu = _tavan_tozu.filter(func(t): return t["l"] > 0.0)
+	if not _izler.is_empty() or not _halkalar.is_empty() or not _toplanma.is_empty() or not _tavan_tozu.is_empty() or heat > 0.2:
+		_fx_dirty = true
 
 	for d in _drips:
 		d["life"] = d["life"] - delta
@@ -661,6 +810,56 @@ func _update_camera(delta: float) -> void:
 ## Damla ve buhar: dünya koordinatında (üst düzey düğüm).
 func _draw_fx() -> void:
 	var rim_v := Pal.RIM * (1.0 + heat * 0.9)
+	# zemindeki katran izleri: yaş parlaklık önce söner, sonra leke
+	for z in _izler:
+		var l: float = z["l"]
+		var p: Vector2 = z["p"] + Vector2(0, -0.5)
+		var a := clampf(l * 1.6, 0.0, 1.0)
+		var sc: float = z["s"]
+		match int(z["k"]):
+			0:
+				_fx.draw_set_transform(p, 0.0, Vector2(1.0, 0.32))
+				_fx.draw_circle(Vector2.ZERO, 5.0 * sc, Color(0, 0, 0, 0.55 * a), true, -1.0, true)
+				_fx.draw_circle(Vector2(z["f"] * 4.0, 0), 2.6 * sc, Color(0, 0, 0, 0.5 * a), true, -1.0, true)
+			1:
+				_fx.draw_set_transform(p, 0.0, Vector2(2.6, 0.22))
+				_fx.draw_circle(Vector2.ZERO, 7.0 * sc, Color(0, 0, 0, 0.45 * a), true, -1.0, true)
+			_:
+				_fx.draw_set_transform(p, 0.0, Vector2(3.0, 0.3))
+				_fx.draw_circle(Vector2.ZERO, 9.0 * sc, Color(0, 0, 0, 0.6 * a), true, -1.0, true)
+		if l > 0.6:
+			_fx.draw_circle(Vector2(-2, -1.5), 1.4, Pal.g(0.9, (l - 0.6) * 0.8), true, -1.0, true)
+		_fx.draw_set_transform(Vector2.ZERO)
+	# sert iniş / doğuş halkası
+	for h in _halkalar:
+		var k: float = h["t"] / 0.6
+		var g: float = h["g"]
+		_fx.draw_set_transform(h["p"], 0.0, Vector2(1.0, 0.18))
+		_fx.draw_arc(Vector2.ZERO, 12.0 + k * 70.0 * g, 0.0, TAU, 40, Pal.g(0.7, 0.35 * (1.0 - k) * g), 3.0 * (1.0 - k) + 0.5, true)
+		_fx.draw_set_transform(Vector2.ZERO)
+	# yeniden doğuş: katran damlaları bedene akar
+	for q in _toplanma:
+		var u := clampf(q["t"], 0.0, 1.0)
+		if u <= 0.0:
+			continue
+		var e := u * u * (3.0 - 2.0 * u)
+		var hedef := global_position + Vector2(0, -16)
+		var pos: Vector2 = (q["from"] as Vector2).lerp(hedef, e)
+		_fx.draw_circle(pos, q["r"] * (1.0 - e * 0.6), Pal.g(Pal.BODY), true, -1.0, true)
+		_fx.draw_arc(pos, q["r"] * (1.0 - e * 0.6), 0.0, TAU, 10, Pal.g(rim_v, 0.4), 1.0, true)
+	# ısınınca başın üstünde titreyen sıcak hava
+	if heat > 0.2 and form == Form.SOLID:
+		var top := global_position + Vector2(0, -_shape.size.y - 4)
+		for k in 3:
+			var u := fposmod(_t * 0.9 + k * 0.33, 1.0)
+			var pts := PackedVector2Array()
+			for i in 7:
+				var y := -u * 46.0 - i * 4.0
+				pts.append(top + Vector2((k - 1) * 9.0 + sin(_t * 7.0 + i * 0.9 + k * 2.0) * 3.0, y))
+			_fx.draw_polyline(pts, Pal.g(1.0, 0.18 * (heat - 0.2) * sin(PI * u)), 1.2, true)
+	# tavandan dökülen toz
+	for t in _tavan_tozu:
+		_fx.draw_circle(t["p"], t["r"], Pal.g(0.6, 0.5 * t["l"]), true, -1.0, false)
 	for s in _steam:
 		var life: float = s["life"]
 		_fx.draw_circle(s["p"], s["r"] * 0.7 + (1.0 - life) * 4.0, Pal.g(0.95, 0.14 * sin(PI * life)), true, -1.0, true)
@@ -708,6 +907,10 @@ func _outline(w: float, h: float, m: float) -> PackedVector2Array:
 	return pts
 
 func _draw() -> void:
+	if _gaz_vis > 0.0:
+		_draw_gaz()
+	if form == Form.GAS:
+		return
 	if _has_art:
 		_draw_art()
 		return
@@ -742,6 +945,95 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, er, Pal.g(Pal.NEON * 1.2), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
 
+## Gaz: yumuşak, kenarları dağılan koyu duman. Her bulutçuk kenarı şeffaflaşan bir leke
+## (radyal doku); üst üste binince kabarık, tümsekli bir duman sınırı oluşur.
+## Tümsekler alttan üste dalga gibi kabarır (yükselirken çok daha belirgin, mantar gibi taşar),
+## alttan dağılan duman iplikleri sarkar, ışık hüzmesinde duman aydınlanır, tepeyi ışık yalar.
+static var _leke: Texture2D
+
+static func _leke_dokusu() -> Texture2D:
+	if _leke == null:
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.45, 0.75, 1.0])
+		gr.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.82), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)])
+		var t := GradientTexture2D.new()
+		t.gradient = gr
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 64
+		t.height = 64
+		_leke = t
+	return _leke
+
+func _leke_ciz(p: Vector2, r: float, c: Color) -> void:
+	draw_texture_rect(_leke_dokusu(), Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+
+func _draw_gaz() -> void:
+	if _gaz_puf.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 77
+		for i in 16:
+			var a := rng.randf() * TAU
+			var r := sqrt(rng.randf())
+			_gaz_puf.append({"b": Vector2(cos(a) * 17.0 * r, sin(a) * 11.0 * r), "r": rng.randf_range(8.0, 12.5),
+				"f": rng.randf() * TAU, "h": rng.randf_range(1.2, 2.2)})
+	var g := _ease(_gaz_vis)
+	var olcek := 1.22 * lerpf(0.35, 1.0, g) * (0.82 if (form == Form.GAS and gas_left < 1.2 and not in_light) else 1.0)
+	var merkez := Vector2(0, -20)
+	var yuk := _gaz_yuk
+	var isik := _gaz_isik
+	# ışık hüzmesindeki duman aydınlanır (gerçekte olduğu gibi): koyu griden açık griye
+	var govde := Pal.g(0.06 + 0.42 * isik)
+	var hale := Pal.g(0.1 + 0.55 * isik)
+	# duman iplikleri: alttan sarkar, uca doğru incelip dağılır; yükselirken uzar, harekette geride kalır
+	for k in 5:
+		var kx := (k - 2) * 7.0
+		var uz := (18.0 + 8.0 * sin(_t * 1.3 + k * 1.7)) * (1.0 + yuk * 1.1) * olcek
+		for j in 8:
+			var u := float(j + 1) / 8.0
+			var p := merkez + Vector2(kx * olcek + sin(_t * 2.4 + k * 1.3 + u * 4.0) * 5.0 * u + _gaz_kayma.x * u * 2.0, 6.0 * olcek + uz * u)
+			_leke_ciz(p, lerpf(6.5, 2.5, u) * olcek, Color(hale, 0.5 * g * (1.0 - u)))
+	# bulutçukların konumu ve boyu
+	var pufler: Array = []
+	for q in _gaz_puf:
+		var b: Vector2 = q["b"]
+		var ust := clampf(-b.y / 11.0, 0.0, 1.0)            # 1: tepede
+		# alttan üste yürüyen kabarma dalgası: tümsekler aşağıdan doğup yukarı yuvarlanır
+		var dalga := sin(_t * (2.0 + yuk * 2.8) * q["h"] * 0.6 + q["f"] + b.y * 0.4)
+		var r: float = q["r"] * (1.0 + 0.18 * dalga + yuk * ust * (0.38 + 0.3 * maxf(dalga, 0.0))) * olcek
+		var pos := merkez + (b + Vector2(sin(_t * 0.9 + q["f"]) * 1.8, -yuk * ust * 7.0 - maxf(dalga, 0.0) * yuk * ust * 4.5) + _gaz_kayma * (1.0 - ust)) * olcek
+		pufler.append([pos, r, ust])
+	# dış hale (dağılan kenar), gövde, alt gölge, tepe ışığı
+	for pf in pufler:
+		_leke_ciz(pf[0], pf[1] * 1.7, Color(hale, 0.22 * g))
+	# kenar ışığı: karanlıkta da dumanın sınırı seçilsin (gövde ortasını örter, kenarda ince açık saçak kalır)
+	for pf in pufler:
+		_leke_ciz(pf[0] - Vector2(0, pf[1] * 0.12), pf[1] * 1.45, Pal.g(0.55, (0.16 - 0.08 * isik) * g))
+	for pf in pufler:
+		_leke_ciz(pf[0], pf[1] * 1.2, Color(govde, 0.95 * g))
+	for pf in pufler:
+		if pf[2] < 0.4:
+			_leke_ciz(pf[0] + Vector2(0, pf[1] * 0.3), pf[1] * 0.8, Color(govde.darkened(0.55), 0.45 * g))
+	for pf in pufler:
+		if pf[2] > 0.3:
+			var tepe: Vector2 = pf[0] - Vector2(pf[1] * 0.15, pf[1] * 0.45)
+			_leke_ciz(tepe, pf[1] * 0.8, Pal.g(0.3 + 0.5 * isik, (0.1 + 0.16 * isik) * g * pf[2]))
+	# içte yavaş dönen koyu girdaplar (duman kıvrılıyor)
+	for k in 3:
+		var a := _t * (0.7 + k * 0.3) + k * 2.1
+		var c := merkez + Vector2(cos(a) * 8.0, sin(a) * 4.5) * olcek
+		_leke_ciz(c, (6.0 + k * 1.5) * olcek, Color(govde.darkened(0.6), 0.35 * g))
+	# gözler: duman içinde süzülür, yöne bakar, kırpar
+	var open := 0.15 if _blink_t < 0.12 else 1.0
+	var ey := merkez + Vector2(facing * 6.0 + sin(_t * 1.1) * 1.5, -3.0 + sin(_t * 1.7) * 1.5 - yuk * 2.0) * olcek
+	for k in [-1.0, 1.0]:
+		var e := ey + Vector2(k * 5.0, 0) * olcek
+		_leke_ciz(e, 6.0 * olcek, Pal.g(1.2, 0.18 * g))
+		draw_set_transform(e, 0.0, Vector2(1.0, open))
+		draw_circle(Vector2.ZERO, 2.1 * olcek, Pal.g(Pal.NEON * 1.25, g), true, -1.0, true)
+		draw_set_transform(Vector2.ZERO)
+
 func _draw_art() -> void:
 	if _cur_frame == "":
 		return
@@ -757,7 +1049,7 @@ func _draw_art() -> void:
 		titre = Vector2(sin(_t * 113.0), sin(_t * 71.0 + 1.3) * 0.5) * 1.6 * k
 	draw_set_transform(titre, _tilt, Vector2(fx * sq.x, sq.y))
 	_draw_frame(_cur_frame, 1.0)
-	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame:
+	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame and not _prev_frame.begins_with("gaz"):
 		_draw_frame(_prev_frame, 1.0 - _ease(_xfade))
 	draw_set_transform(Vector2.ZERO)
 

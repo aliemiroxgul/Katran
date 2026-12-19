@@ -139,10 +139,10 @@ func _draw() -> void:
 			draw_string(font, Vector2(x, y0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 78, Pal.g(0.06))
 		x += w
 	var sa := clampf((_t - 1.4) / 1.0, 0.0, 1.0)
-	draw_string(ince, Vector2(x0 + 4, y0 + 40), "Işıkta eriyen bir şey.", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Pal.g(0.7, sa))
+	draw_string(ince, Vector2(x0 + 4, y0 + 40), "Işıkta eriyen bir şey.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Pal.g(1.05, sa))
 	draw_line(Vector2(x0 + 4, y0 + 62), Vector2(x0 + 4 + 260.0 * sa, y0 + 62), Pal.g(0.35, sa), 1.0)
 	var baslik: String = {"bolum": "BÖLÜMLER", "ayar": "AYARLAR"}.get(_sayfa, "")
 	if baslik != "":
-		draw_string(Pal.font(600, 2), Vector2(x0 + 40, y0 + 84), baslik, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.45, _menu_a))
-	draw_string(ince, Vector2(x0 + 4, sz.y - 34), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.g(0.45, _menu_a))
-	draw_string(ince, Vector2(0, sz.y - 34), "sesler: CC0 kayıtlar", HORIZONTAL_ALIGNMENT_RIGHT, sz.x - 30, 12, Pal.g(0.3, _menu_a))
+		draw_string(Pal.font(600, 2), Vector2(x0 + 40, sz.y * 0.52 - 46), baslik, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.g(0.85, _menu_a))
+	draw_string(ince, Vector2(x0 + 4, sz.y - 34), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Pal.g(0.85, _menu_a))
+	draw_string(ince, Vector2(0, sz.y - 34), "sesler: CC0 kayıtlar", HORIZONTAL_ALIGNMENT_RIGHT, sz.x - 30, 13, Pal.g(0.6, _menu_a))

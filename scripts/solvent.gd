@@ -10,7 +10,7 @@ class_name Solvent
 		width = v
 		queue_redraw()
 ## Katı bedenin erimesi için birikintide geçmesi gereken süre (sn).
-@export var dwell := 0.7
+@export var dwell := 0.28
 ## Sol uca sızdıran varil çizilsin mi.
 @export var drum := true
 

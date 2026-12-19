@@ -1,7 +1,8 @@
 @tool
 extends Node2D
 class_name WorldSign
-## Dünyaya yazılmış soluk ipucu metni (duvar yazısı gibi).
+## Dünyaya yazılmış ipucu metni. Arka plan ne kadar parlak/sisli olursa olsun okunsun diye:
+## yumuşak koyu zemin + koyu kontur + parlak yazı. `shade` yalnız parlaklığı biraz ayarlar (0.4..1).
 
 @export_multiline var text := "...":
 	set(v):
@@ -13,13 +14,29 @@ class_name WorldSign
 		queue_redraw()
 @export_range(0.0, 1.0) var shade := 0.55
 
+func _ready() -> void:
+	z_index = maxi(z_index, 7)   # sis, yağmur ve buharın üstünde kalsın
+
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(500)
+	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(600)
+	var satirlar := text.split("\n")
+	var boy := maxi(font_size, 18)
+	var ara := boy * 1.35
+	var gen := 0.0
+	for line in satirlar:
+		gen = maxf(gen, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x)
+	# koyu, kenarları yumuşak zemin
+	var kutu := Rect2(-gen * 0.5 - 14, -boy - 6, gen + 28, ara * satirlar.size() + 8)
+	for k in 3:
+		var g := kutu.grow(k * 4.0)
+		draw_rect(g, Color(0, 0, 0, 0.22 - k * 0.06))
+	var parlak := Pal.g(1.05 + 0.35 * clampf((shade - 0.4) / 0.6, 0.0, 1.0))
 	var y := 0.0
-	for line in text.split("\n"):
-		draw_string(font, Vector2(-199, y + 2), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2(-200, y), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, Pal.g(maxf(shade, 0.72)))
-		y += font_size * 1.35
+	for line in satirlar:
+		var p := Vector2(-200, y)
+		draw_string_outline(font, p, line, HORIZONTAL_ALIGNMENT_CENTER, 400, boy, 5, Color(0, 0, 0, 0.85))
+		draw_string(font, p, line, HORIZONTAL_ALIGNMENT_CENTER, 400, boy, parlak)
+		y += ara
 
 ## Final şalteri gibi oyuncunun kilitlendiği anlarda ipucu yazıları söner.
 var _sil := 1.0
