@@ -225,6 +225,8 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 		Ciz.yay(self, m, 22.0, -PI * 0.5, -PI * 0.5 + TAU * minf(oran, 0.999), 8 + int(32 * oran), Pal.g(0.85 + 0.7 * oran + 0.5 * titre), 4.0)
 	if _hal_nabiz > 0.0:   # hâl değişti: halka açılır
 		Ciz.yay(self, m, 24.0 + 22.0 * (1.0 - _hal_nabiz), 0.0, TAU, 32, Pal.g(1.3, _hal_nabiz * 0.8), 2.0)
+	if p.serin > 0.0 and not liq and not gas:   # döküm kalıbından kalan serinlik: dışta ince beyaz halka
+		Ciz.yay(self, m, 28.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(p.serin / 4.0, 0.0, 0.999), 40, Pal.g(1.1, 0.9), 2.0)
 	_hal_simge(m + Vector2(0, titre * 1.0), p.form)
 	var o := Vector2(98, 51)
 	# kısa, ne olduğunu söyleyen tek satır
@@ -236,10 +238,18 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 		if p.in_light:
 			not_ = "Buharlaşıyorsun"
 			vurgu = true
+		elif p.sicakta:
+			not_ = "Oda çok sıcak: kalıba gir"
+			vurgu = true
 		else:
 			not_ = "Katılaşmana  %.1f sn" % maxf(p.liquid_left, 0.0)
 	elif p.in_light:
 		not_ = "Işıktasın, eriyorsun"
+		vurgu = true
+	elif p.serin > 0.0 and p.sicakta:
+		not_ = "Döküm soğuyor  %.1f sn" % p.serin
+	elif p.sicakta:
+		not_ = "Oda çok sıcak, eriyorsun"
 		vurgu = true
 	elif _heat_vis > 0.05:
 		not_ = "Soğuyorsun"

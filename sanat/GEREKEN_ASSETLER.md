@@ -87,3 +87,21 @@ Deniz (`sea.gd`), dalgalar ve yansımalar prosedüreldir; görsel gerekmez.
 İçe aktarma: Codex çıktısını `python -I sanat/araclar/kes.py ...` ile kes, dosyayı tablodaki yola koy,
 Godot'yu bir kez aç (içe aktarır). Ölçü/oran farklı olursa oyun genişliğe göre ölçekler; dönen dişli ve
 fener merceği **ortalı**, ocağın ağzı **üst ortada** olmalı.
+
+
+## Döküm mekaniği (sıcak oda + döküm kalıbı) — `sanat/codex_dokum/`
+
+Mekanik: kol ve şalter çevresindeki **sıcak odada** (tavan borusundan beyaz buhar fışkırır) katı Katran 1.4 sn'de erir,
+sıvı beklemekle katılaşamaz. Tek çıkış **döküm kalıbı**: Katran ağzına girer, kapak iner, pres basar, su ve buhar
+fışkırır, katı döküm olarak dışarı itilir ve 4 sn tüterek serin kalır. Kod: `scripts/sicak_oda.gd`, `scripts/kalip.gd`.
+Kapak, lombarın içi, pres başı, gösterge ışığı, buhar ve "SICAK" yazısı kodla çizilir; görseller yalnız gövdeleri değiştirir.
+
+Üretim: `powershell -File sanat/araclar/codex_tek.ps1 sanat/codex_dokum` → `dokum.png`, sonra
+`python -I sanat/araclar/kes.py parca sanat/codex_dokum/dokum.png dokum_kalip,dokum_silindir,buhar_boru,sicak_levha`
+
+| Dosya | Oran | Ne | Kullanıldığı yer |
+|---|---|---|---|
+| `kare/dokum_kalip.png` | 1.3:1 | Perçinli dökme demir kalıp kutusu; **lombar genişliğin %30'unda, yüksekliğin %45'inde**, **açık ağız sağ altta** (genişliğin sağ %30'u, alt yarı, içi koyu boş), üst ortada piston yuvası | `kalip.gd` gövde (yon -1'de aynalanır) |
+| `kare/dokum_silindir.png` | 1:1.3 | Kısa, kalın, perçinli hidrolik silindir gövdesi; üstte flanş, altta mil çıkış bileziği, mil yok | `kalip.gd` silindir |
+| `kare/buhar_boru.png` | yatay dikişsiz ~8:1 | Tavan buhar borusu, ortada cıvatalı flanş ve aşağı bakan küçük meme | `sicak_oda.gd` (döşenerek) |
+| `kare/sicak_levha.png` | 2.8:1 | Köşeleri vidalı, kenarı kırık emaye uyarı levhası; sol üçte birde termometre simgesi, **sağ üçte ikisi boş** (yazıyı oyun ekler) | `sicak_oda.gd` levha |

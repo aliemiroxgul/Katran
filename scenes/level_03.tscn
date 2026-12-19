@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://scripts/fenerci.gd" id="fenerci"]
 [ext_resource type="Script" path="res://scripts/ampul_guve.gd" id="ampul_guve"]
 [ext_resource type="Script" path="res://scripts/gardiyan.gd" id="gardiyan"]
+[ext_resource type="Script" path="res://scripts/sicak_oda.gd" id="sicak"]
+[ext_resource type="Script" path="res://scripts/kalip.gd" id="kalip"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -38,10 +40,13 @@ glow_levels/6 = 0.35
 [sub_resource type="ShaderMaterial" id="vigmat"]
 shader = ExtResource("vig")
 
+
 [node name="Level03" type="Node2D"]
+
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
+
 
 [node name="Back" type="Node2D" parent="."]
 script = ExtResource("factory")
@@ -52,6 +57,7 @@ window_size = Vector2(220.0, 230.0)
 window_top = 470.0
 truss_y = 90.0
 z_index = -5
+
 
 [node name="BackUp" type="Node2D" parent="."]
 script = ExtResource("factory")
@@ -64,7 +70,9 @@ truss_y = 60.0
 shade = 0.9
 z_index = -4
 
+
 [node name="World" type="Node2D" parent="."]
+
 
 [node name="WallL" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -72,11 +80,13 @@ position = Vector2(-80.0, -820.0)
 size = Vector2(40.0, 860.0)
 style = 1
 
+
 [node name="FloorA" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(-40.0, 0.0)
 size = Vector2(820.0, 40.0)
 style = 0
+
 
 [node name="FloorB" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -84,17 +94,20 @@ position = Vector2(1500.0, 0.0)
 size = Vector2(2020, 40.0)
 style = 0
 
+
 [node name="WallR" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(5700, -820.0)
 size = Vector2(40.0, 860.0)
 style = 1
 
+
 [node name="RoofL" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(-40.0, -800.0)
 size = Vector2(5500, 40.0)
 style = 8
+
 
 [node name="SkyGrate" type="StaticBody2D" parent="World"]
 script = ExtResource("grate")
@@ -103,17 +116,20 @@ size = Vector2(100.0, 12.0)
 style = 1
 shaft = 0
 
+
 [node name="RoofR" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(5560, -800.0)
 size = Vector2(140.0, 40.0)
 style = 8
 
+
 [node name="MidL" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(-40.0, -380.0)
 size = Vector2(2120.0, 24.0)
 style = 8
+
 
 [node name="GFurnace" type="StaticBody2D" parent="World"]
 script = ExtResource("grate")
@@ -122,11 +138,13 @@ size = Vector2(120.0, 12.0)
 style = 0
 shaft = 0
 
+
 [node name="MidR" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(2200.0, -380.0)
 size = Vector2(100.0, 24.0)
 style = 8
+
 
 [node name="MidR2" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -134,17 +152,20 @@ position = Vector2(2900.0, -380.0)
 size = Vector2(400, 24.0)
 style = 8
 
+
 [node name="WallUp" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(1600.0, -760.0)
 size = Vector2(40.0, 380.0)
 style = 1
 
+
 [node name="WallLowR" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(2300.0, -356.0)
 size = Vector2(40.0, 356.0)
 style = 1
+
 
 [node name="ShiftA1" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -155,6 +176,7 @@ fixture = 3
 wire_length = 16.0
 cycle_on = 2.2
 cycle_off = 2.2
+
 
 [node name="ShiftA2" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -167,10 +189,12 @@ cycle_on = 2.2
 cycle_off = 2.2
 cycle_phase = 2.2
 
+
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(150.0, -230.0)
 text = "Işıklar sönünce geç"
+
 
 [node name="Belt" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -178,6 +202,7 @@ position = Vector2(780.0, 0.0)
 size = Vector2(720.0, 40.0)
 style = 7
 belt_speed = 110.0
+
 
 [node name="Press0" type="Node2D" parent="World"]
 script = ExtResource("crusher")
@@ -190,6 +215,7 @@ hold = 0.5
 up_time = 0.8
 phase = 0.0
 
+
 [node name="Press1" type="Node2D" parent="World"]
 script = ExtResource("crusher")
 position = Vector2(1140.0, -356.0)
@@ -200,6 +226,7 @@ wait_up = 1.1
 hold = 0.5
 up_time = 0.8
 phase = 0.9
+
 
 [node name="Press2" type="Node2D" parent="World"]
 script = ExtResource("crusher")
@@ -212,11 +239,13 @@ hold = 0.5
 up_time = 0.8
 phase = 1.8
 
+
 [node name="Duct" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(1520.0, -356.0)
 size = Vector2(60.0, 332.0)
 style = 8
+
 
 [node name="LampB" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -228,15 +257,18 @@ wire_length = 16.0
 intensity = 0.5
 melts = false
 
+
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(820.0, -250.0)
 text = "Bant taşır, pres eritir"
 
+
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1420.0, -250.0)
 text = "Sıvıyken sız"
+
 
 [node name="Step" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -244,11 +276,13 @@ position = Vector2(2014.0, -44.0)
 size = Vector2(56.0, 44.0)
 style = 2
 
+
 [node name="FurnaceBody" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(2070.0, -110.0)
 size = Vector2(140.0, 110.0)
 style = 3
+
 
 [node name="Furnace" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -260,15 +294,18 @@ fixture = 5
 intensity = 1.2
 mouth = Vector2(0.0, -62.0)
 
+
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1760.0, -250.0)
 text = "Ocakta eri, buhar ol, yüksel"
 
+
 [node name="Solvent" type="Node2D" parent="World"]
 script = ExtResource("solvent")
 position = Vector2(1680.0, 0.0)
 width = 80.0
+
 
 [node name="BeltUp" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -276,6 +313,7 @@ position = Vector2(2300.0, -380.0)
 size = Vector2(600.0, 24.0)
 style = 7
 belt_speed = -120.0
+
 
 [node name="ShiftD1" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -286,6 +324,7 @@ fixture = 3
 wire_length = 16.0
 cycle_on = 1.6
 cycle_off = 3.0
+
 
 [node name="ShiftD2" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -298,10 +337,12 @@ cycle_on = 1.6
 cycle_off = 3.0
 cycle_phase = 2.3
 
+
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2280.0, -610.0)
 text = "Bant geri çeker, koş"
+
 
 [node name="Breaker" type="Area2D" parent="World"]
 script = ExtResource("lever")
@@ -309,6 +350,7 @@ position = Vector2(4860, -380.0)
 door_path = NodePath("../Shutter")
 lamp_paths = Array[NodePath]([NodePath("../Flood")])
 look = "salter"
+
 
 [node name="Flood" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -318,11 +360,13 @@ spread_deg = 30.0
 fixture = 4
 direction_deg = 115.0
 
+
 [node name="Shutter" type="StaticBody2D" parent="World"]
 script = ExtResource("door")
 position = Vector2(5230, -760.0)
 size = Vector2(44.0, 380.0)
 art = "kare/kepenk"
+
 
 [node name="CraneLamp" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -334,10 +378,12 @@ wire_length = 60.0
 swing_deg = 22.0
 swing_speed = 1.3
 
+
 [node name="S5" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(5400, -640.0)
 text = "Çıkış"
+
 
 [node name="SkyBeam" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -350,6 +396,7 @@ blink = true
 beam_width = 40.0
 intensity = 1.1
 
+
 [node name="Drone" type="Node2D" parent="World"]
 script = ExtResource("gozcu")
 position = Vector2(1820, -250)
@@ -361,6 +408,7 @@ patrol_speed = 60.0
 chase_speed = 120.0
 lock_time = 1.0
 
+
 [node name="Exit" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(5510, -380.0)
@@ -369,25 +417,31 @@ size = Vector2(110.0, 90.0)
 next_scene = "res://scenes/level_04.tscn"
 beam_path = NodePath("../SkyBeam")
 
+
 [node name="Cp0" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(80.0, 0.0)
+
 
 [node name="Cp1" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(740.0, 0.0)
 
+
 [node name="Cp2" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(1640.0, 0.0)
+
 
 [node name="Cp3" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(2250.0, -380.0)
 
+
 [node name="Cp4" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(2940.0, -380.0)
+
 
 [node name="Gear1" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -398,6 +452,7 @@ spin = 0.7
 shade = 0.6
 z_index = -1
 
+
 [node name="Gear2" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(1190.0, -250.0)
@@ -407,6 +462,7 @@ spin = -1.1
 shade = 0.6
 z_index = -1
 
+
 [node name="Ladle" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(1880.0, 0.0)
@@ -415,12 +471,14 @@ width = 90.0
 smoke = true
 shade = 0.85
 
+
 [node name="Mold1" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(200.0, 0.0)
 art = "kare/kalip"
 width = 70.0
 shade = 0.8
+
 
 [node name="Mold2" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -429,12 +487,14 @@ art = "kare/kalip"
 width = 60.0
 shade = 0.75
 
+
 [node name="Chain1" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(2560.0, -580.0)
 art = "kare/zincir"
 width = 10.0
 shade = 0.8
+
 
 [node name="Hook1" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -443,12 +503,14 @@ art = "kare/kanca"
 width = 30.0
 shade = 0.8
 
+
 [node name="Chain2" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(5050, -620.0)
 art = "kare/zincir"
 width = 10.0
 shade = 0.8
+
 
 [node name="Hook2" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -457,6 +519,7 @@ art = "kare/kanca"
 width = 30.0
 shade = 0.8
 
+
 [node name="Drum1" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(1750.0, -380.0)
@@ -464,12 +527,14 @@ art = "kare/varil"
 width = 40.0
 shade = 0.7
 
+
 [node name="Drum2" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(5600, -380.0)
 art = "kare/varil"
 width = 40.0
 shade = 0.7
+
 
 [node name="Gear3" type="Node2D" parent="World"]
 script = ExtResource("decor")
@@ -480,6 +545,7 @@ spin = 0.4
 shade = 0.5
 z_index = -1
 
+
 [node name="Cable" type="Node2D" parent="World"]
 script = ExtResource("decor")
 position = Vector2(2620.0, -730.0)
@@ -487,6 +553,7 @@ art = "kare/kablo"
 width = 60.0
 spark = true
 spark_point = Vector2(0.55, 0.95)
+
 
 [node name="FloorMist" type="Node2D" parent="."]
 script = ExtResource("fog")
@@ -500,6 +567,7 @@ fade_top = 0.9
 fade_bottom = 0.08
 z_index = 3
 
+
 [node name="UpMist" type="Node2D" parent="."]
 script = ExtResource("fog")
 position = Vector2(1640.0, -470.0)
@@ -512,6 +580,7 @@ fade_top = 0.9
 fade_bottom = 0.08
 z_index = 3
 
+
 [node name="SteamFurnace" type="Node2D" parent="."]
 script = ExtResource("steam")
 position = Vector2(2140.0, -116.0)
@@ -520,6 +589,7 @@ rate = 5.0
 rise = 46.0
 strength = 0.4
 z_index = 1
+
 
 [node name="SteamPress" type="Node2D" parent="."]
 script = ExtResource("steam")
@@ -530,6 +600,7 @@ rise = 24.0
 strength = 0.3
 z_index = 1
 
+
 [node name="SteamUp" type="Node2D" parent="."]
 script = ExtResource("steam")
 position = Vector2(3050.0, -384.0)
@@ -539,6 +610,7 @@ rise = 26.0
 strength = 0.3
 z_index = 1
 
+
 [node name="RotFloor" type="StaticBody2D" parent="World"]
 script = ExtResource("cokme")
 position = Vector2(3300, -380)
@@ -547,11 +619,13 @@ style = 8
 delay = 0.45
 regrow = 0.0
 
+
 [node name="MidR3" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(3500, -380)
 size = Vector2(940, 24)
 style = 8
+
 
 [node name="GFurnace2" type="StaticBody2D" parent="World"]
 script = ExtResource("grate")
@@ -559,11 +633,13 @@ position = Vector2(4440, -380)
 size = Vector2(120, 12)
 style = 0
 
+
 [node name="MidR4" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4560, -380)
 size = Vector2(1140, 24)
 style = 8
+
 
 [node name="GroundWallL" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -571,11 +647,13 @@ position = Vector2(3240, -356)
 size = Vector2(40, 356)
 style = 1
 
+
 [node name="GroundWallR" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4720, -356)
 size = Vector2(40, 356)
 style = 1
+
 
 [node name="Belt2" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -584,11 +662,13 @@ size = Vector2(600, 40)
 style = 7
 belt_speed = 90.0
 
+
 [node name="FloorC" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4120, 0)
 size = Vector2(1580, 40)
 style = 0
+
 
 [node name="Press3" type="Node2D" parent="World"]
 script = ExtResource("crusher")
@@ -601,6 +681,7 @@ hold = 0.5
 up_time = 0.8
 phase = 0.0
 
+
 [node name="Press4" type="Node2D" parent="World"]
 script = ExtResource("crusher")
 position = Vector2(3950, -356)
@@ -612,11 +693,13 @@ hold = 0.5
 up_time = 0.8
 phase = 1.2
 
+
 [node name="Duct2" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4180, -356)
 size = Vector2(60, 332)
 style = 8
+
 
 [node name="Step2" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -624,11 +707,13 @@ position = Vector2(4384, -44)
 size = Vector2(56, 44)
 style = 2
 
+
 [node name="FurnaceBody2" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4440, -110)
 size = Vector2(140, 110)
 style = 3
+
 
 [node name="Furnace2" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -639,6 +724,7 @@ direction_deg = -90.0
 fixture = 5
 intensity = 1.2
 mouth = Vector2(0.0, -62.0)
+
 
 [node name="ShiftE1" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -651,63 +737,76 @@ cycle_on = 1.6
 cycle_off = 2.6
 cycle_phase = 0.8
 
+
 [node name="Cp3a" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(3400, 0)
 
+
 [node name="Cp3b" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(4790, -380)
+
 
 [node name="SG" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3250, -610)
 text = "Zemin çürük"
 
+
 [node name="SH" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3800, -250)
 text = "Bant ileri taşır, pres eritir"
+
 
 [node name="SI" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(4400, -250)
 text = "Ocakla yüksel"
 
+
 [node name="RenkDamla1" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(230, -10)
 renk_no = 0
+
 
 [node name="RenkDamla2" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(890, -10)
 renk_no = 1
 
+
 [node name="RenkDamla3" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(1790, -10)
 renk_no = 2
+
 
 [node name="RenkDamla4" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(2400, -390)
 renk_no = 3
 
+
 [node name="RenkDamla5" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(3090, -390)
 renk_no = 4
+
 
 [node name="RenkDamla6" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(3550, -10)
 renk_no = 5
 
+
 [node name="RenkDamla7" type="Area2D" parent="World"]
 script = ExtResource("renk_damla")
 position = Vector2(4940, -390)
 renk_no = 0
+
 
 [node name="Fenerci1" type="Node2D" parent="World"]
 script = ExtResource("fenerci")
@@ -715,9 +814,11 @@ position = Vector2(5200, -10)
 patrol = Vector2(-240, 240)
 yon = -1.0
 
+
 [node name="AmpulGuve1" type="Node2D" parent="World"]
 script = ExtResource("ampul_guve")
 position = Vector2(2780, -190)
+
 
 [node name="Gardiyan1" type="Node2D" parent="World"]
 script = ExtResource("gardiyan")
@@ -725,10 +826,24 @@ position = Vector2(3600, -10)
 patrol = Vector2(-110, 110)
 yon = 1.0
 
+[node name="SicakOda1" type="Area2D" parent="World"]
+script = ExtResource("sicak")
+position = Vector2(4965, -380)
+size = Vector2(270, 300)
+
+
+[node name="Kalip1" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(4960, -380)
+yon = -1
+silindir = 90.0
+
+
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
 position = Vector2(80.0, 0.0)
 z_index = 2
+
 
 [node name="Camera2D" type="Camera2D" parent="World/Katran"]
 position = Vector2(0, -60)
@@ -741,8 +856,10 @@ limit_right = 5740
 limit_bottom = 60
 
 
+
 [node name="FX" type="CanvasLayer" parent="."]
 layer = 10
+
 
 [node name="Vignette" type="ColorRect" parent="FX"]
 material = SubResource("vigmat")
@@ -752,6 +869,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
