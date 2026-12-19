@@ -69,6 +69,8 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 
 ## Bölüm 4: fırtınalı çatılar (`scenes/level_04.tscn`)
 - **Fırtına** (`storm.gd`): şimşek çakınca başının üstü açık yaratık KATI ise erir, SIVI ise buharlaşır.
+  Vurunca `simsek_carpma_*` sesi çalar, müzik ve yağmur bir an kısılır (`ses.gd`).
+  Dallı yıldırım (`simsek.gd`) gökten yaratığa iner; siperdeyse onu koruyan tentenin üstüne düşer.
   Üstü kapalılık yukarı ışın atılarak bulunur (sundurma, su deposu, pano korur; ızgara korumaz).
 - Yağmur altında açıkta kalan sıvı kurumaz (katılaşmaz).
 - Şimşekten önce gök gürler (`city.gd`: `warn_time`, `strike_min/max`, `first_strike`): yer titrer,

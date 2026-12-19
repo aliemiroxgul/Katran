@@ -95,8 +95,8 @@ func _draw() -> void:
 	ciz_damla(self, Vector2(0, y), 10.0, _t + renk_no * 0.7, 1.0)   # ara sahnelerdeki gibi gökkuşağı
 
 ## Damla çizer: dışta yumuşak hale, içte dönen renk, üstte parlama. Ara sahne de kullanır.
-## no < 0: bütün renkler içinde döner (gökkuşağı damlası).
-static func ciz_damla(ci: CanvasItem, c: Vector2, r: float, t: float, a: float, no := -1) -> void:
+## no < 0: bütün renkler içinde döner (gökkuşağı damlası). hale = false: arayüzdeki küçük damlalar.
+static func ciz_damla(ci: CanvasItem, c: Vector2, r: float, t: float, a: float, no := -1, hale := true) -> void:
 	if r <= 0.1 or a <= 0.0:
 		return
 	var ana := renk(no) if no >= 0 else renk(int(t * 1.5))
@@ -104,7 +104,7 @@ static func ciz_damla(ci: CanvasItem, c: Vector2, r: float, t: float, a: float, 
 	var kar := fmod(t * 1.5, 1.0) if no < 0 else 0.5 + 0.5 * sin(t * 1.7)
 	var col := ana.lerp(sonraki, kar * (1.0 if no < 0 else 0.35))
 	# hale
-	for k in 4:
+	for k in 4 if hale else 0:
 		Ciz.daire(ci, c, r * (1.4 + k * 0.6), Color(col, 0.035 * a))
 	# damla şekli: altta yuvarlak, üstte sivri
 	var pts := PackedVector2Array()

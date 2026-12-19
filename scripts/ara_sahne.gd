@@ -196,6 +196,8 @@ func _panel_ekle(v: Dictionary) -> void:
 		tr.texture = load(yol)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		# küçük karede tarama çizgileri kırışmasın (resimler mipmap'li)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		# kaplayarak sığdır; "hiza" resmin hangi kısmının kadrajda kalacağını seçer (0..1)
 		var ts0: Vector2 = tr.texture.get_size()
 		var k := maxf(r.size.x / ts0.x, r.size.y / ts0.y)
@@ -260,7 +262,7 @@ func _panel_guncelle(pn: Dictionary) -> void:
 	# yavaş kamera kayması (Ken Burns)
 	var tr: TextureRect = pn["resim"]
 	if tr:
-		var k := 1.04 + 0.05 * clampf(t / 12.0, 0.0, 1.0)
+		var k := 1.0 + 0.04 * clampf(t / 12.0, 0.0, 1.0)   # az: büyütünce çizgi bulanır
 		tr.scale = Vector2.ONE * k
 	var m: ShaderMaterial = pn["mat"]
 	if m:
@@ -303,10 +305,31 @@ func _resimsiz_ciz(ust: Control, v: Dictionary, t: float) -> void:
 	ust.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.03, 0.035))
 	if v.get("renk", false):
 		# damla simgesi: oyundaki renk damlası
-		var c := Vector2(sz.x - 70.0, sz.y * 0.5)
-		RenkDamlasi.ciz_damla(ust, c, 20.0, t, 1.0)
+		var dik := sz.y > sz.x
+		_damla_ciz(ust, Vector2(sz.x * 0.5, sz.y * 0.62) if dik else Vector2(sz.x - 70.0, sz.y * 0.5), 46.0 if dik else 20.0, t)
 	elif v.has("img"):
 		ust.draw_string(Pal.font(400), Vector2(0, sz.y * 0.5), "[%s]" % v["img"], HORIZONTAL_ALIGNMENT_CENTER, sz.x, 16, Color(1, 1, 1, 0.25))
+
+## Öteki karelerdeki gibi mürekkep konturlu gökkuşağı damlası.
+func _damla_ciz(ci: Control, m: Vector2, r: float, t: float) -> void:
+	m.y += sin(t * 1.8) * r * 0.12
+	Simsek.isik(ci, m, Vector2(r, r) * 3.6, Color(1.0, 0.9, 0.82, 0.16 + 0.03 * sin(t * 2.6)))
+	var ic := PackedVector2Array()
+	var dis := PackedVector2Array()
+	var renk := PackedColorArray()
+	for i in 48:
+		var a := TAU * i / 48.0
+		var p := Vector2(sin(a) * r, -cos(a) * r)
+		if p.y < 0.0:
+			p = Vector2(p.x * pow(1.0 + p.y / r, 0.55), p.y * 2.1)
+		ic.append(m + p)
+		dis.append(m + p + p.normalized() * 3.0)
+		var u := (p.y / r + 2.1) / 3.1
+		renk.append(Color(1.0, 0.86, 0.45).lerp(Color(1.0, 0.48, 0.42), smoothstep(0.1, 0.5, u)).lerp(Color(0.62, 0.42, 0.95), smoothstep(0.45, 0.75, u)).lerp(Color(0.25, 0.78, 0.95), smoothstep(0.7, 1.0, u)))
+	ci.draw_colored_polygon(dis, MUREKKEP)
+	ci.draw_polygon(ic, renk)
+	Ciz.daire(ci, m + Vector2(-r * 0.35, r * 0.1), r * 0.2, Color(1, 1, 1, 0.95))
+	Ciz.yay(ci, m, r * 0.72, 0.3, 1.5, 12, Color(1, 1, 1, 0.75), maxf(1.5, r * 0.1))
 
 func _sar(metin: String, font: Font, boy: int, gen: float) -> PackedStringArray:
 	var r := PackedStringArray()
@@ -326,7 +349,7 @@ func _kutu_ciz(ust: Control, metin: String, oran: float, alt: bool) -> void:
 	var sz := ust.size
 	var font := Pal.font(600)
 	var boy := 19 if sz.x > 500 else 17
-	var gen := minf(sz.x * 0.78, 760.0)
+	var gen := minf(sz.x * (0.78 if sz.x > 500 else 1.0) - (0.0 if sz.x > 500 else 28.0), 760.0)
 	var satirlar := _sar(metin, font, boy, gen - 28)
 	var w := 0.0
 	for s in satirlar:
@@ -410,7 +433,7 @@ func _draw() -> void:
 	var sz := size
 	draw_rect(Rect2(Vector2.ZERO, sz), KAGIT)
 	var font := Pal.font(400)
-	draw_string(font, Vector2(0, sz.y - 18), "Boşluk  devam      Esc  geç", HORIZONTAL_ALIGNMENT_RIGHT, sz.x - KENAR.x, 14, Color(0.8, 0.78, 0.72, 0.45))
+	Arayuz.ipuclari(self, Vector2(sz.x - KENAR.x, sz.y - 17), [["Boşluk", "devam"], ["Esc", "geç"]], 0.6, 13, 1.0)
 
 ## Sayfanın üstü: sayfa çevirme karartması, şalter flaşı, SON kartı.
 func _ust_ciz() -> void:

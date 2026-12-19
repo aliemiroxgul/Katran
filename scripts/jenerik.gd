@@ -26,7 +26,10 @@ const SATIRLAR := [
 	["ad", "bart"],
 	["ad", "IgnasD"],
 	["ad", "transitking"],
-	["not", "ve OpenGameArt topluluğu"],
+	["ad", "TSP-Talk"],
+	["ad", "csengeri"],
+	["ad", "Yoyodaman234"],
+	["not", "ve OpenGameArt, Freesound toplulukları"],
 	["bosluk", ""],
 	["grup", "Yazı tipi"],
 	["ad", "Inter"],
@@ -102,4 +105,4 @@ func _draw() -> void:
 		var a := smoothstep(0.0, 0.14, y / sz.y) * (1.0 - smoothstep(0.84, 0.98, y / sz.y))
 		var f := Pal.font(700 if tur in ["baslik", "ad"] else (600 if tur == "grup" else 400), 3 if tur == "grup" else 0)
 		draw_string(f, Vector2(0, y), s[1], HORIZONTAL_ALIGNMENT_CENTER, sz.x, BOY[tur], Pal.g({"baslik": 1.5, "grup": 0.6, "ad": 1.15}.get(tur, 0.75), a))
-	draw_string(Pal.font(400), Vector2(0, sz.y - 22), "Boşluk  hızlandır      Esc  menü", HORIZONTAL_ALIGNMENT_RIGHT, sz.x - 34, 14, Pal.g(0.5))
+	Arayuz.ipuclari(self, Vector2(sz.x - 34, sz.y - 24), [["Boşluk", "hızlandır"], ["Esc", "menü"]], 0.6, 14, 1.0)

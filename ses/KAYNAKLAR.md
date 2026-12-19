@@ -21,6 +21,11 @@ Hepsi CC0 (kamu malı); isim vermek zorunlu değil, yine de teşekkür:
 | Buzz Grid Sounds | — | https://opengameart.org/content/buzz-grid-sounds |
 | Ice spells (coldsnap: Ak donma) | bart | https://opengameart.org/content/ice-spells |
 | Ice breaking/shattering (Ak adımındaki kırağı) | IgnasD | https://opengameart.org/content/ice-breakingshattering |
+| Extreme Thunder Impact, Munich (844420) | TSP-Talk | https://freesound.org/people/TSP-Talk/sounds/844420/ |
+| Close lightning strike 2018 07 07 (434359) | csengeri | https://freesound.org/people/csengeri/sounds/434359/ |
+| Thunder (253953) | Yoyodaman234 | https://freesound.org/people/Yoyodaman234/sounds/253953/ |
+
+`simsek_carpma_*` (yakına düşen yıldırım) son üç kaydın katmanlanmasıdır: `sanat/araclar/yildirim_ses.gd`.
 
 Müzikler (`ses/muzik`) sentezdir: `python sanat/araclar/ses_uret.py`.
 Bütün efektler, döngüler ve ortam sesleri gerçek kayıttır (sentez yok):

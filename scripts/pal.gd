@@ -20,6 +20,8 @@ static var _cache := {}
 
 ## Kamera sarsıntısı (piksel). Tren, pres gibi kaynaklar yükseltir; yaratığın kamerası okur ve söndürür.
 static var shake := 0.0
+## Yalnız görüntü: yıldırım çarpması gibi kısa darbe. shakein aksine tavandan toz döktürmez.
+static var darbe := 0.0
 ## Zıt kural (önsöz, Ak): ışık ısıtır/korur, karanlık dondurur. Sahne değişince kapanır (Oyun).
 static var ters := false
 
