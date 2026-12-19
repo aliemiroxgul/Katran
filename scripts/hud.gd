@@ -124,7 +124,7 @@ func _draw() -> void:
 			_draw_damla(f_orta)
 	if _kontrol_a > 0.01 and not sus:
 		var kontrol := "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön"
-		if _boss:
+		if _boss or (Oyun.cephane > 0 and not Pal.ters):
 			kontrol += "      F  damla fırlat"
 		elif _player and _player.gaz_kontrol:
 			kontrol += "      W S  gazken yüksel, alçal"

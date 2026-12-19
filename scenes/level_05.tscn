@@ -25,6 +25,8 @@
 [ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 
+[ext_resource type="Script" path="res://scripts/fenerci.gd" id="fenerci"]
+[ext_resource type="Script" path="res://scripts/ampul_guve.gd" id="ampul_guve"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -851,6 +853,14 @@ renk_no = 2
 script = ExtResource("renk_damla")
 position = Vector2(5470, -710)
 renk_no = 3
+
+[node name="AmpulGuve1" type="Node2D" parent="World"]
+script = ExtResource("ampul_guve")
+position = Vector2(3860, -150)
+
+[node name="AmpulGuve2" type="Node2D" parent="World"]
+script = ExtResource("ampul_guve")
+position = Vector2(5200, -1290)
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

@@ -45,24 +45,14 @@ var _fon: CanvasLayer
 var _dalga: Control
 var _dalga_t := -1.0
 var _ak: Sprite2D
+var _ak_olcek := 1.0
+var _hazir: Dictionary = {}   # elde bekleyen atış: {t, birak, hedef, no}
 
 func _ready() -> void:
 	add_to_group("boss")
 	z_index = 1
-	if not InputMap.has_action("firlat"):
-		InputMap.add_action("firlat")
-		for k in [KEY_F, KEY_J]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = k
-			InputMap.action_add_event("firlat", ev)
-		var mb := InputEventMouseButton.new()
-		mb.button_index = MOUSE_BUTTON_LEFT
-		InputMap.action_add_event("firlat", mb)
-		for jb in [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER]:
-			var je := InputEventJoypadButton.new()
-			je.button_index = jb
-			je.device = -1
-			InputMap.action_add_event("firlat", je)
+	BoyaAtici.girdi_kur()
+
 	for i in depo_x.size():
 		_depolar.append({"x": depo_x[i], "can": depo_can, "renk": RENK[i % RENK.size()], "sarsinti": 0.0, "kirildi_t": -1.0})
 	# Ak: Katran'ın karesi, negatif shader'la (önsözdeki Ak ile aynı)
@@ -71,6 +61,7 @@ func _ready() -> void:
 	if tx:
 		_ak.texture = tx
 		_ak.scale = Vector2.ONE * (78.0 / tx.get_height())
+		_ak_olcek = 78.0 / tx.get_height() / float(Creature.ART_SCALE["bekleme"])
 		_ak.offset = Vector2(0, -tx.get_height() * 0.5)
 		_ak.flip_h = true
 		var m := ShaderMaterial.new()
@@ -112,6 +103,13 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 	if _bitti < 0.0 and _player and Input.is_action_just_pressed("firlat"):
 		_firlat()
+	if not _hazir.is_empty():
+		_hazir["t"] += delta
+		if _player == null or _player.form != Creature.Form.SOLID or _bitti >= 0.0:
+			_hazir = {}
+			Oyun.damla_ekle(1)
+		elif _hazir["t"] >= _hazir["birak"]:
+			_birak()
 	_mermi_guncelle(delta)
 	_yedek(delta)
 	for d in _depolar:
@@ -130,6 +128,7 @@ func _process(delta: float) -> void:
 			_ak.flip_h = _player.global_position.x < global_position.x + ak_yeri.x
 		if _bitti >= 0.0:
 			_ak.modulate.a = maxf(0.0, 1.0 - _bitti * 0.6)
+		_ak_kare()
 	if _bitti >= 0.0:
 		_bitti += delta
 		_dalga_t = _bitti
@@ -146,8 +145,24 @@ func _process(delta: float) -> void:
 	_dalga.queue_redraw()
 	queue_redraw()
 
+## Ak'ın karesi: boşta nefes alır (bekleme), depo vurulunca irkilir, makine patlarken siner.
+func _ak_kare() -> void:
+	var ad := "bekleme_%d" % (int(_t * 4.0) % 6)
+	if _bitti >= 0.0:
+		ad = "irkilme_3"
+	elif _ak_sars > 0.12:
+		ad = "irkilme_%d" % (2 if _ak_sars > 0.7 else (3 if _ak_sars > 0.4 else 1))
+	var tx := Pal.tex("kare/" + ad)
+	if tx == null or tx == _ak.texture:
+		return
+	_ak.texture = tx
+	_ak.scale = Vector2.ONE * _ak_olcek * float(Creature.ART_SCALE[ad.get_slice("_", 0)])
+	_ak.offset = Vector2(0, -tx.get_height() * 0.5)
+
 func _firlat() -> void:
 	var p := _player
+	if not _hazir.is_empty():
+		return
 	if p.form != Creature.Form.SOLID or p.kilitli or p.finished:
 		if p.form != Creature.Form.SOLID:
 			Hud.uyar("ÖNCE KATILAŞ", 1.0)
@@ -167,14 +182,24 @@ func _firlat() -> void:
 	if hedef.is_empty():
 		return
 	Oyun.cephane -= 1
-	var bas := p.global_position + Vector2(p.facing * 10.0, -40.0)
+	var dx := _depo_merkez(hedef).x - p.global_position.x
+	p.facing = signf(dx) if absf(dx) > 2.0 else p.facing
+	# damla, yukarı lob animasyonunun bırakma karesinde elden çıkar
+	_hazir = {"t": 0.0, "birak": p.play_throw(true), "hedef": hedef, "no": randi() % RenkDamlasi.RENKLER.size()}
+
+func _birak() -> void:
+	var p := _player
+	var hedef: Dictionary = _hazir["hedef"]
+	if hedef["can"] <= 0:
+		for d in _depolar:
+			if d["can"] > 0:
+				hedef = d
+				break
+	var bas := BoyaAtici.el_noktasi(p, true)
 	var son := _depo_merkez(hedef) + Vector2(randf_range(-6, 6), randf_range(-10, 10))
-	var g := Vector2(0, 900.0)
 	var sure := clampf(bas.distance_to(son) / 760.0, 0.45, 1.15)
-	var v := (son - bas - 0.5 * g * sure * sure) / sure
-	_mermiler.append({"p": bas, "v": v, "renk": RenkDamlasi.renk(randi() % 6), "t": 0.0})
-	p.facing = signf(son.x - p.global_position.x) if absf(son.x - p.global_position.x) > 2.0 else p.facing
-	p.play_pull()
+	_mermiler.append({"p": bas, "v": BoyaAtici.yay_hizi(bas, son, sure), "renk": RenkDamlasi.renk(_hazir["no"]), "no": _hazir["no"], "t": 0.0, "iz": PackedVector2Array()})
+	_hazir = {}
 	Ses.cal("zipla", bas, -4.0, 0.2)
 
 func _mermi_guncelle(delta: float) -> void:
@@ -185,6 +210,11 @@ func _mermi_guncelle(delta: float) -> void:
 		m["v"] = m["v"] + Vector2(0, 900.0 * delta)
 		m["p"] = once + m["v"] * delta
 		m["t"] += delta
+		var iz: PackedVector2Array = m["iz"]
+		iz.append(m["p"])
+		if iz.size() > 7:
+			iz.remove_at(0)
+		m["iz"] = iz
 		var vurdu := false
 		for d in _depolar:
 			if d["can"] > 0 and _depo_rect(d).grow(10.0).has_point(to_local(m["p"])):
@@ -292,8 +322,18 @@ func _draw() -> void:
 	_govde_ciz()
 	for d in _depolar:
 		_depo_ciz(d)
+	if not _hazir.is_empty() and _player:
+		var u: float = clampf(_hazir["t"] / maxf(_hazir["birak"], 0.01), 0.0, 1.0)
+		RenkDamlasi.ciz_damla(self, to_local(BoyaAtici.el_konum(_player, true, u)), 6.0 + 2.0 * u, _t * 3.0, 1.0, _hazir["no"])
 	for m in _mermiler:
-		RenkDamlasi.ciz_damla(self, to_local(m["p"]), 8.0, _t * 3.0, 1.0, -1)
+		var iz: PackedVector2Array = m["iz"]
+		for i in iz.size():
+			var k := float(i + 1) / iz.size()
+			Ciz.daire(self, to_local(iz[i]), 2.0 + 4.5 * k, Color(m["renk"] * 0.8, 0.12 + 0.3 * k))
+		var mv: Vector2 = m["v"]
+		draw_set_transform(to_local(m["p"]), mv.angle(), Vector2(1.0 + clampf(mv.length() / 1400.0, 0.0, 0.5), 0.85))
+		RenkDamlasi.ciz_damla(self, Vector2.ZERO, 8.0, _t * 3.0, 1.0, m["no"])
+		draw_set_transform(Vector2.ZERO)
 	for s in _sicrama:
 		Ciz.daire(self, to_local(s["p"]), 2.5 * clampf(s["l"] * 2.0, 0.2, 1.0), Color(s["renk"], clampf(s["l"] * 2.0, 0.0, 1.0)))
 	# Ak'ın lafı
