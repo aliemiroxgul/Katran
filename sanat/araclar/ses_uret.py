@@ -380,7 +380,7 @@ def kaydet(ad, x, klasor, q=5):
 
 def hepsi(sec=None):
     isler = {
-        "menu": lambda: kaydet("menu", p_menu(), MUZIK),
+        "menu": lambda: kaydet("menu", __import__("beste_menu").p_menu(), MUZIK),   # eski p_menu yerine "Renk Kutusu" valsi
         "level_01": lambda: kaydet("level_01", p_bolum1(), MUZIK),
         "level_02": lambda: kaydet("level_02", p_bolum2(), MUZIK),
         "level_03": lambda: kaydet("level_03", p_bolum3(), MUZIK),
