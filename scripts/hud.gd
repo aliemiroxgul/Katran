@@ -33,6 +33,8 @@ var _heat_vis := 0.0
 var _liq_a := 0.0
 var _shot_at := 2.0
 var _kontrol_a := 1.0
+var _damla_eski := -1
+var _damla_nabiz := 0.0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -88,6 +90,8 @@ func _draw() -> void:
 	var sus: bool = _player != null and _player.kilitli
 	if _player and _done_t < 0.0 and not sus:
 		_draw_hal(f_orta, f_ince)
+		if not Pal.ters:
+			_draw_damla(f_orta)
 	if _kontrol_a > 0.01 and not sus:
 		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 17, Pal.g(1.0, _kontrol_a))
 
@@ -170,3 +174,18 @@ func _draw_ak(f_orta: Font, f_ince: Font) -> void:
 	var oran := 1.0 - _heat_vis
 	if oran > 0.002:
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * oran, bar.size.y)), Pal.g(0.8 + oran * 0.9))
+
+## Sağ üst: elde kaç renk damlası var. Yeni damla gelince bir an büyür.
+func _draw_damla(f: Font) -> void:
+	var n := Oyun.cephane
+	if n != _damla_eski:
+		if _damla_eski >= 0 and n > _damla_eski:
+			_damla_nabiz = 1.0
+		_damla_eski = n
+	_damla_nabiz = move_toward(_damla_nabiz, 0.0, get_process_delta_time() * 1.8)
+	if n <= 0 and _damla_nabiz <= 0.0:
+		return
+	var sz := size
+	var c := Vector2(sz.x - 92, 40)
+	RenkDamlasi.ciz_damla(self, c, 9.0 * (1.0 + 0.5 * _damla_nabiz), _t, 1.0)
+	_yazi(f, c + Vector2(20, 8), "× %d" % n, 22, Pal.g(1.3 + _damla_nabiz))

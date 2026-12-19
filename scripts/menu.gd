@@ -60,7 +60,8 @@ func _sec(i: int) -> void:
 				"devam":
 					_basla(Oyun.bolumler()[clampi(Oyun.son_oynanan(), 0, Oyun.bolumler().size() - 1)])
 				"yeni":
-					_basla(Oyun.bolumler()[0])
+					Oyun.damlalari_sifirla()
+					_basla(Oyun.ilk_bolum(), true)
 				"bolum":
 					_bolumler_sayfa()
 				"ayar":
@@ -87,9 +88,9 @@ func _geri() -> void:
 	elif _sayfa == "ayar":
 		_ana(3 if Oyun.en_son() + Oyun.son_oynanan() > 0 else 2)
 
-func _basla(yol: String) -> void:
+func _basla(yol: String, hikaye := false) -> void:
 	_liste.aktif = false
-	Oyun.git(yol, 1.4)
+	Oyun.git(yol, 1.4, hikaye)
 
 func _process(delta: float) -> void:
 	_t += delta

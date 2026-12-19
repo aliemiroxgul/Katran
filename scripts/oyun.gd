@@ -51,6 +51,7 @@ func _process(_delta: float) -> void:
 		City.flash = 0.0   # şimşek parlaması/uyarısı statik: şimşeksiz sahneye taşınmasın
 		City.warn = 0.0
 		Pal.ters = bool(s.get_meta("ters_baslar", false))   # zıt kural (Ak) yalnız onu açan sahnede
+		cephane = damla_sayisi()
 		var i := bolumler().find(s.scene_file_path)
 		if i >= 0:
 			_ayar_yaz("ilerleme", "en_son", maxi(int(_ayar_oku("ilerleme", "en_son", 0)), i))
@@ -99,8 +100,17 @@ static func en_son() -> int:
 static func son_oynanan() -> int:
 	return int(_ayar_oku("ilerleme", "son_oynanan", 0))
 
-## Kararıp sahne değiştirir.
-static func git(yol: String, sure := 0.6) -> void:
+## Kararıp sahne değiştirir. hikaye = true ise ve hedef bölümün önünde bir ara sahne varsa önce o oynar
+## (aynı bölümü yeniden başlatmak oynatmaz). Menüden "Devam" / "Bölümler" girişi hikaye = false verir.
+static func git(yol: String, sure := 0.6, hikaye := true) -> void:
+	if hikaye:
+		var id := Hikaye.once(yol)
+		var tree := Engine.get_main_loop() as SceneTree
+		var simdi := tree.current_scene.scene_file_path if tree and tree.current_scene else ""
+		if id != "" and simdi != yol and Hikaye.hazir(id):
+			Hikaye.bekleyen = id
+			Hikaye.sonra = yol
+			yol = Hikaye.SAHNE
 	if _i == null:
 		Engine.get_main_loop().change_scene_to_file(yol)
 		return
@@ -166,10 +176,51 @@ static func _kayit_tasi() -> void:
 	c.set_value("ilerleme", "surum", 2)
 	c.save(AYAR)
 
-## Menüde görünen bölüm adı: level_00 ÖNSÖZ, diğerleri dosya numarası.
+## Menüde görünen bölüm adı: level_00 ÖNSÖZ, level_06 FİNAL (makine), diğerleri dosya numarası.
 static func bolum_adi(yol: String) -> String:
 	var no := int(yol.get_file().substr(6, 2))
-	return "ÖNSÖZ" if no == 0 else "BÖLÜM %d" % no
+	if no == 0:
+		return "ÖNSÖZ · YANSIMA"
+	return "FİNAL · MAKİNE" if no == 6 else "BÖLÜM %d" % no
+
+# ------------------------------------------------------------------ renk damlaları
+
+## Elde (bu sahnede fırlatılabilir) damla sayısı. Sahneye girerken toplanan toplamla dolar.
+static var cephane := 0
+
+## Toplanmış damlaların toplamı (kayıttan).
+static func damla_sayisi() -> int:
+	var c := _cfg()
+	return c.get_section_keys("damla").size() if c.has_section("damla") else 0
+
+static func damla_alindi_mi(anahtar: String) -> bool:
+	return _cfg().has_section_key("damla", anahtar)
+
+static func damla_al(anahtar: String) -> void:
+	if not damla_alindi_mi(anahtar):
+		_ayar_yaz("damla", anahtar, true)
+	cephane += 1
+
+## Kayda yazılmayan damla (finaldeki yenilenenler).
+static func damla_ekle(n: int) -> void:
+	cephane += n
+
+## Yeni Oyun: toplanan damlalar sıfırlanır.
+static func damlalari_sifirla() -> void:
+	var c := _cfg()
+	if c.has_section("damla"):
+		c.erase_section("damla")
+		c.save(AYAR)
+	cephane = 0
+
+## Yeni Oyun'un başladığı bölüm: hikâye Bölüm 1'den, giriş ara sahnesiyle başlar.
+## Önsöz (Ak'la oynanan Yansıma) menüde ayrı bölüm olarak durur.
+static func ilk_bolum() -> String:
+	var bl := bolumler()
+	for y in bl:
+		if y.get_file() == "level_01.tscn":
+			return y
+	return bl[0]
 
 static func _ayar_oku(bol: String, ad: String, vars):
 	return _cfg().get_value(bol, ad, vars)
