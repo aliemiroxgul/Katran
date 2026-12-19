@@ -43,6 +43,14 @@ const MASK_LIQUID := 1
 var in_pipe := false
 ## Isıtıcı / buhar menfezi üstünde (her fizik adımında yeniden işaretlenir).
 var in_heater := false
+## Sıcak odada (SicakOda her kare işaretler): katı kendiliğinden erir, sıvı beklemekle katılaşamaz.
+var sicak_oda := false
+## Son karede sıcak odada mıydı (ekran yazıları için; sicak_oda her kare sıfırlanır).
+var sicakta := false
+## Soğutucudan kalan serinlik (sn): bu sürede sıcak oda katıyı eritemez.
+var serin := 0.0
+## Sıcak odada katının erime süresi (serinlik bitince).
+const ODA_ERIME := 1.4
 
 var form := Form.SOLID
 var heat := 0.0
@@ -251,6 +259,8 @@ func _physics_process(delta: float) -> void:
 	in_light = _check_light()
 	_update_heat(delta)
 	in_heater = false
+	sicakta = sicak_oda
+	sicak_oda = false
 
 	var dir := 0.0 if (finished or kilitli or _don_t > 0.0) else Input.get_axis("move_left", "move_right")
 	if _demo:
@@ -385,9 +395,12 @@ func _update_heat(delta: float) -> void:
 	if Pal.ters:
 		_update_ak(delta)
 		return
+	serin = maxf(0.0, serin - delta)
 	if form == Form.SOLID:
 		if in_light or in_heater:
 			heat = minf(1.0, heat + delta * maxf(light_burn, 1.8 if in_heater else 0.0) / melt_time)
+		elif sicak_oda and serin <= 0.0:
+			heat = minf(1.0, heat + delta / ODA_ERIME)   # oda sıcağı: soğutucu olmadan katı kalınmaz
 		else:
 			heat = maxf(0.0, heat - delta / cool_time)
 		if heat >= 1.0:
@@ -399,6 +412,9 @@ func _update_heat(delta: float) -> void:
 			if vapor >= 1.0:
 				_to_gas()
 				return
+		elif sicak_oda:
+			liquid_left = liquid_duration   # oda sıcağında beklemek işe yaramaz: soğutucu gerek
+			vapor = maxf(0.0, vapor - delta / cool_time)
 		else:
 			liquid_left -= delta
 			vapor = maxf(0.0, vapor - delta / cool_time)
@@ -531,6 +547,22 @@ func force_solid() -> void:
 		_condense()
 	else:
 		_try_solid()
+
+## Soğutucu: hangi hâlde olursa olsun katılaştırır ve bir süre sıcak odaya karşı korur.
+## Katılaşacak yer yoksa false döner.
+func sogut(sure: float) -> bool:
+	if finished or in_pipe or Pal.ters:
+		return false
+	if form == Form.GAS:
+		_condense()
+	if form == Form.LIQUID:
+		_try_solid()
+	if form != Form.SOLID:
+		return false
+	heat = 0.0
+	vapor = 0.0
+	serin = maxf(serin, sure)
+	return true
 
 ## Yüksek voltaj: yalnız sıvıyı çarpar (katı yalıtkan, gaz üstünden süzülür).
 func trigger_electric_shock() -> void:
@@ -669,6 +701,7 @@ func respawn() -> void:
 	in_pipe = false
 	in_heater = false
 	get_tree().call_group("heavy_crates", "reset_to_start")
+	serin = 0.0
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
 	_toplanma.clear()

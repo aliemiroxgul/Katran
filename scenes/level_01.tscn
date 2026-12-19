@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://scripts/birikinti.gd" id="birikinti"]
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 
+[ext_resource type="Script" path="res://scripts/sicak_oda.gd" id="sicak"]
+[ext_resource type="Script" path="res://scripts/sogutucu.gd" id="sogut"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -619,6 +621,36 @@ renk_no = 3
 script = ExtResource("renk_damla")
 position = Vector2(3800, 470)
 renk_no = 4
+
+[node name="SicakOda1" type="Area2D" parent="World"]
+script = ExtResource("sicak")
+position = Vector2(2075, 480)
+size = Vector2(430, 440)
+
+[node name="Sogutucu1" type="Area2D" parent="World"]
+script = ExtResource("sogut")
+position = Vector2(2185, 480)
+yukseklik = 140.0
+
+[node name="SicakOda2" type="Area2D" parent="World"]
+script = ExtResource("sicak")
+position = Vector2(3948, 480)
+size = Vector2(255, 440)
+
+[node name="Sogutucu2" type="Area2D" parent="World"]
+script = ExtResource("sogut")
+position = Vector2(4044, 480)
+yukseklik = 140.0
+
+[node name="SicakOda3" type="Area2D" parent="World"]
+script = ExtResource("sicak")
+position = Vector2(4670, 480)
+size = Vector2(170, 440)
+
+[node name="Sogutucu3" type="Area2D" parent="World"]
+script = ExtResource("sogut")
+position = Vector2(4722, 480)
+yukseklik = 150.0
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
