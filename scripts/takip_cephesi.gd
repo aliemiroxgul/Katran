@@ -11,6 +11,8 @@ class_name TakipCephesi
 @export_enum("Su", "Firtina") var tur := 0
 @export var hazir := false
 @export var tetik_x := 200.0
+## Yalnız bu genişlikteki şeritte başlar (ileride doğan oyuncuyu arkadan yakalamasın).
+@export var tetik_gen := 400.0
 @export var son_x := 1500.0
 @export var hiz := 120.0
 @export var gecikme := 1.0
@@ -64,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	_son_yer = _pl.global_position
 	match _durum:
 		0:
-			if hazir and lp.x > tetik_x and lp.y > -boy and lp.y < derin + 40.0:
+			if hazir and lp.x > tetik_x and lp.x < tetik_x + tetik_gen and lp.y > -boy and lp.y < derin + 40.0:
 				_durum = 1
 				_d = 0.0
 				Hud.uyar(uyari, 1.6)

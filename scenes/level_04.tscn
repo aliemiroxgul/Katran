@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
 [ext_resource type="Script" path="res://scripts/ucusan.gd" id="ucusan"]
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
+[ext_resource type="Script" path="res://scripts/takip_cephesi.gd" id="takip"]
+[ext_resource type="Script" path="res://scripts/ruzgar.gd" id="ruzgar"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -46,7 +48,7 @@ scroll_scale = Vector2(0.2, 1.0)
 script = ExtResource("city")
 seed_value = 5
 x_from = -1600.0
-x_to = 5700
+x_to = 9300
 h_min = 300.0
 h_max = 620.0
 shade = 0.04
@@ -74,7 +76,7 @@ painted_fade = 0.3
 react_to_lightning = true
 seed_value = 9
 x_from = -900.0
-x_to = 6100
+x_to = 9700
 h_min = 150.0
 h_max = 360.0
 shade = 0.075
@@ -97,7 +99,7 @@ z_index = -14
 
 [node name="RainFar" type="Node2D" parent="."]
 script = ExtResource("rain")
-area = Rect2(-400, -1400, 6300, 1800)
+area = Rect2(-400, -1400, 9900, 1800)
 density = 0.3
 column = 6.0
 speed = 950.0
@@ -327,13 +329,13 @@ text = "Pano altı güvenli\nAmpule dikkat"
 [node name="B4Roof" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4540, -140.0)
-size = Vector2(900.0, 24.0)
+size = Vector2(720, 24.0)
 style = 0
 
 [node name="B4" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(4540, -116.0)
-size = Vector2(900.0, 1440.0)
+size = Vector2(720, 1440.0)
 style = 1
 
 [node name="Canopy5" type="StaticBody2D" parent="World"]
@@ -390,25 +392,25 @@ shade = 0.8
 
 [node name="Tank2" type="Node2D" parent="World"]
 script = ExtResource("decor")
-position = Vector2(5350, -140.0)
+position = Vector2(8950, -140.0)
 art = "kare/su_deposu"
 width = 110.0
 shade = 0.8
 
 [node name="WallR" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
-position = Vector2(5440, -1400.0)
+position = Vector2(9040, -1400.0)
 size = Vector2(60.0, 2800.0)
 style = 1
 
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(5280, -420.0)
+position = Vector2(8880, -420.0)
 text = "Çıkış"
 
 [node name="MoonBeam" type="Node2D" parent="World"]
 script = ExtResource("lamp")
-position = Vector2(5300, -900.0)
+position = Vector2(8900, -900.0)
 length = 780.0
 spread_deg = 4.0
 fixture = 2
@@ -441,7 +443,7 @@ scan_deg = 22.0
 
 [node name="Exit" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(5300, -140.0)
+position = Vector2(8900, -140.0)
 kind = 1
 size = Vector2(100.0, 90.0)
 next_scene = "res://scenes/level_05.tscn"
@@ -465,11 +467,11 @@ position = Vector2(4600, -140.0)
 
 [node name="Storm" type="Node2D" parent="."]
 script = ExtResource("storm")
-area = Rect2(-40, -1400, 5500, 1500)
+area = Rect2(-40, -1400, 5300, 1500)
 
 [node name="Rain" type="Node2D" parent="."]
 script = ExtResource("rain")
-area = Rect2(-400, -1400, 6300, 1500)
+area = Rect2(-400, -1400, 9900, 1500)
 ground_y = 0.0
 density = 0.42
 splashes = false
@@ -480,7 +482,7 @@ puddles = PackedVector2Array()
 [node name="RoofMist" type="Node2D" parent="."]
 script = ExtResource("fog")
 position = Vector2(-40.0, -70.0)
-size = Vector2(5500, 80.0)
+size = Vector2(9100, 80.0)
 density = 0.16
 value = 0.55
 noise_scale = 0.005
@@ -666,6 +668,185 @@ script = ExtResource("renk_damla")
 position = Vector2(4750, -150)
 renk_no = 5
 
+[node name="CpW" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(4990, -140)
+
+[node name="RuzgarLamba" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(5170, -430)
+length = 320
+spread_deg = 42
+fixture = 0
+post_base = Vector2(-36, 290)
+burn = 1.6
+
+[node name="Ruzgar1" type="Node2D" parent="World"]
+script = ExtResource("ruzgar")
+position = Vector2(5260, -760)
+size = Vector2(440, 640)
+kuvvet = Vector2(320, 50)
+
+[node name="B7" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5700, -176)
+size = Vector2(700, 1500)
+style = 1
+
+[node name="B7Roof" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5700, -200)
+size = Vector2(700, 24)
+style = 0
+
+[node name="CpX" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(5745, -200)
+
+[node name="Firtina1" type="Node2D" parent="World"]
+script = ExtResource("takip")
+position = Vector2(5700, -200)
+tur = 1
+hazir = true
+tetik_x = 90.0
+tetik_gen = 300.0
+son_x = 1800.0
+hiz = 150.0
+gecikme = 1.0
+boy = 900.0
+derin = 260.0
+uyari = "FIRTINA YAKLAŞIYOR · KOŞ!"
+
+[node name="Canopy11" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5950, -300)
+size = Vector2(120, 10)
+style = 8
+
+[node name="Baca0" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6200, -260)
+size = Vector2(40, 60)
+style = 1
+
+[node name="Plank3" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(6400, -200)
+size = Vector2(120, 14)
+style = 10
+delay = 0.6
+
+[node name="B8" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6520, -236)
+size = Vector2(680, 1500)
+style = 1
+
+[node name="B8Roof" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6520, -260)
+size = Vector2(680, 24)
+style = 0
+
+[node name="Canopy12" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6760, -360)
+size = Vector2(120, 10)
+style = 8
+
+[node name="Baca00" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7000, -320)
+size = Vector2(40, 60)
+style = 1
+
+[node name="B9" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7320, -176)
+size = Vector2(1540, 1500)
+style = 1
+
+[node name="B9Roof" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7320, -200)
+size = Vector2(1540, 24)
+style = 0
+
+[node name="CpY" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(7540, -200)
+
+[node name="Baca1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7705, -270)
+size = Vector2(40, 70)
+style = 1
+
+[node name="Baca3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8460, -270)
+size = Vector2(40, 70)
+style = 1
+
+[node name="Sundurma1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7560, -300)
+size = Vector2(110, 10)
+style = 8
+
+[node name="Sundurma2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7800, -300)
+size = Vector2(110, 10)
+style = 8
+
+[node name="Sundurma3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8050, -300)
+size = Vector2(110, 10)
+style = 8
+
+[node name="Sundurma4" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8300, -300)
+size = Vector2(110, 10)
+style = 8
+
+[node name="Sundurma5" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8560, -300)
+size = Vector2(110, 10)
+style = 8
+
+[node name="Baca2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8200, -270)
+size = Vector2(40, 70)
+style = 1
+
+[node name="Heli3" type="Node2D" parent="World"]
+script = ExtResource("gozcu")
+position = Vector2(8100, -600)
+length = 520.0
+patrol = Vector2(-220, 220)
+heli = true
+izle = true
+izle_sinir = Vector2(7600, 8780)
+patrol_speed = 95.0
+scan_deg = 34.0
+
+[node name="B10" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8860, -116)
+size = Vector2(180, 1500)
+style = 1
+
+[node name="B10Roof" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8860, -140)
+size = Vector2(180, 24)
+style = 0
+
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
 position = Vector2(220.0, 0.0)
@@ -678,7 +859,7 @@ position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 limit_left = -80
 limit_top = -640
-limit_right = 5500
+limit_right = 9100
 limit_bottom = 420
 
 

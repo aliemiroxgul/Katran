@@ -45,6 +45,8 @@ var in_pipe := false
 var in_heater := false
 ## Sıcak odada (SicakOda her kare işaretler): katı kendiliğinden erir, sıvı beklemekle katılaşamaz.
 var sicak_oda := false
+## Rüzgâr bölgesi (Ruzgar) her kare yazar: gaz tam, sıvı ve katı biraz sürüklenir.
+var ruzgar := Vector2.ZERO
 ## Son karede sıcak odada mıydı (ekran yazıları için; sicak_oda her kare sıfırlanır).
 var sicakta := false
 ## Döküm kalıbından kalan serinlik (sn): bu sürede sıcak oda katıyı eritemez.
@@ -266,7 +268,9 @@ func _physics_process(delta: float) -> void:
 	if _demo:
 		dir = 1.0
 	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else (speed_liquid if form == Form.LIQUID else speed_gas)
-	velocity.x = move_toward(velocity.x, dir * spd, accel * delta)
+	var ruz := ruzgar * (1.0 if form == Form.GAS else (0.35 if form == Form.LIQUID else 0.22))
+	ruzgar = Vector2.ZERO
+	velocity.x = move_toward(velocity.x, dir * spd + ruz.x, accel * delta)
 	if dir != 0.0:
 		if signf(dir) != facing and is_on_floor():
 			_sq_v += 1.2    # dönüşte gövde hafifçe basılır
@@ -274,7 +278,7 @@ func _physics_process(delta: float) -> void:
 
 	if form == Form.GAS:
 		# gaz: yerçekimi yok, yavaşça yükselir, hafifçe salınır
-		var vy_hedef := -gas_rise + sin(_t * 2.3) * 18.0
+		var vy_hedef := -gas_rise + sin(_t * 2.3) * 18.0 + ruz.y
 		if gaz_kontrol and not finished and not kilitli:
 			if Input.is_action_pressed("jump"):
 				vy_hedef = -220.0

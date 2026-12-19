@@ -19,6 +19,9 @@ class_name Gozcu
 ## Helikopter görünümü (daha büyük, pervaneli gövde).
 @export var heli := false
 @export var bob := 6.0
+## İzleyen helikopter: devriye merkezi oyuncunun üstünü izler (bu global x aralığında).
+@export var izle := false
+@export var izle_sinir := Vector2(0, 0)
 
 enum { DEVRIYE, KILIT, TAKIP, DONUS }
 var _durum := DEVRIYE
@@ -88,6 +91,9 @@ func _physics_process(delta: float) -> void:
 	match _durum:
 		DEVRIYE, DONUS:
 			melts = false
+			if izle and _pl and is_instance_valid(_pl):
+				var hx := clampf(_pl.global_position.x, izle_sinir.x, izle_sinir.y) - (global_position.x - position.x)
+				_home.x = move_toward(_home.x, hx, patrol_speed * 0.8 * delta)
 			var hedef_x := position.x + _yon * 400.0
 			if _durum == DONUS:
 				hedef_x = clampf(position.x, _home.x + patrol.x, _home.x + patrol.y)
