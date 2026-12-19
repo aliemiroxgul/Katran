@@ -102,9 +102,6 @@ func _notification(ne: int) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	var kol: bool = e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START
 	if kol or (e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_P)):
-		var p := get_tree().get_first_node_in_group("player")
-		if p and p.get("ascending"):
-			return   # çıkış yükselişinde menü açılmaz
 		if not _duraklat.visible and _oyunda():
 			_ac_duraklat()
 			get_viewport().set_input_as_handled()
@@ -113,9 +110,9 @@ func _oyunda() -> bool:
 	var s := get_tree().current_scene
 	if s == null or _gecis or not (s.scene_file_path.get_file().begins_with("level_") or s.scene_file_path.get_file().begins_with("ek_")):
 		return false
-	var p := get_tree().get_first_node_in_group("player")
-	# bölüm sonu kartında (finished) duraklatma açılabilir: ana menüye dönüş için
-	return not (p and (p.get("ascending") or (p.get("kilitli") and not p.get("finished"))))
+	# bölüm sonu yükselişinde, final şalterinde ve bölüm sonu kartında da duraklatma açılır
+	# (sayaçlar duraklatmada işlemez; oyuncu kilitliyken "son noktaya dön" zaten bir şey yapmaz)
+	return true
 
 # ------------------------------------------------------------------ statik arayüz
 

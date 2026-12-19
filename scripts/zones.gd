@@ -257,7 +257,16 @@ func _on_enter(b: Node) -> void:
 		if beam and beam.has_method("hold_on"):
 			beam.hold_on()
 		b.ascend(beam.global_position.x if beam else global_position.x)
-		# duraklatılınca sayaç da durur (false: duraklatmada işlemez)
-		await get_tree().create_timer(transition_time, false).timeout
+		# Boşluk / Enter / E ile geçilebilir; duraklatılınca (Esc) sayaç da durur
+		var gecen := 0.0
+		while gecen < transition_time:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+			if get_tree().paused:
+				continue
+			gecen += get_process_delta_time()
+			if gecen > 0.4 and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("interact")):
+				break
 		if is_inside_tree():
 			Oyun.git(next_scene, 0.8)
