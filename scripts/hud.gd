@@ -200,7 +200,7 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * oran, bar.size.y)), Pal.g(0.8 + oran * 0.9))
 	if p.serin > 0.0 and not liq and not gas:
 		var sb := Rect2(bar.position + Vector2(0, 9), Vector2(bar.size.x * clampf(p.serin / 4.0, 0.0, 1.0), 3))
-		draw_rect(sb, Color(0.75, 0.92, 1.2, 0.9))
+		draw_rect(sb, Pal.g(1.1, 0.9))
 	# kısa, ne olduğunu söyleyen tek satır
 	var not_ := ""
 	var vurgu := false
@@ -211,7 +211,7 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 			not_ = "Buharlaşıyorsun"
 			vurgu = true
 		elif p.sicakta:
-			not_ = "Oda çok sıcak: soğutucuya git"
+			not_ = "Oda çok sıcak: kalıba gir"
 			vurgu = true
 		else:
 			not_ = "Katılaşmana  %.1f sn" % maxf(p.liquid_left, 0.0)
@@ -219,7 +219,7 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 		not_ = "Işıktasın, eriyorsun"
 		vurgu = true
 	elif p.serin > 0.0 and p.sicakta:
-		not_ = "Serinlik  %.1f sn" % p.serin
+		not_ = "Döküm soğuyor  %.1f sn" % p.serin
 	elif p.sicakta:
 		not_ = "Oda çok sıcak, eriyorsun"
 		vurgu = true

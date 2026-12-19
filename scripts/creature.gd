@@ -47,7 +47,7 @@ var in_heater := false
 var sicak_oda := false
 ## Son karede sıcak odada mıydı (ekran yazıları için; sicak_oda her kare sıfırlanır).
 var sicakta := false
-## Soğutucudan kalan serinlik (sn): bu sürede sıcak oda katıyı eritemez.
+## Döküm kalıbından kalan serinlik (sn): bu sürede sıcak oda katıyı eritemez.
 var serin := 0.0
 ## Sıcak odada katının erime süresi (serinlik bitince).
 const ODA_ERIME := 1.4
@@ -548,7 +548,7 @@ func force_solid() -> void:
 	else:
 		_try_solid()
 
-## Soğutucu: hangi hâlde olursa olsun katılaştırır ve bir süre sıcak odaya karşı korur.
+## Döküm kalıbı: hangi hâlde olursa olsun katılaştırır ve bir süre sıcak odaya karşı korur.
 ## Katılaşacak yer yoksa false döner.
 func sogut(sure: float) -> bool:
 	if finished or in_pipe or Pal.ters:

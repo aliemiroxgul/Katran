@@ -1,8 +1,9 @@
 @tool
 extends Area2D
 class_name SicakOda
-## Sıcak oda: içinde katı kendiliğinden erir, sıvı beklemekle katılaşamaz. Katı kalmak gereken yerlere
-## (kol, plaka, kasa) konur; çıkış yolu yakındaki Sogutucu. Konum = zeminin ortası, alan yukarı uzanır.
+## Sıcak oda: tavandaki borulardan kızgın buhar fışkırır; içinde katı kendiliğinden erir, sıvı beklemekle
+## katılaşamaz. Katı kalmak gereken yerlere (kol, şalter) konur; çıkış yolu yakındaki döküm kalıbı (Kalip).
+## Konum = zeminin ortası, alan yukarı uzanır. Renksiz: sıcaklık beyaz buhar ve titreşimle okunur.
 
 @export var size := Vector2(600, 260):
 	set(v):
@@ -10,10 +11,13 @@ class_name SicakOda
 		_sync()
 ## Duvardaki "SICAK" levhasının yeri (yerel; sol üst köşeye göre). Boşsa sol üst köşe.
 @export var levha := Vector2(-1, -1)
+## Tavan borusunun yüksekliği (zeminden). 0: odanın tepesi.
+@export var boru_y := 0.0
 
 var _col: CollisionShape2D
 var _t := 0.0
 var _icerde := false
+var _buhar := []           # [konum, hız, yaş, ömür, boy]
 static var _sicak_doku: Texture2D
 
 func _ready() -> void:
@@ -68,45 +72,81 @@ func _physics_process(delta: float) -> void:
 		Hud.uyar("ODA ÇOK SICAK", 1.6)
 	_icerde = var_mi
 	var gr := Rect2(global_position + Vector2(-size.x * 0.5, -size.y), size)
-	if gr.intersects(Pal.view_rect(self)):
+	var gorunur := gr.intersects(Pal.view_rect(self))
+	# borunun ağızlarından sırayla fışkıran buhar
+	var by := _boru()
+	var n := _agiz_sayisi()
+	for i in n:
+		var x := -size.x * 0.5 + (i + 0.5) * size.x / n
+		var ac := fmod(_t * 0.55 + i * 0.37, 1.0) < 0.38
+		if ac and gorunur and randf() < 22.0 * delta:
+			_buhar.append([Vector2(x + randf_range(-3, 3), by + 8.0), Vector2(randf_range(-25, 25), randf_range(70, 140)), 0.0, randf_range(0.9, 1.5), randf_range(6, 11)])
+	for b in _buhar:
+		b[2] += delta
+		b[0] += b[1] * delta
+		b[1] *= 1.0 - 1.6 * delta
+		b[1].y -= 30.0 * delta   # yavaşlayınca yükselir
+	_buhar = _buhar.filter(func(b): return b[2] < b[3])
+	if gorunur:
 		queue_redraw()
 
-const SICAK := Color(1.0, 0.52, 0.24)
+func _boru() -> float:
+	return -(boru_y if boru_y > 0.0 else size.y - 14.0)
+
+func _agiz_sayisi() -> int:
+	return maxi(2, int(size.x / 120.0))
 
 func _draw() -> void:
 	var hw := size.x * 0.5
 	var nefes := 0.5 + 0.5 * sin(_t * 1.6)
-	# zeminden yükselen turuncu sıcaklık
-	var sc := SICAK
-	sc.a = 0.16 + 0.06 * nefes
-	draw_texture_rect(_doku(), Rect2(-hw, -size.y * 0.55, size.x, size.y * 0.55), false, sc)
-	var zc := Color(SICAK.r * 1.6, SICAK.g * 1.4, SICAK.b, 0.55 + 0.2 * nefes)
-	draw_rect(Rect2(-hw, -2.0, size.x, 2.0), zc)
-	# ısı dalgalanması: yükselip sönen kıvrımlı çizgiler
+	var by := _boru()
+	# zeminden yükselen sıcak pus (beyaz, çok soluk)
+	draw_texture_rect(_doku(), Rect2(-hw, -size.y * 0.5, size.x, size.y * 0.5), false, Pal.g(1.0, 0.07 + 0.03 * nefes))
+	# kızgın zemin ızgarası: ince parlak çizgi ve yarıklar
+	draw_rect(Rect2(-hw, -2.0, size.x, 2.0), Pal.g(0.9 + 0.4 * nefes, 0.55))
+	var x := -hw + 6.0
+	while x < hw - 6.0:
+		draw_line(Vector2(x, -1.0), Vector2(x + 6.0, -1.0), Pal.g(0.05), 1.0)
+		x += 14.0
+	# ısı titreşimi
 	var n := int(size.x / 46.0)
 	for i in n:
 		var x0 := -hw + (i + 0.5) * size.x / n + sin(i * 7.3) * 12.0
 		var hiz := 38.0 + fmod(i * 13.7, 22.0)
-		var faz := fmod(_t * hiz + i * 61.0, size.y * 0.8)
+		var faz := fmod(_t * hiz + i * 61.0, size.y * 0.75)
 		var pts := PackedVector2Array()
 		for k in 7:
 			var y := -faz - k * 7.0
 			pts.append(Vector2(x0 + sin(y * 0.09 + _t * 3.0 + i) * 4.0, y))
-		var u := faz / (size.y * 0.8)
-		var c := SICAK
-		c.a = 0.32 * sin(u * PI)
-		Ciz.egri(self, pts, c, 1.2)
-	# duvarda uyarı levhası: termometre ve SICAK
-	var lp := levha if levha.x >= 0.0 else Vector2(26, 50)
+		var u := faz / (size.y * 0.75)
+		Ciz.egri(self, pts, Pal.g(1.0, 0.16 * sin(u * PI)), 1.0)
+	# tavan borusu, flanşlar ve ağızlar
+	draw_rect(Rect2(-hw, by - 5.0, size.x, 10.0), Pal.g(0.13))
+	draw_line(Vector2(-hw, by - 5.0), Vector2(hw, by - 5.0), Pal.g(0.36), 1.0)
+	draw_line(Vector2(-hw, by + 5.0), Vector2(hw, by + 5.0), Pal.g(0.05), 1.0)
+	var na := _agiz_sayisi()
+	for i in na:
+		var ax := -hw + (i + 0.5) * size.x / na
+		var ac := fmod(_t * 0.55 + i * 0.37, 1.0) < 0.38
+		draw_rect(Rect2(ax - 7.0, by - 7.0, 14.0, 14.0), Pal.g(0.17))
+		draw_rect(Rect2(ax - 3.0, by + 5.0, 6.0, 5.0), Pal.g(0.25))
+		Ciz.daire(self, Vector2(ax, by + 11.0), 2.5, Pal.g(0.9 if ac else 0.3, 0.9))
+	# buhar bulutları
+	var pd := Kalip._puf_doku()
+	for b in _buhar:
+		var k: float = b[2] / b[3]
+		var r: float = b[4] * (1.0 + 2.2 * k)
+		draw_texture_rect(pd, Rect2(b[0] - Vector2(r, r), Vector2(r, r) * 2.0), false, Pal.g(0.95, 0.42 * (1.0 - k) * minf(1.0, k * 8.0)))
+	# duvarda uyarı levhası: termometre ve SICAK (boyalı sac, renksiz)
+	var lp := levha if levha.x >= 0.0 else Vector2(26, 40)
 	var p := Vector2(-hw, -size.y) + lp
 	var kutu := Rect2(p, Vector2(84, 30))
-	draw_rect(kutu, Color(0.06, 0.04, 0.03, 0.92))
-	Ciz.cerceve(self, kutu, Color(SICAK.r * 1.4, SICAK.g * 1.2, SICAK.b, 0.8), 1.2)
+	draw_rect(kutu, Pal.g(0.04, 0.95))
+	Ciz.cerceve(self, kutu, Pal.g(0.55), 1.2)
 	var tp := p + Vector2(14, 6)
 	draw_rect(Rect2(tp + Vector2(-2, 0), Vector2(4, 13)), Pal.g(0.25))
 	var dol := 0.65 + 0.3 * nefes
-	var tc := Color(SICAK.r * 2.0, SICAK.g * 1.5, SICAK.b, 1.0)
-	draw_rect(Rect2(tp + Vector2(-1, 13.0 - 12.0 * dol), Vector2(2, 12.0 * dol)), tc)
-	Ciz.daire(self, tp + Vector2(0, 16), 3.6, tc)
+	draw_rect(Rect2(tp + Vector2(-1, 13.0 - 12.0 * dol), Vector2(2, 12.0 * dol)), Pal.g(1.3))
+	Ciz.daire(self, tp + Vector2(0, 16), 3.6, Pal.g(1.3))
 	if not Engine.is_editor_hint():
-		draw_string(Pal.font(700, 2), p + Vector2(28, 21), "SICAK", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, tc)
+		draw_string(Pal.font(700, 2), p + Vector2(28, 21), "SICAK", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.g(1.15))

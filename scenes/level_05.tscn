@@ -26,7 +26,7 @@
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 
 [ext_resource type="Script" path="res://scripts/sicak_oda.gd" id="sicak"]
-[ext_resource type="Script" path="res://scripts/sogutucu.gd" id="sogut"]
+[ext_resource type="Script" path="res://scripts/kalip.gd" id="kalip"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -859,20 +859,22 @@ script = ExtResource("sicak")
 position = Vector2(3140, -150)
 size = Vector2(240, 250)
 
-[node name="Sogutucu1" type="Area2D" parent="World"]
-script = ExtResource("sogut")
-position = Vector2(3060, -150)
-yukseklik = 120.0
+[node name="Kalip1" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(3070, -150)
+yon = 1
+silindir = 70.0
 
 [node name="SicakOda2" type="Area2D" parent="World"]
 script = ExtResource("sicak")
 position = Vector2(5052, -780)
 size = Vector2(215, 260)
 
-[node name="Sogutucu2" type="Area2D" parent="World"]
-script = ExtResource("sogut")
-position = Vector2(5085, -780)
-yukseklik = 140.0
+[node name="Kalip2" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(5100, -780)
+yon = -1
+silindir = 90.0
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

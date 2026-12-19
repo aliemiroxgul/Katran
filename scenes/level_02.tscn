@@ -21,7 +21,7 @@
 [ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 [ext_resource type="Script" path="res://scripts/sicak_oda.gd" id="sicak"]
-[ext_resource type="Script" path="res://scripts/sogutucu.gd" id="sogut"]
+[ext_resource type="Script" path="res://scripts/kalip.gd" id="kalip"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -521,7 +521,7 @@ wire_length = 4
 
 [node name="Breaker2" type="Area2D" parent="World"]
 script = ExtResource("lever")
-position = Vector2(3810, -190)
+position = Vector2(3852, -190)
 door_path = NodePath("../Shutter2")
 look = "salter"
 
@@ -613,20 +613,22 @@ script = ExtResource("sicak")
 position = Vector2(1912, 0)
 size = Vector2(295, 320)
 
-[node name="Sogutucu1" type="Area2D" parent="World"]
-script = ExtResource("sogut")
-position = Vector2(1790, 0)
-yukseklik = 150.0
+[node name="Kalip1" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(1810, 0)
+yon = 1
+silindir = 90.0
 
 [node name="SicakOda2" type="Area2D" parent="World"]
 script = ExtResource("sicak")
 position = Vector2(3760, -190)
 size = Vector2(280, 230)
 
-[node name="Sogutucu2" type="Area2D" parent="World"]
-script = ExtResource("sogut")
-position = Vector2(3690, -190)
-yukseklik = 95.0
+[node name="Kalip2" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(3782, -190)
+yon = 1
+silindir = 60.0
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
