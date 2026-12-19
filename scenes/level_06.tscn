@@ -159,9 +159,10 @@ yedek_yerler = PackedVector2Array(60, -40, 355, -40, 1075, -40, 720, -240)
 
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(150, -300)
-text = "F  damla fırlat
-Tavan lambası çakmadan platform altına sin"
+position = Vector2(420, -330)
+text = "F basılı: nişan  ·  bırak: at
+W/S ya da fare: açı
+Kapaklı depoya işlemez  ·  erirsen onarır"
 
 [node name="Cp0" type="Area2D" parent="World"]
 script = ExtResource("zone")

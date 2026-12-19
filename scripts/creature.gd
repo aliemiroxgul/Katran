@@ -65,6 +65,10 @@ var finished := false
 var vapor := 0.0          # sıvının buharlaşma ilerlemesi (0..1)
 var gas_left := 0.0
 var kilitli := false
+## Finalde nişan alırken (boss.gd yazar): yürüyemez, zıplayamaz; ışığa karşı açıktır.
+var nisanda := false
+## Kameranın dışarıdan istenen bakış kayması (boss.gd nişanda depolara baktırır); sıfırsa normal davranış.
+var bakis := Vector2.ZERO
 ## Ak (önsöz, Pal.ters): ışık ısıtır, karanlıkta "heat" donmadır. Donunca son lambaya döner.
 @export var don_time := 2.6
 var _ak_vis := 0.0
@@ -266,7 +270,7 @@ func _physics_process(delta: float) -> void:
 	sicakta = sicak_oda
 	sicak_oda = false
 
-	var dir := 0.0 if (finished or kilitli or _don_t > 0.0) else Input.get_axis("move_left", "move_right")
+	var dir := 0.0 if (finished or kilitli or nisanda or _don_t > 0.0) else Input.get_axis("move_left", "move_right")
 	if _demo:
 		dir = 1.0
 	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else (speed_liquid if form == Form.LIQUID else speed_gas)
@@ -294,7 +298,7 @@ func _physics_process(delta: float) -> void:
 		_coyote -= delta
 		velocity.y = minf(velocity.y + gravity * delta, 1100.0)
 	_jump_buf -= delta
-	if Oyun.tus("jump") and not finished and not kilitli:
+	if Oyun.tus("jump") and not finished and not kilitli and not nisanda:
 		_jump_buf = 0.12
 	if form == Form.SOLID and _jump_buf > 0.0 and _coyote > 0.0 and not finished and not kilitli and not (Pal.ters and heat > 0.8) and _don_t <= 0.0:
 		velocity.y = jump_velocity * lerpf(1.0, 0.8, heat)
@@ -951,6 +955,8 @@ func _update_camera(delta: float) -> void:
 	var look := Vector2(facing * 46.0 + clampf(velocity.x * 0.1, -30.0, 30.0), 0.0)
 	if not is_on_floor() and velocity.y > 250.0:
 		look.y = clampf((velocity.y - 250.0) * 0.12, 0.0, 70.0)
+	if bakis != Vector2.ZERO:
+		look = bakis
 	_cam_off = _cam_off.lerp(look, 1.0 - exp(-2.2 * minf(delta, 0.1)))
 	var sh := Vector2.ZERO
 	if Pal.darbe > 0.01:
