@@ -5,6 +5,9 @@ class_name Kalip
 ## kapak iner, pres "güm" diye basar, su püskürür, buhar fışkırır ve Katran katı bir döküm olarak
 ## dışarı itilir. Çıkınca bir süre üstünden duman tüterek serin kalır (sıcak oda eritemez).
 ## Konum = zemin, gövdenin ortası. yon: ağzın ve itişin yönü (1 sağ, -1 sol).
+## Doku (varsa, sanat/codex_dokum): kare/dokum_kalip (gövde, ağız sağda; yon -1'de aynalanır),
+## kare/dokum_silindir (hidrolik silindir). Yoksa gövde burada çizilir; kapak, lombar içi, pres,
+## gösterge ve buhar her durumda kodla üstüne çizilir.
 
 @export_enum("Sol:-1", "Sag:1") var yon := 1:
 	set(v):
@@ -171,16 +174,14 @@ func _draw() -> void:
 	if silindir > 4.0:
 		var cy := top - silindir
 		var sh := minf(34.0, silindir)
-		draw_rect(Rect2(-13, cy, 26, sh), Pal.g(0.2))
-		draw_rect(Rect2(-13, cy, 7, sh), Pal.g(0.3))
-		draw_rect(Rect2(6, cy, 7, sh), Pal.g(0.12))
-		for k in 3:
-			draw_line(Vector2(-13, cy + 6 + k * (sh - 12) / 2.0), Vector2(13, cy + 6 + k * (sh - 12) / 2.0), Pal.g(0.4), 1.0)
-		Ciz.cerceve(self, Rect2(-13, cy, 26, sh), Pal.g(0.45), 1.0)
-		draw_rect(Rect2(-9, cy - 6, 18, 6), Pal.g(0.2))
-		var rod_ust := cy + minf(34.0, silindir)
+		var st := Pal.tex("kare/dokum_silindir")
+		if st:
+			draw_rect(Rect2(-4, cy + sh, 8, top - cy - sh), Pal.g(0.42))
+			draw_texture_rect(st, Rect2(-15, cy - 4, 30, sh + 6), false)
+		else:
+			_silindir_ciz(cy, sh)
+		var rod_ust := cy + sh
 		var parla := lerpf(0.0, 10.0, pres)
-		draw_rect(Rect2(-4, rod_ust, 8, top - rod_ust), Pal.g(0.42))
 		draw_line(Vector2(-2, rod_ust + parla), Vector2(-2, top), Pal.g(0.8), 1.0)
 		# yan su borusu ve vana
 		var bx := -yon * (hw - 8.0)
@@ -196,6 +197,31 @@ func _draw() -> void:
 		Ciz.cerceve(self, Rect2(-16, top - 10, 32, 10), Pal.g(0.36), 1.0)
 	# gövde
 	var g := Rect2(-hw, top, GEN, BOY)
+	var ag := Rect2(hw - 30.0 if yon > 0 else -hw + 4.0, -32.0, 26.0, 32.0)
+	var lp := Vector2(-yon * 16.0, -34.0)
+	var gt := Pal.tex("kare/dokum_kalip")
+	if gt:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(float(yon), 1.0))
+		draw_texture_rect(gt, Rect2(-hw - 3.0, top - 4.0, GEN + 6.0, BOY + 4.0), false)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		_govde_ciz(g, ag, lp)
+	_ust_ciz(g, ag, lp, kapak, pres, sis)
+
+func _silindir_ciz(cy: float, sh: float) -> void:
+	var top := -BOY
+	draw_rect(Rect2(-13, cy, 26, sh), Pal.g(0.2))
+	draw_rect(Rect2(-13, cy, 7, sh), Pal.g(0.3))
+	draw_rect(Rect2(6, cy, 7, sh), Pal.g(0.12))
+	for k in 3:
+		draw_line(Vector2(-13, cy + 6 + k * (sh - 12) / 2.0), Vector2(13, cy + 6 + k * (sh - 12) / 2.0), Pal.g(0.4), 1.0)
+	Ciz.cerceve(self, Rect2(-13, cy, 26, sh), Pal.g(0.45), 1.0)
+	draw_rect(Rect2(-9, cy - 6, 18, 6), Pal.g(0.2))
+	draw_rect(Rect2(-4, cy + sh, 8, top - cy - sh), Pal.g(0.42))
+
+func _govde_ciz(g: Rect2, ag: Rect2, lp: Vector2) -> void:
+	var hw := GEN * 0.5
+	var top := -BOY
 	draw_rect(g.grow(2.0), Pal.g(0.03))
 	draw_rect(g, Pal.g(0.11))
 	draw_rect(Rect2(-hw, top, GEN, 7), Pal.g(0.19))
@@ -206,10 +232,15 @@ func _draw() -> void:
 		var x := -hw + 6.0 + k * (GEN - 12.0) / 5.0
 		Ciz.daire(self, Vector2(x, top + 3.5), 1.3, Pal.g(0.45))
 		Ciz.daire(self, Vector2(x, -4.0), 1.3, Pal.g(0.3))
-	# ağız: koyu oyuk, kapak yukarıdan iner
-	var ag := Rect2(hw - 30.0 if yon > 0 else -hw + 4.0, -32.0, 26.0, 32.0)
 	draw_rect(ag, Pal.g(0.0))
 	Ciz.cerceve(self, ag.grow(1.5), Pal.g(0.3), 1.0)
+	Ciz.daire(self, lp, 11.5, Pal.g(0.28))
+	Ciz.daire(self, lp, 9.0, Pal.g(0.02))
+
+## Gövdenin üstüne her durumda: kapak, lombar içi, pres başı, yazı, gösterge, buhar.
+func _ust_ciz(g: Rect2, ag: Rect2, lp: Vector2, kapak: float, pres: float, sis: float) -> void:
+	var hw := GEN * 0.5
+	var top := -BOY
 	if kapak > 0.0:
 		var kp := Rect2(ag.position, Vector2(ag.size.x, ag.size.y * kapak))
 		draw_rect(kp, Pal.g(0.2))
@@ -217,9 +248,6 @@ func _draw() -> void:
 			draw_line(Vector2(kp.position.x + 2, kp.position.y + 3 + k * 6), Vector2(kp.end.x - 2, kp.position.y + 3 + k * 6), Pal.g(0.3), 1.0)
 		draw_line(Vector2(kp.position.x, kp.end.y), Vector2(kp.end.x, kp.end.y), Pal.g(0.6), 1.5)
 	# lombar: içerisi; dökümde buğulanır
-	var lp := Vector2(-yon * 16.0, -34.0)
-	Ciz.daire(self, lp, 11.5, Pal.g(0.28))
-	Ciz.daire(self, lp, 9.0, Pal.g(0.02))
 	if _durum == 1 and _d < 1.05:
 		# içerideki katran: pres basınca yassılaşır
 		Ciz.daire(self, lp + Vector2(0, 3.0 * pres), 5.5 * (1.0 + 0.3 * pres), Pal.g(0.0))

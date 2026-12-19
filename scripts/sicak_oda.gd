@@ -4,6 +4,7 @@ class_name SicakOda
 ## Sıcak oda: tavandaki borulardan kızgın buhar fışkırır; içinde katı kendiliğinden erir, sıvı beklemekle
 ## katılaşamaz. Katı kalmak gereken yerlere (kol, şalter) konur; çıkış yolu yakındaki döküm kalıbı (Kalip).
 ## Konum = zeminin ortası, alan yukarı uzanır. Renksiz: sıcaklık beyaz buhar ve titreşimle okunur.
+## Doku (varsa, sanat/codex_dokum): kare/buhar_boru (yatay dikişsiz boru), kare/sicak_levha (termometreli levha).
 
 @export var size := Vector2(600, 260):
 	set(v):
@@ -22,6 +23,7 @@ static var _sicak_doku: Texture2D
 
 func _ready() -> void:
 	set_meta("ses_dongu", "ocak")
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	collision_layer = 0
 	collision_mask = 4
 	z_index = -2
@@ -121,9 +123,16 @@ func _draw() -> void:
 		var u := faz / (size.y * 0.75)
 		Ciz.egri(self, pts, Pal.g(1.0, 0.16 * sin(u * PI)), 1.0)
 	# tavan borusu, flanşlar ve ağızlar
-	draw_rect(Rect2(-hw, by - 5.0, size.x, 10.0), Pal.g(0.13))
-	draw_line(Vector2(-hw, by - 5.0), Vector2(hw, by - 5.0), Pal.g(0.36), 1.0)
-	draw_line(Vector2(-hw, by + 5.0), Vector2(hw, by + 5.0), Pal.g(0.05), 1.0)
+	var bt := Pal.tex("kare/buhar_boru")
+	if bt:
+		var sc := 16.0 / bt.get_height()
+		draw_set_transform(Vector2(-hw, by - 8.0), 0.0, Vector2(sc, sc))
+		draw_texture_rect(bt, Rect2(Vector2.ZERO, Vector2(size.x / sc, bt.get_height())), true)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_rect(Rect2(-hw, by - 5.0, size.x, 10.0), Pal.g(0.13))
+		draw_line(Vector2(-hw, by - 5.0), Vector2(hw, by - 5.0), Pal.g(0.36), 1.0)
+		draw_line(Vector2(-hw, by + 5.0), Vector2(hw, by + 5.0), Pal.g(0.05), 1.0)
 	var na := _agiz_sayisi()
 	for i in na:
 		var ax := -hw + (i + 0.5) * size.x / na
@@ -141,6 +150,12 @@ func _draw() -> void:
 	var lp := levha if levha.x >= 0.0 else Vector2(26, 40)
 	var p := Vector2(-hw, -size.y) + lp
 	var kutu := Rect2(p, Vector2(84, 30))
+	var lt := Pal.tex("kare/sicak_levha")
+	if lt:
+		draw_texture_rect(lt, kutu, false)
+		if not Engine.is_editor_hint():
+			draw_string(Pal.font(700, 2), p + Vector2(30, 21), "SICAK", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.g(0.08))
+		return
 	draw_rect(kutu, Pal.g(0.04, 0.95))
 	Ciz.cerceve(self, kutu, Pal.g(0.55), 1.2)
 	var tp := p + Vector2(14, 6)
