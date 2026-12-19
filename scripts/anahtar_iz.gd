@@ -61,13 +61,16 @@ func _draw() -> void:
 	var koyu := Pal.g(0.03, a)
 	var kenar := Pal.g(0.55 + 0.6 * (1.0 - kalan) * (0.5 + 0.5 * sin(_t * 12.0)), a)
 	# halka (gövdeye gömülü), şaft ve dişler
-	Ciz.yay(self, Vector2(8, 0), 7.0, 0.0, TAU, 14, koyu, 5.0)
-	Ciz.yay(self, Vector2(8, 0), 9.5, 0.0, TAU, 16, kenar, 1.0)
-	draw_rect(Rect2(15, -2.5, 26, 5), koyu)
-	draw_rect(Rect2(31, 2, 4, 7), koyu)
-	draw_rect(Rect2(37, 2, 4, 5), koyu)
-	draw_line(Vector2(15, -3), Vector2(41, -3), kenar, 1.0)
-	draw_line(Vector2(41, -3), Vector2(41, 7), kenar, 1.0)
+	if Pal.kare(self, "kare/anahtar", Rect2(0, -10, 44, 20), Color(1, 1, 1, a)):
+		Ciz.yay(self, Vector2(8, 0), 9.5, 0.0, TAU, 16, kenar, 1.0)   # süre ışığı halkada
+	else:
+		Ciz.yay(self, Vector2(8, 0), 7.0, 0.0, TAU, 14, koyu, 5.0)
+		Ciz.yay(self, Vector2(8, 0), 9.5, 0.0, TAU, 16, kenar, 1.0)
+		draw_rect(Rect2(15, -2.5, 26, 5), koyu)
+		draw_rect(Rect2(31, 2, 4, 7), koyu)
+		draw_rect(Rect2(37, 2, 4, 5), koyu)
+		draw_line(Vector2(15, -3), Vector2(41, -3), kenar, 1.0)
+		draw_line(Vector2(41, -3), Vector2(41, 7), kenar, 1.0)
 	# soğuyan anahtar: buhar tüter
 	if _dagil < 0.0 and fmod(_t, 0.25) < 0.05:
 		pass

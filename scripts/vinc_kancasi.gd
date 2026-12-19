@@ -76,10 +76,11 @@ func _draw() -> void:
 		x += 30.0
 	# araba ve halat
 	var a := Vector2(_x, 0)
-	draw_rect(Rect2(a.x - 20, -2, 40, 16), Pal.g(0.16))
-	draw_rect(Rect2(a.x - 20, -2, 40, 16), Pal.g(0.4), false, 1.2)
-	Ciz.daire(self, a + Vector2(-12, -4), 4.0, Pal.g(0.3))
-	Ciz.daire(self, a + Vector2(12, -4), 4.0, Pal.g(0.3))
+	if not Pal.kare(self, "kare/vinc_araba", Rect2(a.x - 24, -10, 48, 26)):
+		draw_rect(Rect2(a.x - 20, -2, 40, 16), Pal.g(0.16))
+		draw_rect(Rect2(a.x - 20, -2, 40, 16), Pal.g(0.4), false, 1.2)
+		Ciz.daire(self, a + Vector2(-12, -4), 4.0, Pal.g(0.3))
+		Ciz.daire(self, a + Vector2(12, -4), 4.0, Pal.g(0.3))
 	var uc := Vector2(_x + _sal, plaka_y - 34.0)
 	draw_line(a + Vector2(-4, 14), uc + Vector2(-3, 0), Pal.g(0.25), 1.5)
 	draw_line(a + Vector2(4, 14), uc + Vector2(3, 0), Pal.g(0.25), 1.5)
@@ -89,12 +90,14 @@ func _plaka_ciz() -> void:
 	var w := plaka_gen
 	# kanca ve iki askı zinciri
 	var k := Vector2(_sal, -34)
-	Ciz.yay(c, k + Vector2(0, 8), 8.0, -PI * 0.2, PI * 1.2, 10, Pal.g(0.45), 3.0)
+	if not Pal.kare(c, "kare/kanca", Rect2(k.x, k.y - 8.0, 0, 26)):
+		Ciz.yay(c, k + Vector2(0, 8), 8.0, -PI * 0.2, PI * 1.2, 10, Pal.g(0.45), 3.0)
 	c.draw_line(k + Vector2(-6, 14), Vector2(-w * 0.5 + 6, 0), Pal.g(0.3), 1.5)
 	c.draw_line(k + Vector2(6, 14), Vector2(w * 0.5 - 6, 0), Pal.g(0.3), 1.5)
 	# çelik plaka: altı alttaki akkorla aydınlanır
-	c.draw_rect(Rect2(-w * 0.5, 0, w, 12), Pal.g(0.14))
-	c.draw_line(Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0), Pal.g(0.6), 1.5)
+	if not Pal.kare(c, "kare/vinc_plaka", Rect2(-w * 0.5, -1, w, 14)):
+		c.draw_rect(Rect2(-w * 0.5, 0, w, 12), Pal.g(0.14))
+		c.draw_line(Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0), Pal.g(0.6), 1.5)
 	c.draw_line(Vector2(-w * 0.5, 12), Vector2(w * 0.5, 12), Pal.g(1.1, 0.7), 1.5)
 	for i in 3:
 		Ciz.daire(c, Vector2(-w * 0.33 + i * w * 0.33, 6), 1.6, Pal.g(0.4))

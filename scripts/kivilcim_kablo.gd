@@ -83,9 +83,10 @@ func _draw() -> void:
 	Ciz.egri(self, pts, Pal.g(0.12), 2.5)
 	draw_rect(Rect2(-5, -2, 10, 5), Pal.g(0.2))
 	# soyulmuş uç: açıkta teller
-	draw_line(u, u + Vector2(-4, 6), Pal.g(0.5), 1.0)
-	draw_line(u, u + Vector2(3, 7), Pal.g(0.5), 1.0)
-	draw_line(u, u + Vector2(0, 8), Pal.g(0.45), 1.0)
+	if not Pal.kare(self, "kare/kablo_uc", Rect2(u.x, u.y - 8.0, 0, 20)):
+		draw_line(u, u + Vector2(-4, 6), Pal.g(0.5), 1.0)
+		draw_line(u, u + Vector2(3, 7), Pal.g(0.5), 1.0)
+		draw_line(u, u + Vector2(0, 8), Pal.g(0.45), 1.0)
 	var uyari := clampf(1.0 - (_sonraki - _t) / UYARI, 0.0, 1.0)
 	if uyari > 0.0 and not lit():
 		Ciz.daire(self, u + Vector2(0, 5), 2.0 + 2.0 * uyari, Pal.g(1.5, 0.4 + 0.5 * (1.0 if fmod(_t, 0.08) < 0.04 else 0.3)))

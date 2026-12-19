@@ -172,14 +172,15 @@ func _draw() -> void:
 	for n in nisler:
 		var w := nis_gen
 		var r := Rect2(n - w * 0.5, -boy - 30.0, w, boy + 28.0)
-		draw_rect(r, Pal.g(0.015))
-		Ciz.yay(self, Vector2(n, r.position.y + w * 0.5), w * 0.5, PI, TAU, 14, Pal.g(0.3), 2.0)
-		draw_line(Vector2(r.position.x, r.position.y + w * 0.5), Vector2(r.position.x, -2), Pal.g(0.3), 2.0)
-		draw_line(Vector2(r.end.x, r.position.y + w * 0.5), Vector2(r.end.x, -2), Pal.g(0.3), 2.0)
-		for k in 6:
-			var yy := -12.0 - k * 14.0
-			draw_line(Vector2(r.position.x - 8, yy), Vector2(r.position.x - 2, yy - 6), Pal.g(0.55, 0.7), 2.0)
-			draw_line(Vector2(r.end.x + 2, yy), Vector2(r.end.x + 8, yy - 6), Pal.g(0.55, 0.7), 2.0)
+		if not Pal.kare(self, "kare/metro_nis", Rect2(r.position.x - 10.0, r.position.y, r.size.x + 20.0, r.size.y)):
+			draw_rect(r, Pal.g(0.015))
+			Ciz.yay(self, Vector2(n, r.position.y + w * 0.5), w * 0.5, PI, TAU, 14, Pal.g(0.3), 2.0)
+			draw_line(Vector2(r.position.x, r.position.y + w * 0.5), Vector2(r.position.x, -2), Pal.g(0.3), 2.0)
+			draw_line(Vector2(r.end.x, r.position.y + w * 0.5), Vector2(r.end.x, -2), Pal.g(0.3), 2.0)
+			for k in 6:
+				var yy := -12.0 - k * 14.0
+				draw_line(Vector2(r.position.x - 8, yy), Vector2(r.position.x - 2, yy - 6), Pal.g(0.55, 0.7), 2.0)
+				draw_line(Vector2(r.end.x + 2, yy), Vector2(r.end.x + 8, yy - 6), Pal.g(0.55, 0.7), 2.0)
 		var nl := 0.6 + 0.4 * sin(_t * 3.0 + n)
 		Ciz.daire(self, Vector2(n, r.position.y + 10.0), 3.0, Pal.g(1.3, nl))
 		draw_texture_rect(Kalip._puf_doku(), Rect2(Vector2(n, r.position.y + 10.0) - Vector2(26, 26), Vector2(52, 52)), false, Pal.g(1.0, 0.18 * nl))
@@ -187,10 +188,12 @@ func _draw() -> void:
 	var hata := clampf(1.0 - (_t - _hata_t) / 0.6, 0.0, 1.0)
 	for i in direkler.size():
 		var px := direkler[i]
-		draw_rect(Rect2(px - 3, -150, 6, 150), Pal.g(0.16))
-		draw_rect(Rect2(px - 14, -188, 28, 44), Pal.g(0.07))
-		draw_rect(Rect2(px - 14, -188, 28, 44), Pal.g(0.35), false, 1.5)
-		draw_rect(Rect2(px - 18, -190, 36, 4), Pal.g(0.2))
+		var direk_cizim := Pal.kare(self, "kare/sinyal_direk", Rect2(px - 18, -192, 36, 192))
+		if not direk_cizim:
+			draw_rect(Rect2(px - 3, -150, 6, 150), Pal.g(0.16))
+			draw_rect(Rect2(px - 14, -188, 28, 44), Pal.g(0.07))
+			draw_rect(Rect2(px - 14, -188, 28, 44), Pal.g(0.35), false, 1.5)
+			draw_rect(Rect2(px - 18, -190, 36, 4), Pal.g(0.2))
 		var yanik: bool = not _sonen[i]
 		var v := _vurgu(i)
 		var g := (0.9 + 1.4 * v) if yanik else 0.12
@@ -202,8 +205,9 @@ func _draw() -> void:
 			var hr := 30.0 + 26.0 * v
 			draw_texture_rect(Kalip._puf_doku(), Rect2(Vector2(px, -166) - Vector2(hr, hr), Vector2(hr, hr) * 2.0), false, Pal.g(1.2, 0.25 + 0.4 * v))
 		# şalter kutusu ve kol
-		draw_rect(Rect2(px + 6, -64, 16, 22), Pal.g(0.1))
-		draw_rect(Rect2(px + 6, -64, 16, 22), Pal.g(0.3), false, 1.0)
+		if not direk_cizim:
+			draw_rect(Rect2(px + 6, -64, 16, 22), Pal.g(0.1))
+			draw_rect(Rect2(px + 6, -64, 16, 22), Pal.g(0.3), false, 1.0)
 		var ka := -0.6 if yanik else 0.6
 		draw_line(Vector2(px + 14, -53), Vector2(px + 14, -53) + Vector2.from_angle(-PI * 0.5 + ka) * 16.0, Pal.g(0.45), 2.5)
 		# yakındaysa E ipucu

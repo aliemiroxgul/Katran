@@ -78,6 +78,11 @@ func _draw() -> void:
 	var kos := absf(sin(_adim * PI))
 	var koku := 0.0 if _dur <= 0.0 else sin(_t * 18.0) * 1.2
 	draw_set_transform(p, 0.0, Vector2(s, 1.0))
+	# çizilmiş kareler varsa (sanat/kare/sican_0..5): yürüyüş döngüsü + parlayan göz
+	if Pal.kare_anim(self, "kare/sican", 6, _adim * 0.5, Rect2(-4, -17, 0, 18)):
+		Ciz.daire(self, Vector2(12.5, -7.6), 1.1, Pal.g(1.4))
+		draw_set_transform(Vector2.ZERO)
+		return
 	# kuyruk: dalgalanan ince eğri
 	var kuy := PackedVector2Array()
 	for i in 8:

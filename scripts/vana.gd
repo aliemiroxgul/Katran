@@ -43,16 +43,22 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	# boru ve vana gövdesi
-	draw_rect(Rect2(-6, -70, 12, 70), Pal.g(0.12))
-	draw_line(Vector2(-6, -70), Vector2(-6, 0), Pal.g(0.3), 1.0)
-	draw_rect(Rect2(-12, -46, 24, 14), Pal.g(0.18))
+	if not Pal.kare(self, "kare/vana_govde", Rect2(-14, -72, 28, 72)):
+		draw_rect(Rect2(-6, -70, 12, 70), Pal.g(0.12))
+		draw_line(Vector2(-6, -70), Vector2(-6, 0), Pal.g(0.3), 1.0)
+		draw_rect(Rect2(-12, -46, 24, 14), Pal.g(0.18))
 	# çark: dört kollu, döner
 	var m := Vector2(0, -54)
-	Ciz.yay(self, m, 16.0, 0.0, TAU, 20, Pal.g(0.5), 3.0)
-	for k in 4:
-		var a := _aci + k * PI * 0.5
-		draw_line(m, m + Vector2.from_angle(a) * 15.0, Pal.g(0.45), 2.0)
-	Ciz.daire(self, m, 3.5, Pal.g(0.6))
+	if Pal.tex("kare/vana_cark"):
+		draw_set_transform(m, _aci, Vector2.ONE)
+		Pal.kare(self, "kare/vana_cark", Rect2(-18, -18, 36, 36))
+		draw_set_transform(Vector2.ZERO)
+	else:
+		Ciz.yay(self, m, 16.0, 0.0, TAU, 20, Pal.g(0.5), 3.0)
+		for k in 4:
+			var a := _aci + k * PI * 0.5
+			draw_line(m, m + Vector2.from_angle(a) * 15.0, Pal.g(0.45), 2.0)
+		Ciz.daire(self, m, 3.5, Pal.g(0.6))
 	# durum: hazırsa nabız atan halka, beklemedeyse sönük dolum yayı
 	if _hazir <= 0.0:
 		var n := 0.5 + 0.5 * sin(_t * 4.0)

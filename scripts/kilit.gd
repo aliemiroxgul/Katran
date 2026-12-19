@@ -43,15 +43,18 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(-18, -30, 36, 60), Pal.g(0.1))
-	draw_rect(Rect2(-18, -30, 36, 60), Pal.g(0.4), false, 2.0)
-	for p in [Vector2(-12, -24), Vector2(12, -24), Vector2(-12, 24), Vector2(12, 24)]:
-		Ciz.daire(self, p, 2.0, Pal.g(0.35))
+	var cizim := Pal.kare(self, "kare/kilit", Rect2(-18, -30, 36, 60))
+	if not cizim:
+		draw_rect(Rect2(-18, -30, 36, 60), Pal.g(0.1))
+		draw_rect(Rect2(-18, -30, 36, 60), Pal.g(0.4), false, 2.0)
+		for p in [Vector2(-12, -24), Vector2(12, -24), Vector2(-12, 24), Vector2(12, 24)]:
+			Ciz.daire(self, p, 2.0, Pal.g(0.35))
 	var k := clampf((_t - _ac_t) / 0.6, 0.0, 1.0)
 	var g := 0.4 + 0.5 * (0.5 + 0.5 * sin(_t * 3.0)) if not _acik else 0.2 + 1.8 * (1.0 - k)
 	# anahtar deliği
-	Ciz.daire(self, Vector2(0, -4), 6.0, Pal.g(0.02))
-	draw_colored_polygon(PackedVector2Array([Vector2(-3, -2), Vector2(3, -2), Vector2(5, 14), Vector2(-5, 14)]), Pal.g(0.02))
+	if not cizim:
+		Ciz.daire(self, Vector2(0, -4), 6.0, Pal.g(0.02))
+		draw_colored_polygon(PackedVector2Array([Vector2(-3, -2), Vector2(3, -2), Vector2(5, 14), Vector2(-5, 14)]), Pal.g(0.02))
 	Ciz.yay(self, Vector2(0, -4), 8.0, 0.0, TAU, 14, Pal.g(g), 1.2)
 	if _acik:
 		draw_set_transform(Vector2(0, -4), k * PI * 0.5, Vector2.ONE)

@@ -103,19 +103,21 @@ func _draw() -> void:
 	var hw := width * 0.5
 	var y := _y
 	# mil: plakanın altından suyun içine
-	draw_rect(Rect2(-5, y + HEAD_H, 10, dip - y - HEAD_H), Pal.g(0.32))
-	draw_line(Vector2(-2.5, y + HEAD_H), Vector2(-2.5, dip), Pal.g(0.7), 1.0)
-	draw_line(Vector2(4, y + HEAD_H), Vector2(4, dip), Pal.g(0.15), 1.0)
+	if not Pal.kare(self, "kare/ince_pres_mil", Rect2(-6, y + HEAD_H, 12, dip - y - HEAD_H)):
+		draw_rect(Rect2(-5, y + HEAD_H, 10, dip - y - HEAD_H), Pal.g(0.32))
+		draw_line(Vector2(-2.5, y + HEAD_H), Vector2(-2.5, dip), Pal.g(0.7), 1.0)
+		draw_line(Vector2(4, y + HEAD_H), Vector2(4, dip), Pal.g(0.15), 1.0)
 	# boyun bileziği
 	draw_rect(Rect2(-9, y + HEAD_H, 18, 6), Pal.g(0.18))
 	# plaka
 	var r := Rect2(-hw, y, width, HEAD_H)
-	draw_rect(r.grow(1.5), Pal.g(0.03))
-	draw_rect(r, Pal.g(0.16))
-	draw_rect(Rect2(-hw, y, width, 3), Pal.g(0.4))
-	Ciz.cerceve(self, r, Pal.g(0.45), 1.0)
-	Ciz.daire(self, Vector2(-hw + 4, y + 8), 1.2, Pal.g(0.5))
-	Ciz.daire(self, Vector2(hw - 4, y + 8), 1.2, Pal.g(0.5))
+	if not Pal.kare(self, "kare/ince_pres_kafa", r.grow(1.5)):
+		draw_rect(r.grow(1.5), Pal.g(0.03))
+		draw_rect(r, Pal.g(0.16))
+		draw_rect(Rect2(-hw, y, width, 3), Pal.g(0.4))
+		Ciz.cerceve(self, r, Pal.g(0.45), 1.0)
+		Ciz.daire(self, Vector2(-hw + 4, y + 8), 1.2, Pal.g(0.5))
+		Ciz.daire(self, Vector2(hw - 4, y + 8), 1.2, Pal.g(0.5))
 	# uyarı ışığı: batmadan önce hızla yanıp söner
 	var kal := _batmaya()
 	var isik := 0.25

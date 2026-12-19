@@ -41,6 +41,26 @@ static func tex(path: String) -> Texture2D:
 	_cache[path] = t
 	return t
 
+## Çizilmiş kare varsa (sanat/<yol>.png) r dikdörtgenine çizer ve true döner; yoksa false döner,
+## çağıran kendi prosedürel çizimine devam eder. r.size.x <= 0 ise genişlik dokunun oranından gelir
+## (r.position.x orta nokta sayılır).
+static func kare(ci: CanvasItem, yol: String, r: Rect2, renk := Color.WHITE) -> bool:
+	var t := tex(yol)
+	if t == null:
+		return false
+	if r.size.x <= 0.0:
+		var w := r.size.y * t.get_width() / float(t.get_height())
+		r = Rect2(r.position.x - w * 0.5, r.position.y, w, r.size.y)
+	ci.draw_texture_rect(t, r, false, renk)
+	return true
+
+## Animasyonlu kare: <yol>_0 .. <yol>_<n-1>; faz 0..1 döngü. Hiç kare yoksa false.
+static func kare_anim(ci: CanvasItem, yol: String, n: int, faz: float, r: Rect2, renk := Color.WHITE) -> bool:
+	var k := int(fposmod(faz, 1.0) * n) % maxi(n, 1)
+	if kare(ci, "%s_%d" % [yol, k], r, renk):
+		return true
+	return kare(ci, "%s_0" % yol, r, renk)
+
 static var _view_frame := -1
 static var _view := Rect2()
 

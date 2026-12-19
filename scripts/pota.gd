@@ -73,10 +73,11 @@ func _draw() -> void:
 		y += 9.0
 	draw_set_transform(Vector2(0, 0), a, Vector2.ONE)
 	# kova: aşağı daralan kalın gövde, akkor ağız
-	var govde := PackedVector2Array([Vector2(-30, 4), Vector2(30, 4), Vector2(24, 62), Vector2(-24, 62)])
-	draw_colored_polygon(govde, Pal.g(0.12))
-	draw_polyline(PackedVector2Array([govde[0], govde[1], govde[2], govde[3], govde[0]]), Pal.g(0.35), 2.0)
-	draw_line(Vector2(-34, 0), Vector2(34, 0), Pal.g(0.3), 4.0)
+	if not Pal.kare(self, "kare/pota", Rect2(-38, -8, 76, 72)):
+		var govde := PackedVector2Array([Vector2(-30, 4), Vector2(30, 4), Vector2(24, 62), Vector2(-24, 62)])
+		draw_colored_polygon(govde, Pal.g(0.12))
+		draw_polyline(PackedVector2Array([govde[0], govde[1], govde[2], govde[3], govde[0]]), Pal.g(0.35), 2.0)
+		draw_line(Vector2(-34, 0), Vector2(34, 0), Pal.g(0.3), 4.0)
 	draw_rect(Rect2(-26, 2, 52, 6), Pal.g(1.8, 0.85))
 	# dökme ağzı (gaga)
 	draw_colored_polygon(PackedVector2Array([Vector2(26, 4), Vector2(40, -2), Vector2(32, 12)]), Pal.g(0.14))
