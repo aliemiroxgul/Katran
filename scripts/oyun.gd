@@ -2,9 +2,17 @@ extends CanvasLayer
 class_name Oyun
 ## Oyun genel durumu (autoload "OyunSistemi"): ilerleme, ayarlar, sahne geçişi (kararma), Esc duraklatma menüsü.
 ## Bölümler otomatik bulunur: res://scenes/level_NN.tscn. Yeni bölüm için sahne dosyası eklemek yeter.
+## Ek bölümler (Kayıp Damlalar): res://scenes/ek_NN.tscn. Ana hikâyenin sırasına ve kilidine karışmaz.
+## Kontrol noktaları kayda yazılır: menüdeki "Devam et" oyunu son noktadan açar.
 
 const AYAR := "user://ayar.cfg"
 const MENU := "res://scenes/menu.tscn"
+const JENERIK := "res://scenes/jenerik.tscn"
+
+## Bölüm başına renk damlası sayısı (menüde "3/7" gösterimi; test sahneleri sayıp karşılaştırır).
+const DAMLA := {"level_01": 5, "level_02": 7, "level_03": 7, "level_04": 6, "level_05": 10,
+	"ek_01": 3, "ek_02": 3, "ek_03": 3, "ek_04": 4}
+const EK_ADLAR := {"ek_01": "AĞIR GÖLGE", "ek_02": "ÜÇ KAPININ YALANI", "ek_03": "BUHAR KUYUSU", "ek_04": "ZITLIK KALESİ"}
 
 static var _i: Oyun
 
@@ -56,15 +64,30 @@ func _process(_delta: float) -> void:
 		if i >= 0:
 			_ayar_yaz("ilerleme", "en_son", maxi(int(_ayar_oku("ilerleme", "en_son", 0)), i))
 			_ayar_yaz("ilerleme", "son_oynanan", i)
+		if i >= 0 or ekler().has(s.scene_file_path):
+			_ayar_yaz("ilerleme", "son_yol", s.scene_file_path)
+			if _devam:
+				_noktaya_koy(s)
+			else:
+				nokta_sil()   # bölüme baştan girildi: eski nokta geçersiz
+		_devam = false
 	get_node("Perde").queue_redraw()
 	if _duraklat.visible:
 		var sz := get_viewport().get_visible_rect().size
-		_liste.size = Vector2(sz.x, 300)
-		_liste.position = Vector2(0, sz.y * 0.42)
+		_liste.sigdir(5 if _sayfa == "ana" else 9, sz.y * 0.5)
+		_liste.size = Vector2(sz.x, sz.y * 0.5)
+		_liste.position = Vector2(0, sz.y * (0.42 if _sayfa == "ana" else 0.38))
 		_duraklat.queue_redraw()
 
+func _notification(ne: int) -> void:
+	# pencere odağı kaybolunca (Alt+Tab) oyun kendiliğinden durur
+	if ne == NOTIFICATION_APPLICATION_FOCUS_OUT and _duraklat and not _duraklat.visible and _oyunda():
+		if OS.get_cmdline_user_args().is_empty():   # hata ayıklama / test çalışmaları durmasın
+			_ac_duraklat()
+
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_P):
+	var kol: bool = e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START
+	if kol or (e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_P)):
 		var p := get_tree().get_first_node_in_group("player")
 		if p and p.get("ascending"):
 			return   # çıkış yükselişinde menü açılmaz
@@ -74,7 +97,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _oyunda() -> bool:
 	var s := get_tree().current_scene
-	if s == null or not s.scene_file_path.get_file().begins_with("level_") or _gecis:
+	if s == null or _gecis or not (s.scene_file_path.get_file().begins_with("level_") or s.scene_file_path.get_file().begins_with("ek_")):
 		return false
 	var p := get_tree().get_first_node_in_group("player")
 	# bölüm sonu kartında (finished) duraklatma açılabilir: ana menüye dönüş için
@@ -90,6 +113,85 @@ static func bolumler() -> PackedStringArray:
 			r.append("res://scenes/" + f)
 	r.sort()
 	return r
+
+## Ek bölümler (Kayıp Damlalar), sıralı.
+static func ekler() -> PackedStringArray:
+	var r := PackedStringArray()
+	for f in ResourceLoader.list_directory("res://scenes"):
+		if f.begins_with("ek_") and f.ends_with(".tscn"):
+			r.append("res://scenes/" + f)
+	r.sort()
+	return r
+
+# ------------------------------------------------------------------ kontrol noktası kaydı
+
+static var _devam := false
+
+## Kaldığı yer: son oynanan bölüm (yoksa "").
+static func son_yol() -> String:
+	var y := String(_ayar_oku("ilerleme", "son_yol", ""))
+	if y != "" and ResourceLoader.exists(y):
+		return y
+	var bl := bolumler()   # eski kayıt: yalnız bölüm sırası vardı
+	var i := int(_ayar_oku("ilerleme", "son_oynanan", 0))
+	return bl[clampi(i, 0, bl.size() - 1)] if i > 0 and not bl.is_empty() else ""
+
+## Menüdeki "Devam et": son bölümü kayıtlı kontrol noktasından açar.
+static func devam_et() -> void:
+	_devam = true
+	git(son_yol(), 1.4, false)
+
+## Oyuncu bir kontrol noktasına vardı (zones.gd). Çekilmiş kollar ve basılı plakalar da yazılır.
+static func nokta_kaydet(p: Vector2) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var s := tree.current_scene if tree else null
+	if s == null or s.has_meta("ters_baslar") or s.scene_file_path == "":
+		return   # önsözde kural yol boyunca değişir: baştan oynanır
+	var k := PackedStringArray()
+	for n in tree.get_nodes_in_group("kalici"):
+		if n.kayitta_mi():
+			k.append(String(s.get_path_to(n)))
+	var c := _cfg()
+	c.set_value("nokta", "yol", s.scene_file_path)
+	c.set_value("nokta", "yer", p)
+	c.set_value("nokta", "acik", k)
+	c.save(AYAR)
+
+static func nokta_sil() -> void:
+	var c := _cfg()
+	if c.has_section("nokta"):
+		c.erase_section("nokta")
+		c.save(AYAR)
+
+func _noktaya_koy(s: Node) -> void:
+	var c := _cfg()
+	if String(c.get_value("nokta", "yol", "")) != s.scene_file_path:
+		return
+	var p := get_tree().get_first_node_in_group("player") as Creature
+	if p == null:
+		return
+	for y in c.get_value("nokta", "acik", PackedStringArray()):
+		var n := s.get_node_or_null(NodePath(y))
+		if n and n.has_method("kayittan"):
+			n.kayittan()
+	var yer: Vector2 = c.get_value("nokta", "yer", p.global_position)
+	p.respawn_point = yer
+	p.global_position = yer
+	p.velocity = Vector2.ZERO
+	p.reset_physics_interpolation()
+	var cam := p.get_node_or_null("Camera2D") as Camera2D
+	if cam:
+		cam.reset_smoothing()
+
+## Hikâye bitti mi (jenerik görüldü)?
+static func bitti() -> bool:
+	return bool(_ayar_oku("ilerleme", "bitti", false))
+
+static func bitir() -> void:
+	_ayar_yaz("ilerleme", "bitti", true)
+	nokta_sil()
+	_ayar_yaz("ilerleme", "son_yol", "")
+	_ayar_yaz("ilerleme", "son_oynanan", 0)
 
 static func gecis_var() -> bool:
 	return _i != null and _i._gecis
@@ -134,30 +236,61 @@ static func tam_ekran_ayarla(on: bool) -> void:
 	_ayar_yaz("ekran", "tam", on)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 
+static func dikey_es() -> bool:
+	return bool(_ayar_oku("ekran", "dikey_es", true))
+
+static func dikey_es_ayarla(on: bool) -> void:
+	_ayar_yaz("ekran", "dikey_es", on)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if on else DisplayServer.VSYNC_DISABLED)
+
+static func sarsinti_ayarla(on: bool) -> void:
+	_ayar_yaz("erisim", "sarsinti", on)
+	Pal.sarsinti_acik = on
+	if not on:
+		Pal.shake = 0.0
+
+static func cakma_ayarla(az: bool) -> void:
+	_ayar_yaz("erisim", "az_cakma", az)
+	City.az_cakma = az
+
 static func ayarlari_uygula() -> void:
-	for b in ["Muzik", "Ortam", "Efekt"]:
+	for b in ["Master", "Muzik", "Ortam", "Efekt"]:
 		ses_ayarla(b, ses_seviye(b))
+	Pal.sarsinti_acik = bool(_ayar_oku("erisim", "sarsinti", true))
+	City.az_cakma = bool(_ayar_oku("erisim", "az_cakma", false))
+	if DisplayServer.get_name() != "headless" and not dikey_es():
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	if tam_ekran() and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 ## Ayar sayfası öğeleri: ana menü ve duraklatma menüsü aynı listeyi kullanır.
 static func ayar_ogeleri() -> Array:
 	return [
+		{"yazi": "GENEL SES", "deger": "%d" % roundi(ses_seviye("Master") * 100)},
 		{"yazi": "MÜZİK", "deger": "%d" % roundi(ses_seviye("Muzik") * 100)},
 		{"yazi": "ORTAM", "deger": "%d" % roundi(ses_seviye("Ortam") * 100)},
 		{"yazi": "EFEKT", "deger": "%d" % roundi(ses_seviye("Efekt") * 100)},
 		{"yazi": "TAM EKRAN", "deger": "AÇIK" if tam_ekran() else "KAPALI"},
-		{"yazi": "GERİ"},
+		{"yazi": "DİKEY EŞİTLEME", "deger": "AÇIK" if dikey_es() else "KAPALI"},
+		{"yazi": "EKRAN SARSINTISI", "deger": "AÇIK" if Pal.sarsinti_acik else "KAPALI"},
+		{"yazi": "IŞIK ÇAKMALARI", "deger": "AZ" if City.az_cakma else "TAM"},
+		{"yazi": "GERİ", "id": "geri"},
 	]
 
 ## Ayar sayfasında i. öğe yon kadar değişti.
 static func ayar_degistir(i: int, yon: int) -> void:
 	match i:
-		0, 1, 2:
-			var b: String = ["Muzik", "Ortam", "Efekt"][i]
+		0, 1, 2, 3:
+			var b: String = ["Master", "Muzik", "Ortam", "Efekt"][i]
 			ses_ayarla(b, ses_seviye(b) + 0.05 * yon)
-		3:
+		4:
 			tam_ekran_ayarla(not tam_ekran())
+		5:
+			dikey_es_ayarla(not dikey_es())
+		6:
+			sarsinti_ayarla(not Pal.sarsinti_acik)
+		7:
+			cakma_ayarla(not City.az_cakma)
 
 static func _cfg() -> ConfigFile:
 	var c := ConfigFile.new()
@@ -178,6 +311,9 @@ static func _kayit_tasi() -> void:
 
 ## Menüde görünen bölüm adı: level_00 ÖNSÖZ, level_06 FİNAL (makine), diğerleri dosya numarası.
 static func bolum_adi(yol: String) -> String:
+	var ek := yol.get_file().get_basename()
+	if ek.begins_with("ek_"):
+		return EK_ADLAR.get(ek, "EK BÖLÜM %d" % int(ek.substr(3, 2)))
 	var no := int(yol.get_file().substr(6, 2))
 	if no == 0:
 		return "ÖNSÖZ · YANSIMA"
@@ -192,6 +328,19 @@ static var cephane := 0
 static func damla_sayisi() -> int:
 	var c := _cfg()
 	return c.get_section_keys("damla").size() if c.has_section("damla") else 0
+
+## Bu bölümde toplanan / toplam damla: "3/7". Damlası olmayan bölümde boş.
+static func damla_durumu(yol: String) -> String:
+	var ad := yol.get_file().get_basename()
+	if not DAMLA.has(ad):
+		return ""
+	var n := 0
+	var c := _cfg()
+	if c.has_section("damla"):
+		for k in c.get_section_keys("damla"):
+			if k.begins_with(ad + "/"):
+				n += 1
+	return "%d/%d" % [n, DAMLA[ad]]
 
 static func damla_alindi_mi(anahtar: String) -> bool:
 	return _cfg().has_section_key("damla", anahtar)
@@ -209,9 +358,11 @@ static func damla_ekle(n: int) -> void:
 static func damlalari_sifirla() -> void:
 	var c := _cfg()
 	if c.has_section("damla"):
-		c.erase_section("damla")
+		for k in c.get_section_keys("damla"):
+			if k.begins_with("level_"):   # ek bölümlerin damlaları durur
+				c.erase_section_key("damla", k)
 		c.save(AYAR)
-	cephane = 0
+	cephane = damla_sayisi()
 
 ## Yeni Oyun'un başladığı bölüm: hikâye Bölüm 1'den, giriş ara sahnesiyle başlar.
 ## Önsöz (Ak'la oynanan Yansıma) menüde ayrı bölüm olarak durur.
@@ -268,7 +419,7 @@ func _kapat_duraklat() -> void:
 
 func _duraklat_sec(i: int) -> void:
 	if _sayfa == "ayar":
-		if i == 4:
+		if _liste.ogeler[i].get("id") == "geri":
 			_duraklat_geri()
 		return
 	match i:
@@ -304,4 +455,9 @@ func _ciz_duraklat() -> void:
 	var font := Pal.font(700, 3)
 	_duraklat.draw_string(font, Vector2(0, sz.y * 0.3), "DURAKLATILDI" if _sayfa == "ana" else "AYARLAR", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 30, Pal.g(1.3))
 	_duraklat.draw_line(Vector2(sz.x * 0.5 - 60, sz.y * 0.3 + 18), Vector2(sz.x * 0.5 + 60, sz.y * 0.3 + 18), Pal.g(0.4), 1.0)
+	if _sayfa == "ana":
+		var kt := "A D  yürü     Boşluk  zıpla     E  kullan     R  son noktaya dön"
+		if get_tree().get_first_node_in_group("boss"):
+			kt += "     F  damla fırlat"
+		_duraklat.draw_string(Pal.font(500), Vector2(0, sz.y - 70), kt, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 16, Pal.g(1.0))
 	_duraklat.draw_string(Pal.font(400), Vector2(0, sz.y - 40), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 15, Pal.g(0.8))

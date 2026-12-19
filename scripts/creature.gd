@@ -36,6 +36,13 @@ const MASK_LIQUID := 1
 @export var gas_duration := 3.0
 @export var speed_gas := 140.0
 @export var gas_rise := 120.0
+## Gazken W / S ile yükselişi yönlendirme (kayıp damlalar bölümleri: hızlı gaz, boru ve baca).
+@export var gaz_kontrol := false
+
+## Boru içinde taşınıyor (liquid_drain_pipe.gd): fizik ve ısı durur.
+var in_pipe := false
+## Isıtıcı / buhar menfezi üstünde (her fizik adımında yeniden işaretlenir).
+var in_heater := false
 
 var form := Form.SOLID
 var heat := 0.0
@@ -159,18 +166,40 @@ static func _ensure_inputs() -> void:
 	var map := {
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
+		"move_down": [KEY_S, KEY_DOWN],
 		"jump": [KEY_SPACE, KEY_W, KEY_UP],
 		"interact": [KEY_E],
 		"restart": [KEY_R],
 	}
+	# oyun kolu: yön tuşları / sol çubuk, A zıpla, X kullan, Back son nokta
+	var kol := {
+		"move_left": [JOY_BUTTON_DPAD_LEFT],
+		"move_right": [JOY_BUTTON_DPAD_RIGHT],
+		"move_down": [JOY_BUTTON_DPAD_DOWN],
+		"jump": [JOY_BUTTON_A, JOY_BUTTON_DPAD_UP],
+		"interact": [JOY_BUTTON_X],
+		"restart": [JOY_BUTTON_BACK],
+	}
+	var eksen := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0]}
 	for action in map:
 		if InputMap.has_action(action):
 			continue
-		InputMap.add_action(action)
+		InputMap.add_action(action, 0.35)
 		for k in map[action]:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = k
 			InputMap.action_add_event(action, ev)
+		for b in kol[action]:
+			var jb := InputEventJoypadButton.new()
+			jb.button_index = b
+			jb.device = -1
+			InputMap.action_add_event(action, jb)
+		if eksen.has(action):
+			var jm := InputEventJoypadMotion.new()
+			jm.axis = eksen[action][0]
+			jm.axis_value = eksen[action][1]
+			jm.device = -1
+			InputMap.action_add_event(action, jm)
 
 func _apply_shape(s: Vector2) -> void:
 	_shape.size = s
@@ -215,8 +244,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("restart") and not finished and not kilitli:
 		respawn()
+	if in_pipe:
+		in_light = false
+		_update_camera(delta)
+		return
 	in_light = _check_light()
 	_update_heat(delta)
+	in_heater = false
 
 	var dir := 0.0 if (finished or kilitli or _don_t > 0.0) else Input.get_axis("move_left", "move_right")
 	if _demo:
@@ -230,7 +264,13 @@ func _physics_process(delta: float) -> void:
 
 	if form == Form.GAS:
 		# gaz: yerçekimi yok, yavaşça yükselir, hafifçe salınır
-		velocity.y = move_toward(velocity.y, -gas_rise + sin(_t * 2.3) * 18.0, 520.0 * delta)
+		var vy_hedef := -gas_rise + sin(_t * 2.3) * 18.0
+		if gaz_kontrol and not finished and not kilitli:
+			if Input.is_action_pressed("jump"):
+				vy_hedef = -220.0
+			elif Input.is_action_pressed("move_down"):
+				vy_hedef = 140.0
+		velocity.y = move_toward(velocity.y, vy_hedef, (900.0 if gaz_kontrol else 520.0) * delta)
 		_coyote = 0.0
 	elif is_on_floor():
 		_coyote = 0.1
@@ -258,6 +298,8 @@ func _physics_process(delta: float) -> void:
 		_air_t += delta
 	var vy_once := velocity.y
 	move_and_slide()
+	if form == Form.SOLID and dir != 0.0 and is_on_floor():
+		_kasa_it(dir, delta)
 	if vy_once < -20.0 and is_on_ceiling():
 		_kose_duzelt(vy_once)
 	if is_on_floor() and not _was_floor:
@@ -285,6 +327,16 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > olum_y:
 		respawn()
 	_update_camera(delta)
+
+## Katı beden yürürken dayandığı ağır kasayı iter (heavy_crate_shadow_cover.gd).
+func _kasa_it(dir: float, delta: float) -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var n := c.get_normal()
+		if absf(n.x) > 0.5 and signf(-n.x) == signf(dir):
+			var k := c.get_collider()
+			if k and k.has_method("try_push"):
+				k.try_push(dir, delta)
 
 ## Platform oyunlarındaki "köşe düzeltmesi": yükselirken bir tavanın köşesine birkaç piksel takılınca
 ## yana kayıp yola devam eder. Gaz için daha cömert (ızgaranın kenarında asılı kalmasın).
@@ -334,16 +386,16 @@ func _update_heat(delta: float) -> void:
 		_update_ak(delta)
 		return
 	if form == Form.SOLID:
-		if in_light:
-			heat = minf(1.0, heat + delta * light_burn / melt_time)
+		if in_light or in_heater:
+			heat = minf(1.0, heat + delta * maxf(light_burn, 1.8 if in_heater else 0.0) / melt_time)
 		else:
 			heat = maxf(0.0, heat - delta / cool_time)
 		if heat >= 1.0:
 			_to_liquid()
 	elif form == Form.LIQUID:
-		if in_light:
+		if in_light or in_heater:
 			liquid_left = liquid_duration
-			vapor = minf(1.0, vapor + delta / vapor_time)
+			vapor = minf(1.0, vapor + delta * (2.0 if in_heater else 1.0) / vapor_time)
 			if vapor >= 1.0:
 				_to_gas()
 				return
@@ -353,7 +405,7 @@ func _update_heat(delta: float) -> void:
 		if liquid_left <= 0.0 and not _try_solid():
 			liquid_left = 0.0   # üstte yer yok: yer açılana kadar sıvı kal
 	else:
-		if in_light:
+		if in_light or in_heater:
 			gas_left = gas_duration
 		else:
 			gas_left -= delta
@@ -462,6 +514,51 @@ func melt_now() -> void:
 	if form == Form.SOLID:
 		_to_liquid()
 
+## Sıcak buhar menfezi: hangi hâlde olursa olsun anında gaz.
+func force_gas() -> void:
+	if finished or kilitli or in_pipe:
+		return
+	if form != Form.GAS:
+		_to_gas()
+	if form == Form.GAS:
+		gas_left = gas_duration
+
+## Soğuk hava: gaz / sıvı anında katılaşır (yer yoksa sıvı kalır).
+func force_solid() -> void:
+	if finished or form == Form.SOLID or in_pipe:
+		return
+	if form == Form.GAS:
+		_condense()
+	else:
+		_try_solid()
+
+## Yüksek voltaj: yalnız sıvıyı çarpar (katı yalıtkan, gaz üstünden süzülür).
+func trigger_electric_shock() -> void:
+	if form != Form.LIQUID or finished or ascending or kilitli or in_pipe:
+		return
+	Ses.cal("kivilcim", global_position, 6.0)
+	Pal.add_shake(2.5)
+	respawn()
+
+## Isı lazeri: katıyı ve sıvıyı yok eder, gaz içinden geçer.
+func trigger_laser_kill() -> void:
+	if form == Form.GAS or finished or ascending or kilitli or in_pipe:
+		return
+	Ses.cal("eri", global_position, 2.0)
+	Pal.add_shake(3.0)
+	respawn()
+
+## Yanlış kapı: gölge Katran'ı başka bir yere geri çeker.
+func teleport_to(hedef: Vector2) -> void:
+	in_pipe = false
+	velocity = Vector2.ZERO
+	global_position = hedef
+	_halkalar.append({"p": hedef, "t": 0.0, "g": 0.9})
+	_yerlestir()
+	reset_physics_interpolation()
+	if _cam:
+		_cam.reset_smoothing()
+
 func _try_solid() -> bool:
 	var q := PhysicsShapeQueryParameters2D.new()
 	var r := RectangleShape2D.new()
@@ -569,6 +666,9 @@ func respawn() -> void:
 	if finished or ascending or kilitli:
 		return   # bölüm sonu / yükseliş / final: geri dönüş yok
 	var onceki := form
+	in_pipe = false
+	in_heater = false
+	get_tree().call_group("heavy_crates", "reset_to_start")
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
 	_toplanma.clear()

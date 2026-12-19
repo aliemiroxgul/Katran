@@ -36,6 +36,13 @@ class_name City
 
 ## 0..1: o anki şimşek parlaklığı. Yağmur, sis, su birikintileri okur.
 static var flash := 0.0
+## Ayarlar: ışık çakmaları azaltılsın mı (ışığa duyarlı oyuncular için). Yalnız görüntüyü etkiler.
+static var az_cakma := false
+
+## Çizimde kullanılacak şimşek parlaklığı (oyun mantığı `flash`ı okur).
+static func parlak() -> float:
+	return flash * (0.18 if az_cakma else 1.0)
+
 ## 0..1: yaklaşan şimşeğin uyarısı (warn_time > 0 ise). Storm ve HUD okur.
 static var warn := 0.0
 ## Her çakmada bir artar: fırtına bir çakmayı bir kez uygular.
@@ -106,7 +113,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw_sky() -> void:
-	var fl := flash if not Engine.is_editor_hint() else 0.0
+	var fl := parlak() if not Engine.is_editor_hint() else 0.0
 	_sky_flash = fl
 	if sky:
 		var r := Rect2(x_from, -1400, x_to - x_from, 1400)
@@ -131,7 +138,7 @@ func _draw() -> void:
 		var t := Pal.tex("doku/sehir")
 		var sc := painted_height / t.get_height()
 		draw_set_transform(Vector2(x_from, -painted_height * 0.9), 0.0, Vector2(sc, sc))
-		var fl := flash if react_to_lightning else 0.0
+		var fl := parlak() if react_to_lightning else 0.0
 		_drawn_flash = fl
 		draw_texture_rect(t, Rect2(0, 0, (x_to - x_from) / sc, t.get_height()), true, Pal.g(painted_shade * (1.0 + fl * 1.6)))
 		draw_set_transform(Vector2.ZERO)

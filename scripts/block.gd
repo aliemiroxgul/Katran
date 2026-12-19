@@ -43,6 +43,14 @@ func _sync() -> void:
 		_col.position = size * 0.5
 	queue_redraw()
 
+## Zemin kapağı: sola kayarak açılır, sonra çarpışması kalkar (yük asansörü).
+func retract(sure := 0.9) -> void:
+	var tw := create_tween()
+	tw.tween_property(self, "size:x", 2.0, sure).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func():
+		_col.set_deferred("disabled", true)
+		hide())
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	if style == 7:

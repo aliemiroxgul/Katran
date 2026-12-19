@@ -129,7 +129,7 @@ func _draw() -> void:
 func _draw_glow() -> void:
 	# pencere arkası: şimşek (sahnede City varsa) ve yavaş nefes alan uzak dökümhane parıltısı
 	var view := Pal.view_rect(self)
-	var fl := City.flash
+	var fl := City.parlak()
 	for wx in windows:
 		var r := Rect2(global_position + Vector2(wx, window_top), window_size)
 		if not r.intersects(view):

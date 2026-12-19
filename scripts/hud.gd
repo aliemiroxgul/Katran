@@ -38,8 +38,27 @@ var _kontrol_a := 1.0
 var _damla_eski := -1
 var _boss := false   # finalde F ipucu ve damla sayacı hep görünür
 var _damla_nabiz := 0.0
+var _gorev := ""          # ek bölümlerin görev satırı (objective_trigger.gd)
+var _gorev_t := 0.0
+var _bilmece := ["", ""]  # taş yazıt: [başlık, metin]
+var _bilmece_a := 0.0
+
+func set_objective(metin: String) -> void:
+	if metin != _gorev:
+		_gorev = metin
+		_gorev_t = 0.0
+
+func set_riddle(baslik: String, metin: String) -> void:
+	_bilmece = [baslik, metin]
+	_bilmece_acik = true
+
+func clear_riddle() -> void:
+	_bilmece_acik = false
+
+var _bilmece_acik := false
 
 func _ready() -> void:
+	add_to_group("hud")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_uyari = ""
@@ -53,6 +72,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	baslik_a = 1.0 - smoothstep(title_sure * 0.53, title_sure, _t) if title != "" else 0.0
 	_uyari_t += delta
+	_gorev_t += delta
+	_bilmece_a = move_toward(_bilmece_a, 1.0 if _bilmece_acik else 0.0, delta * 4.0)
 	# hata ayıklama: -- --shot=D:/yol.png  verilirse 2 sn sonra (ya da --shot_at=sn) tek ekran görüntüsü alıp çıkar
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot_at="):
@@ -105,7 +126,17 @@ func _draw() -> void:
 		var kontrol := "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön"
 		if _boss:
 			kontrol += "      F  damla fırlat"
+		elif _player and _player.gaz_kontrol:
+			kontrol += "      W S  gazken yüksel, alçal"
 		_yazi(f_ince, Vector2(36, sz.y - 30), kontrol, 17, Pal.g(1.0, _kontrol_a))
+
+	# görev satırı: üst ortada; yeni gelince parlak, sonra sönükleşir
+	if _gorev != "" and not sus and _done_t < 0.0 and _t > title_sure:
+		var ga := clampf(_gorev_t / 0.4, 0.0, 1.0)
+		var gv := lerpf(1.5, 0.85, smoothstep(3.0, 6.0, _gorev_t))
+		_yazi(f_orta, Vector2(0, 42), _gorev, 17, Pal.g(gv, ga), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+	if _bilmece_a > 0.01:
+		_draw_bilmece(f_kalin, f_ince)
 
 	# uyarı şeridi
 	if _uyari != "" and _uyari_t < _uyari_sure:
@@ -134,6 +165,17 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, sz), Pal.g(0.0, 0.75 * a))
 		_yazi(Pal.font(700, 4), Vector2(0, sz.y * 0.45), end_title, 42, Pal.g(1.5, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 		_yazi(f_ince, Vector2(0, sz.y * 0.45 + 40), end_sub, 21, Pal.g(1.1, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+
+## Taş yazıt: ekranın altında açılan bilmece levhası.
+func _draw_bilmece(f_bas: Font, f: Font) -> void:
+	var a := _bilmece_a
+	var w := minf(size.x * 0.62, 820.0)
+	var yuk := f.get_multiline_string_size(_bilmece[1], HORIZONTAL_ALIGNMENT_CENTER, w - 60.0, 21).y
+	var r := Rect2(Vector2((size.x - w) * 0.5, size.y - yuk - 150.0 + 20.0 * (1.0 - a)), Vector2(w, yuk + 78.0))
+	draw_rect(r, Color(0.02, 0.02, 0.025, 0.88 * a))
+	draw_rect(r, Pal.g(0.5, a), false, 1.5)
+	draw_string(f_bas, r.position + Vector2(0, 32), _bilmece[0], HORIZONTAL_ALIGNMENT_CENTER, w, 17, Pal.g(1.3, a))
+	draw_multiline_string(f, r.position + Vector2(30, 62), _bilmece[1], HORIZONTAL_ALIGNMENT_CENTER, w - 60.0, 21, -1, Pal.g(1.1, a))
 
 ## Sol üst: hâl adı + tek çubuk. Katıyken çubuk ısıdır; sıvı/gazken kalan süre.
 func _draw_hal(f_orta: Font, f_ince: Font) -> void:

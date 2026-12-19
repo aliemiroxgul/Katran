@@ -3,6 +3,9 @@ extends Area2D
 class_name Lever
 ## Duvar kolu. Yalnız katı beden çekebilir (sıvının eli yok).
 
+## Çekilince: bulmaca yöneticileri (mühür, iki aşamalı kilit) dinler.
+signal state_changed(active: bool)
+
 @export var door_path: NodePath
 ## Şalter: çekilince bu lambaları kapatır (power_on = true ise yakar).
 @export var lamp_paths: Array[NodePath] = []
@@ -24,6 +27,7 @@ var _kiv: Array[Dictionary] = []
 var _parla := 0.0
 
 func _ready() -> void:
+	add_to_group("kalici")
 	collision_layer = 0
 	collision_mask = 4
 	var cs := CollisionShape2D.new()
@@ -65,13 +69,35 @@ func _process(_delta: float) -> void:
 		Pal.add_shake(1.5)
 		for i in 14:
 			_kiv.append({"p": Vector2(0, -40), "v": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(80, 240), "l": randf_range(0.5, 0.9)})
-		var d := get_node_or_null(door_path)
-		if d and d.has_method("open"):
-			d.open()
+		_hedef_ac()
 		if finish_level:
 			_player.kilitli = true   # final: ışıklar sönerken oyuncu dolaşamaz, geri dönemez
 		_switch_lamps()
 	queue_redraw()
+
+func _hedef_ac() -> void:
+	var d := get_node_or_null(door_path)
+	if d and d.has_method("open"):
+		d.open()
+	elif d and d.has_method("activate"):
+		d.activate()
+	state_changed.emit(true)
+
+## Kontrol noktası kaydı (Oyun.nokta_kaydet): çekilmiş kol yazılır.
+func kayitta_mi() -> bool:
+	return pulled and not finish_level
+
+## Kayıttan devam: kol önceki oturumda çekilmişti. Animasyonsuz uygulanır.
+func kayittan() -> void:
+	if pulled or finish_level:
+		return
+	pulled = true
+	_angle = 0.65
+	_hedef_ac()
+	for lp in lamp_paths:
+		var l := get_node_or_null(lp)
+		if l and l.has_method("set_power"):
+			l.set_power(power_on)
 
 func _switch_lamps() -> void:
 	var p := _player

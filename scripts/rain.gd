@@ -104,7 +104,7 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter("lamp_n", n)
 		_mat.set_shader_parameter("lamps_a", _la)
 		_mat.set_shader_parameter("lamps_b", _lb)
-		_mat.set_shader_parameter("flash", City.flash)
+		_mat.set_shader_parameter("flash", City.parlak())
 		# zemin görünüyorsa rastgele noktalara sıçrama
 		var gx0 := maxf(_view.position.x, area.position.x)
 		var gx1 := minf(_view.end.x, area.end.x)
@@ -145,7 +145,7 @@ func _draw_ground() -> void:
 		if c.x + w < _view.position.x or c.x - w > _view.end.x:
 			continue
 		var lit := _light_at(c + Vector2(0, -6)) if lamp_lit else 0.0
-		var refl := lit + City.flash * 0.5
+		var refl := lit + City.parlak() * 0.5
 		_pud.draw_set_transform(c, 0.0, Vector2(1.0, 0.09))
 		_pud.draw_circle(Vector2.ZERO, w * 0.5, Pal.g(0.015, 0.75), true, -1.0, true)
 		# ıslak yüzeyde lambanın yansıması: ortada parlak, kenara doğru sönen leke

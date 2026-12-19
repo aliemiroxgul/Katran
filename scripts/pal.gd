@@ -23,8 +23,12 @@ static var shake := 0.0
 ## Zıt kural (önsöz, Ak): ışık ısıtır/korur, karanlık dondurur. Sahne değişince kapanır (Oyun).
 static var ters := false
 
+## Ayarlar: ekran sarsıntısı açık mı (Oyun.ayarlari_uygula doldurur).
+static var sarsinti_acik := true
+
 static func add_shake(a: float) -> void:
-	shake = maxf(shake, a)
+	if sarsinti_acik:
+		shake = maxf(shake, a)
 
 ## Sanat dosyası yükler: "kare/kasa" -> res://sanat/kare/kasa.png. Yoksa null döner (çizim yedeğe düşer).
 static func tex(path: String) -> Texture2D:

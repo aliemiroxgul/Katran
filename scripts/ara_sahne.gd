@@ -102,6 +102,15 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton and e.pressed:   # oyun kolu: A devam, B / Start geç
+		if e.button_index == JOY_BUTTON_A:
+			_ilerle()
+		elif e.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]:
+			if _son_kart >= 0.0:
+				_son_kart = 99.0
+			else:
+				_bitir()
+		return
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	if e.keycode == KEY_ESCAPE:
@@ -145,7 +154,8 @@ func _process(delta: float) -> void:
 		if _son_kart > 4.5 and not Oyun.gecis_var():
 			Hikaye.bekleyen = ""
 			_son_kart = -100.0
-			Oyun.git(Oyun.MENU, 1.6, false)
+			Oyun.bitir()
+			Oyun.git(Oyun.JENERIK, 1.6, false)
 	for pn in _paneller:
 		pn["t"] += delta
 		_panel_guncelle(pn)
@@ -258,8 +268,8 @@ func _panel_guncelle(pn: Dictionary) -> void:
 		var d := t - 1.0
 		if d >= 0.0 and not pn.get("vurdu", false):
 			pn["vurdu"] = true
-			_flas = 0.85
-			_sarsinti = 1.0
+			_flas = 0.3 if City.az_cakma else 0.85
+			_sarsinti = 1.0 if Pal.sarsinti_acik else 0.0
 			Pal.add_shake(1.0)
 		m.set_shader_parameter("ilerleme", clampf(d / 3.2, 0.0, 1.0))
 	(pn["ust"] as Control).queue_redraw()

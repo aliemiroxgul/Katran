@@ -23,6 +23,10 @@ const VAR_DB := {   # efekt adına göre temel ses seviyesi
 const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozucu": -12.0,
 	"tren": -3.0, "ocak": -9.0, "bant": -17.0, "alarm": -12.0, "gozcu": -14.0, "sel": -8.0}
 
+## Kendi müziği / ortam sesi olmayan sahneler bunları ödünç alır (aynı adda dosya eklenince o çalar).
+const ODUNC := {"level_00": "level_01", "level_06": "level_04", "ek_01": "level_02", "ek_02": "level_02", "ek_03": "level_03",
+	"ek_04": "level_05", "jenerik": "menu"}
+
 static var _i: Ses
 
 var _efekt := {}          # ad -> Array[AudioStream]
@@ -168,6 +172,8 @@ func _bos(h: Array):
 var _muzik_tw := {}   # oynatıcı -> çalışan ses geçişi
 
 func _muzik_gec(ad: String, gecis: float) -> void:
+	if not ResourceLoader.exists("res://ses/muzik/%s.ogg" % ad):
+		ad = ODUNC.get(ad, ad)
 	if ad == _muzik_ad:
 		return
 	var akis: AudioStream = _dongu_akisi("res://ses/muzik/%s.ogg" % ad) if ad != "" else null
@@ -203,7 +209,10 @@ func _ortam_gec(sahne_ad: String) -> void:
 		tw.tween_callback(o.queue_free)
 	_ortam.clear()
 	_yagmurlu = false
-	for f in _liste("res://ses/ortam"):
+	var dosyalar := _liste("res://ses/ortam")
+	if sahne_ad.begins_with("ek_") or sahne_ad == "jenerik":
+		sahne_ad = ODUNC.get(sahne_ad, sahne_ad)
+	for f in dosyalar:
 		if not f.begins_with(sahne_ad + "_"):
 			continue
 		var p := AudioStreamPlayer.new()

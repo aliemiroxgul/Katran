@@ -58,6 +58,11 @@ func _ready() -> void:
 		var mb := InputEventMouseButton.new()
 		mb.button_index = MOUSE_BUTTON_LEFT
 		InputMap.action_add_event("firlat", mb)
+		for jb in [JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER]:
+			var je := InputEventJoypadButton.new()
+			je.button_index = jb
+			je.device = -1
+			InputMap.action_add_event("firlat", je)
 	for i in depo_x.size():
 		_depolar.append({"x": depo_x[i], "can": depo_can, "renk": RENK[i % RENK.size()], "sarsinti": 0.0, "kirildi_t": -1.0})
 	# Ak: Katran'ın karesi, negatif shader'la (önsözdeki Ak ile aynı)

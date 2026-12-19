@@ -1,7 +1,8 @@
 extends Control
 class_name MenuListe
-## Dikey menü listesi: klavye (W/S, oklar, Enter/Boşluk, A/D ayar, Esc geri) ve fare.
-## Öğe: {"yazi": "AYARLAR", "deger": "80", "kilitli": false}
+## Dikey menü listesi: klavye (W/S, oklar, Enter/Boşluk, A/D ayar, Esc geri), fare ve oyun kolu
+## (yön tuşları / sol çubuk, A onay, B geri).
+## Öğe: {"yazi": "AYARLAR", "deger": "80", "kilitli": false, "ek": "3/7"}  (ek: satır sonunda sönük not)
 
 signal secildi(i: int)
 signal ayarlandi(i: int, yon: int)
@@ -19,6 +20,12 @@ var aktif := true
 var _bar_y := 0.0
 var _t := 0.0
 var _parla := 0.0
+var _cubuk := Vector2i.ZERO     # sol çubuğun son yönü (basılı tutunca bir kez sayılır)
+
+## n satır verilen yüksekliğe sığsın: aralığı ve yazıyı gerekirse küçült.
+func sigdir(n: int, yukseklik: float) -> void:
+	aralik = minf(46.0, yukseklik / maxi(n, 1))
+	yazi_boyu = 22 if aralik > 40.0 else (20 if aralik > 34.0 else 18)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -57,8 +64,42 @@ func _onayla() -> void:
 	Ses.cal("menu_onay")
 	secildi.emit(secili)
 
+func _yatay(yon: int) -> void:
+	if not ogeler.is_empty() and ogeler[secili].has("deger"):
+		ayarlandi.emit(secili, yon)
+		Ses.cal("menu_gez")
+
+func _kol_girdisi(e: InputEvent) -> bool:
+	if e is InputEventJoypadButton and e.pressed:
+		match e.button_index:
+			JOY_BUTTON_DPAD_UP: _tasi(-1)
+			JOY_BUTTON_DPAD_DOWN: _tasi(1)
+			JOY_BUTTON_DPAD_LEFT: _yatay(-1)
+			JOY_BUTTON_DPAD_RIGHT: _yatay(1)
+			JOY_BUTTON_A: _onayla()
+			JOY_BUTTON_B, JOY_BUTTON_START:
+				Ses.cal("menu_geri")
+				geri.emit()
+			_: return false
+		return true
+	if e is InputEventJoypadMotion and e.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var yon := 0 if absf(e.axis_value) < 0.5 else int(signf(e.axis_value))
+		if e.axis == JOY_AXIS_LEFT_Y and yon != _cubuk.y:
+			_cubuk.y = yon
+			if yon != 0:
+				_tasi(yon)
+		elif e.axis == JOY_AXIS_LEFT_X and yon != _cubuk.x:
+			_cubuk.x = yon
+			if yon != 0:
+				_yatay(yon)
+		return true
+	return false
+
 func _input(e: InputEvent) -> void:
 	if not aktif or not is_visible_in_tree():
+		return
+	if _kol_girdisi(e):
+		get_viewport().set_input_as_handled()
 		return
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
@@ -153,5 +194,7 @@ func _draw() -> void:
 			draw_string(font, Vector2(deger_x, y + yazi_boyu * 0.36), dv, hiza, -1, yazi_boyu, Pal.g(v))
 		else:
 			draw_string(font, Vector2(0, y + yazi_boyu * 0.36), _metin(o, sec), hiza, w, yazi_boyu, Pal.g(v))
-		if kil:
-			draw_string(font, Vector2(0, y + yazi_boyu * 0.36 + 16), "kilitli", hiza, w, 12, Pal.g(0.45))
+		var not_ := "kilitli" if kil else String(o.get("ek", ""))
+		if not_ != "":
+			var nx := font.get_string_size(o["yazi"], HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu).x + 22.0
+			draw_string(Pal.font(500), Vector2(nx, y + yazi_boyu * 0.36), not_, HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu - 6, Pal.g(0.45 if kil else 0.7))

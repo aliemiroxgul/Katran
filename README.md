@@ -86,6 +86,17 @@ Kesim: `python -I sanat/araclar/kes.py sira <sheet> "ad:n,ad:n" sanat/olcu.json`
 
 Sıra: Bölüm 1 → 2 → 3 → 4 → 5 (her çıkış `next_scene` ile bir sonrakine bağlı).
 Üretilecek sanatın tam listesi: **`sanat/GEREKEN_ASSETLER.md`**.
+## Başlatma
+`KATRAN-OYNA.bat` dosyasına çift tıkla (görüntü sorunluysa: `KATRAN-OYNA.bat uyumlu`).
+
+## Kayıp Damlalar (yan hikâye, `scenes/ek_01..ek_04.tscn`)
+- Yerel sürümün itilebilir kasa, basınç plakası, asansör, boru, lazer, soğuk hava ve buhar bulmacaları.
+- Ana menüden hep açıktır, hikâye bölümlerinin kilidini etkilemez. Gazken W yukarı, S aşağı.
+
+## Kontrol noktası kaydı ve jenerik
+- "Devam et" son kontrol noktasından açar; çekilmiş kollar hatırlanır (`oyun.gd`: `nokta_kaydet`).
+- Final → SON → `scenes/jenerik.tscn` → menü. Ekip adları `scripts/jenerik.gd` içindeki `SATIRLAR` listesinde.
+
 ## Ana menü, duraklatma, ilerleme
 - Oyun `scenes/menu.tscn` ile açılır: Devam / Yeni oyun / Bölümler / Ayarlar / Çıkış.
 - **Bölümler kendiliğinden bulunur:** `scenes/level_NN.tscn` adlı her sahne listeye girer, sırası addan gelir.

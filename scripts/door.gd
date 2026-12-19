@@ -35,13 +35,30 @@ func _sync() -> void:
 		_col.position = Vector2(size.x * 0.5, h * 0.5)
 	queue_redraw()
 
+var _tw: Tween
+
+## Yeniden kapanır (basınç plakasından inilince).
+func close() -> void:
+	if not opened:
+		return
+	opened = false
+	Ses.cal("kapi", global_position + size * 0.5, -3.0)
+	if _tw:
+		_tw.kill()
+	_tw = create_tween()
+	_tw.tween_property(self, "open_amount", 0.0, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
 func open() -> void:
 	if opened:
 		return
 	opened = true
+	_t = 0.0
 	Ses.cal("kepenk" if "kepenk" in art else "kapi", global_position + size * 0.5)
 	Pal.add_shake(2.0)
+	if _tw:
+		_tw.kill()
 	var tw := create_tween()
+	_tw = tw
 	tw.tween_property(self, "open_amount", 0.97, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func(): Pal.add_shake(2.5))
 

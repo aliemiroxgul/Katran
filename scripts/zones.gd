@@ -87,12 +87,14 @@ func _on_enter(b: Node) -> void:
 			Ses.cal("kontrol", global_position)
 			_yandi = _t
 		b.respawn_point = Vector2(global_position.x, global_position.y)
+		Oyun.nokta_kaydet(b.respawn_point)
 	elif b.finished or _cikildi:
 		return   # çıkış bir kez tetiklenir
 	elif next_scene == "" or not ResourceLoader.exists(next_scene):
 		_cikildi = true
 		b.finish()   # sonraki bölüm henüz yoksa bölüm sonu kartı
 	elif not yukselerek:
+		_cikildi = true
 		b.kilitli = true
 		Oyun.git(next_scene, 1.4)
 	else:

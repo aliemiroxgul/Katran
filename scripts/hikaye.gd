@@ -28,6 +28,10 @@ const ONCE := {
 	"level_04": "firtina",
 	"level_05": "fener",
 	"level_06": "boss",
+	"ek_01": "ek_giris",
+	"ek_02": "ek_kapilar",
+	"ek_03": "ek_buhar",
+	"ek_04": "ek_kale",
 }
 
 const SAHNELER := {
@@ -77,6 +81,35 @@ const SAHNELER := {
 			"konus": ["Ak", "Renkleri geri mi istiyorsun?\nGel de al!", [0.28, 0.2], [0.53, 0.15]]},
 		{"r": [0.18, 0.75, 0.64, 0.25], "renk": true, "sure": 5.0,
 			"yazi": "Topladığın damlaları makinenin cam depolarına fırlat.\nF  fırlat   ·   ışık seni eritir, gölgede kal"},
+	]}],
+	# --- Kayıp Damlalar (yan hikâye, ek_01..ek_04)
+	"ek_giris": [{"paneller": [
+		{"r": [0.0, 0.0, 1.0, 0.6], "img": "e1_tahliye", "sure": 5.0,
+			"yazi": "Renkler söndüğü gece birkaç damla yağmura karışıp şehrin altına sızdı."},
+		{"r": [0.0, 0.62, 0.5, 0.38], "img": "g7_damla", "sure": 4.5, "ses": "damla",
+			"yazi": "Eski tahliye tünellerinde sıkışıp kaldılar."},
+		{"r": [0.52, 0.62, 0.48, 0.38], "renk": true, "sure": 6.0,
+			"yazi": "Katran peşlerinden indi.\nAğır kasayı it, gölgesine sığın."},
+	]}],
+	"ek_kapilar": [{"paneller": [
+		{"r": [0.06, 0.04, 0.88, 0.92], "img": "e2_kapilar", "sure": 5.5,
+			"yazi": "Tünelin sonunda üç kapı vardı.\nİkisi yalan söylüyordu."},
+	]}],
+	"ek_buhar": [{"paneller": [
+		{"r": [0.06, 0.04, 0.88, 0.92], "img": "e3_buhar", "sure": 5.5, "ses": "gaz",
+			"yazi": "Buhar kuyusu. Sıcak yükseltir, soğuk düşürür.\nGazken W yukarı, S aşağı süzülür."},
+	]}],
+	"ek_kale": [{"paneller": [
+		{"r": [0.06, 0.04, 0.88, 0.92], "img": "e4_kale", "sure": 5.5,
+			"yazi": "Son damlalar Ak'ın terk ettiği eski kalede, üç mührün arkasındaydı."},
+	]}],
+	"ek_son": [{"paneller": [
+		{"r": [0.0, 0.0, 0.5, 1.0], "img": "g2_katran_mutlu", "sure": 5.0, "hiza": [0.5, 0.75], "ses": "yansima",
+			"yazi": "Katran ışığa teslim olmadı. Gölgesini kabul etti."},
+		{"r": [0.52, 0.0, 0.48, 0.66], "img": "g7_damla", "sure": 4.5, "ses": "damla",
+			"yazi": "Kayıp damlalar artık onunla."},
+		{"r": [0.52, 0.68, 0.48, 0.32], "renk": true, "sure": 5.0,
+			"yazi": "Yukarıda, şehirde, her birinin dönecek bir yeri vardı."},
 	]}],
 	"son": [
 		{"paneller": [
