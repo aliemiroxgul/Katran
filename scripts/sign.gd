@@ -17,6 +17,8 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(500)
 	var y := 0.0
 	for line in text.split("\n"):
+		# koyu kontur: pencere, parmaklık gibi çizgili zeminde de okunsun
+		draw_string_outline(font, Vector2(-200, y), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, 12, Color(0, 0, 0, 0.6))
 		draw_string(font, Vector2(-199, y + 2), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(-200, y), line, HORIZONTAL_ALIGNMENT_CENTER, 400, font_size, Pal.g(maxf(shade, 0.72)))
 		y += font_size * 1.35
@@ -30,4 +32,4 @@ func _process(delta: float) -> void:
 	var hedef := 0.0 if (p and p.get("kilitli")) else 1.0
 	if _sil != hedef:
 		_sil = move_toward(_sil, hedef, delta * 2.5)
-		modulate.a = _sil
+	modulate.a = _sil * (1.0 - Hud.baslik_a)

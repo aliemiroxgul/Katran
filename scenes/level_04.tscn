@@ -68,6 +68,7 @@ script = ExtResource("city")
 painted = true
 painted_height = 900.0
 painted_shade = 0.6
+painted_fade = 0.3
 react_to_lightning = true
 seed_value = 9
 x_from = -900.0
@@ -136,6 +137,7 @@ z_index = 1
 
 [node name="TankBody" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
+visible = false
 position = Vector2(152.0, -225.0)
 size = Vector2(136.0, 124.0)
 style = 3

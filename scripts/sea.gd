@@ -62,9 +62,11 @@ func _draw() -> void:
 	while x <= x1 + 16.0:
 		pts.append(Vector2(x, surface_y + _wave(x)))
 		x += 16.0
+	# kamera yukarıdayken alt kenar yüzeyin üstünde kalıyordu: çokgen ters dönüp çizilemiyordu
+	var alt := maxf(view.end.y + 40.0, surface_y + 60.0)
 	var body := pts.duplicate()
-	body.append(Vector2(x1 + 16.0, view.end.y + 40.0))
-	body.append(Vector2(x0, view.end.y + 40.0))
+	body.append(Vector2(x1 + 16.0, alt))
+	body.append(Vector2(x0, alt))
 	draw_colored_polygon(body, Pal.g(0.018))
 	# derinlikle koyulaşan şeritler
 	for k in 5:

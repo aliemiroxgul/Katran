@@ -13,6 +13,8 @@ class_name Hud
 ## Açılış başlığının ekranda kalma süresi.
 @export var title_sure := 4.5
 
+## Açılış başlığının görünürlüğü (0..1): dünyadaki ipucu yazıları bu sırada çekilir.
+static var baslik_a := 0.0
 static var _uyari := ""
 static var _uyari_t := 0.0
 static var _uyari_sure := 0.0
@@ -39,9 +41,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_uyari = ""
 	_uyari_sure = 0.0
+	baslik_a = 1.0 if title != "" else 0.0
+
+func _exit_tree() -> void:
+	baslik_a = 0.0
 
 func _process(delta: float) -> void:
 	_t += delta
+	baslik_a = 1.0 - smoothstep(title_sure * 0.53, title_sure, _t) if title != "" else 0.0
 	_uyari_t += delta
 	# hata ayıklama: -- --shot=D:/yol.png  verilirse 2 sn sonra (ya da --shot_at=sn) tek ekran görüntüsü alıp çıkar
 	for a in OS.get_cmdline_user_args():
@@ -85,7 +92,7 @@ func _draw() -> void:
 	if _player and _done_t < 0.0 and not sus:
 		_draw_hal(f_orta, f_ince)
 	if _kontrol_a > 0.01 and not sus:
-		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 16, Pal.g(0.55, _kontrol_a))
+		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 16, Pal.g(0.75, _kontrol_a))
 
 	# uyarı şeridi
 	if _uyari != "" and _uyari_t < _uyari_sure:

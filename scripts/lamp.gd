@@ -49,6 +49,7 @@ var _cone: Node2D
 var _fan_tick := 0
 var _fan_idx := PackedInt32Array()
 var _player: Node2D
+var _havuz := -1.0         # ışık sütununun zemindeki havuzunun yarı genişliği
 
 func _ready() -> void:
 	add_to_group("lamps")
@@ -213,6 +214,7 @@ func _update_beam() -> void:
 	pts.append_array(ends)
 	pts.append(o + side * beam_width * 0.5)
 	fan = pts
+	_havuz = _floor_half(fan[fan.size() / 2], beam_width * 1.6, space) if space else beam_width * 1.6
 
 func _draw_beam() -> void:
 	var o := global_position
@@ -242,7 +244,8 @@ func _draw_beam() -> void:
 	# kaynakta parlak çizgi + değdiği yerde ışık havuzu
 	_cone.draw_line(-side * beam_width * 0.5, side * beam_width * 0.5, Pal.g(1.6, 0.8 * _flick), 2.0, true)
 	var mid := fan[fan.size() / 2] - o
-	_cone.draw_set_transform(mid, 0.0, Vector2(1.0, 0.25))
+	var olcek := clampf(_havuz / (beam_width * 1.6), 0.0, 1.0)
+	_cone.draw_set_transform(mid, 0.0, Vector2(maxf(olcek, 0.01), 0.25 * maxf(olcek, 0.01)))
 	for k in 3:
 		_cone.draw_circle(Vector2.ZERO, beam_width * (1.6 - k * 0.4), Pal.g(1.0, 0.08 * base / 0.34), true, -1.0, false)
 	_cone.draw_set_transform(Vector2.ZERO)
@@ -303,9 +306,12 @@ func _draw_cone() -> void:
 	var frac := (mid - o).length() / length
 	if frac < 0.98:
 		var pool := 0.06 * intensity * _flick * (1.0 - frac)
-		_cone.draw_set_transform(to_local(mid), 0.0, Vector2(1.0, 0.22))
-		for k in 4:
-			_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, false)
+		# havuz, ışığın o yatay yüzeyde aydınlattığı genişliği aşmasın (dar platformdan taşıyor, duvarda havada duruyordu)
+		var yari := _pool_half(mid)
+		if yari >= 8.0:
+			_cone.draw_set_transform(to_local(mid), 0.0, Vector2(yari / 110.0, 0.22 * minf(1.0, yari / 60.0)))
+			for k in 4:
+				_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, false)
 		_cone.draw_set_transform(Vector2.ZERO)
 	# ışında süzülen toz
 	var a := current_angle()
@@ -365,6 +371,30 @@ func _flare(at: Vector2, s: float) -> void:
 	_cone.draw_set_transform(Vector2.ZERO)
 	_cone.draw_line(at + Vector2(0, -10 * s), at + Vector2(0, 10 * s), Pal.g(1.4, a * 0.6), 1.0, true)
 
+## Orta ışının değdiği yatay yüzeyde aydınlanan yarı genişlik (duvarda 0).
+func _pool_half(mid: Vector2) -> float:
+	var m := fan.size() / 2
+	var sol := 0.0
+	var sag := 0.0
+	for yon: int in [-1, 1]:
+		var i := m + yon
+		while i > 0 and i < fan.size() and absf(fan[i].y - mid.y) < 3.0:
+			sol = minf(sol, fan[i].x - mid.x)
+			sag = maxf(sag, fan[i].x - mid.x)
+			i += yon
+	return minf(minf(-sol, sag), 110.0)
+
+## Işık sütununun değdiği zeminin iki yana ne kadar sürdüğü (havuz kenardan taşmasın).
+func _floor_half(mid: Vector2, en_cok: float, space: PhysicsDirectSpaceState2D) -> float:
+	var r := 0.0
+	while r < en_cok:
+		for yon: float in [-1.0, 1.0]:
+			var x := mid.x + yon * (r + 8.0)
+			if space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(x, mid.y - 4.0), Vector2(x, mid.y + 4.0), 1)).is_empty():
+				return r
+		r += 8.0
+	return en_cok
+
 func _edge(j: int) -> float:
 	var e := float(mini(j, RAYS - j)) / float(RAYS)
 	return smoothstep(0.0, 0.24, e)
@@ -394,11 +424,13 @@ func _draw() -> void:
 	_draw_moths()
 
 func _draw_fixture() -> void:
-	var glow := Pal.g(Pal.NEON * 1.4 * _flick * _hum * intensity)
+	# sönükken ampulün üstüne siyah nokta basılmaz: parıltı saydamlaşır, armatür kararır
+	var glow := Pal.g(Pal.NEON * 1.4 * _flick * _hum * intensity, clampf(_flick * 3.0, 0.0, 1.0))
+	var govde := Pal.g(lerpf(0.5, 1.0, clampf(_flick, 0.0, 1.0)))
 	if fixture == 0 and Pal.tex("kare/lamba_sokak"):
 		var t := Pal.tex("kare/lamba_sokak")
 		var s := post_base.y / (STREET_BASE_Y - STREET_BULB.y)
-		draw_texture_rect(t, Rect2(-STREET_BULB * s, t.get_size() * s), false)
+		draw_texture_rect(t, Rect2(-STREET_BULB * s, t.get_size() * s), false, govde)
 		draw_circle(Vector2(0, 2), 5.0, glow, true, -1.0, true)
 		return
 	if fixture == 1 and Pal.tex("kare/ampul"):
@@ -406,12 +438,12 @@ func _draw_fixture() -> void:
 		var s := 0.36
 		var tilt := current_angle() - PI * 0.5
 		draw_set_transform(Vector2.ZERO, tilt, Vector2(s, s))
-		draw_texture_rect(t, Rect2(-HANG_BULB, t.get_size()), false)
+		draw_texture_rect(t, Rect2(-HANG_BULB, t.get_size()), false, govde)
 		draw_set_transform(Vector2.ZERO)
 		draw_circle(Vector2.ZERO, 4.0, glow, true, -1.0, true)
 		return
 	if fixture == 3:
-		_draw_cage(glow)
+		_draw_cage(glow, govde)
 		return
 	if fixture == 4:
 		_draw_flood(glow)
@@ -455,7 +487,7 @@ func _draw_fixture() -> void:
 
 ## Kafesli sanayi lambası: zincirle asılı. Sprite (kare/kafes_lamba) varsa o.
 const CAGE_BULB := Vector2(0.5, 0.69)   # dokudaki ampulün göreli yeri
-func _draw_cage(glow: Color) -> void:
+func _draw_cage(glow: Color, govde: Color) -> void:
 	var up := -Vector2.from_angle(current_angle())
 	var rot := up.angle() + PI * 0.5
 	var t := Pal.tex("kare/kafes_lamba")
@@ -463,7 +495,7 @@ func _draw_cage(glow: Color) -> void:
 		var h := 58.0 + wire_length
 		var w := h * t.get_width() / t.get_height()
 		draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
-		draw_texture_rect(t, Rect2(-w * CAGE_BULB.x, -h * CAGE_BULB.y, w, h), false)
+		draw_texture_rect(t, Rect2(-w * CAGE_BULB.x, -h * CAGE_BULB.y, w, h), false, govde)
 		draw_set_transform(Vector2.ZERO)
 		draw_circle(Vector2.ZERO, 4.5, glow, true, -1.0, true)
 		return

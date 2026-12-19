@@ -11,12 +11,16 @@ class_name City
 @export_range(0.0, 0.3) var shade := 0.08
 @export_range(0.0, 1.0) var lit_chance := 0.12
 @export var windows := true
+## Pencerelerin inebileceği en alt y (altı görünen sahnelerde yukarı çek: iskele).
+@export var window_bottom := -40.0
 @export var sky := false
 @export var moon := Vector2.ZERO
 ## Boyalı şehir dokusu kullanılsın mı (yoksa prosedürel kutular çizilir).
 @export var painted := false
 @export var painted_height := 620.0
 @export_range(0.0, 1.0) var painted_shade := 1.0
+## Boyalı şehrin alt kısmının bu oranı karanlığa karışır (altı görünen sahneler: çatılar).
+@export_range(0.0, 1.0) var painted_fade := 0.0
 ## Bu katman şimşeği üretir (sahnede tek bir City'de açık olmalı).
 @export var lightning := false
 ## Şimşek çakınca bu katman aydınlansın mı.
@@ -131,6 +135,11 @@ func _draw() -> void:
 		_drawn_flash = fl
 		draw_texture_rect(t, Rect2(0, 0, (x_to - x_from) / sc, t.get_height()), true, Pal.g(painted_shade * (1.0 + fl * 1.6)))
 		draw_set_transform(Vector2.ZERO)
+		if painted_fade > 0.0:
+			var alt := painted_height * 0.1 + 2.0
+			var ust := alt - painted_height * painted_fade
+			draw_polygon(PackedVector2Array([Vector2(x_from, ust), Vector2(x_to, ust), Vector2(x_to, alt), Vector2(x_from, alt)]),
+				PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color.BLACK, Color.BLACK]))
 		return
 	_beacon_pts.clear()
 	var rng := RandomNumberGenerator.new()
@@ -155,7 +164,7 @@ func _draw() -> void:
 			draw_line(Vector2(tx + 26, top - 8), Vector2(tx + 28, top), Pal.g(s + 0.02), 2.0)
 		if windows:
 			var wy := top + 24.0
-			while wy < -40.0:
+			while wy < window_bottom:
 				var wx := x + 18.0
 				while wx < x + bw - 24.0:
 					var roll := rng.randf()

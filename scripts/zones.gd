@@ -44,4 +44,4 @@ func _on_enter(b: Node) -> void:
 			beam.hold_on()
 		b.ascend(beam.global_position.x if beam else global_position.x)
 		await get_tree().create_timer(transition_time, false).timeout
-		get_tree().change_scene_to_file(next_scene)
+		Oyun.git(next_scene, 0.6)

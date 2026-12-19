@@ -94,7 +94,13 @@ z_index = -12
 [node name="Sokak" type="StaticBody2D" parent="Dunya"]
 script = ExtResource("block")
 position = Vector2(-900, 0)
-size = Vector2(2100, 420)
+size = Vector2(2100, 60)
+
+[node name="SokakAlti" type="StaticBody2D" parent="Dunya"]
+script = ExtResource("block")
+position = Vector2(-900, 60)
+size = Vector2(2100, 360)
+style = 3
 
 [node name="Lamba" type="Node2D" parent="Dunya"]
 script = ExtResource("lamp")

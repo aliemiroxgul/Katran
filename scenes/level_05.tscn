@@ -54,7 +54,8 @@ h_max = 170.0
 shade = 0.03
 lit_chance = 0.07
 sky = true
-moon = Vector2(500.0, -420.0)
+window_bottom = -84.0
+moon = Vector2(500.0, -262.0)
 beacons = true
 position = Vector2(0.0, 70.0)
 z_index = -20
@@ -309,7 +310,7 @@ wire_length = 16.0
 
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(1740.0, -460.0)
+position = Vector2(2010.0, -470.0)
 text = "Eri, buhar ol, yüksel"
 
 [node name="Solvent" type="Node2D" parent="World"]
@@ -344,7 +345,7 @@ style = 8
 
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(1760.0, -700.0)
+position = Vector2(1900.0, -700.0)
 text = "Çözücüde eri, alttan sız"
 
 [node name="Gear" type="Node2D" parent="World"]
@@ -388,7 +389,7 @@ swing_phase = 2.2
 
 [node name="S5" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(1800.0, -1010.0)
+position = Vector2(1960.0, -1010.0)
 text = "Feneri söndür"
 
 [node name="SonBirikinti" type="Node2D" parent="World"]

@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 				_off_t = randf_range(0.03, 0.12)
 			else:
 				_target = 1.0
-				if randf() < 0.008:
+				if randf() < delta * 0.5:
 					_stutter = randi_range(1, 3) * 2 - 1
 	_on = move_toward(_on, _target, delta * (16.0 if _target > _on else 10.0))
 	queue_redraw()
