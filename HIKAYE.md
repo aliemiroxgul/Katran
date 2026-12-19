@@ -33,9 +33,13 @@
 
 ## Final (`scenes/level_06.tscn`, `scripts/boss.gd`)
 - Bölüm 5'in son şalteri artık finale geçer (`lever.gd next_scene`).
-- **F** (ya da J / sol tık): elindeki damlayı en yakın sağlam depoya yay çizerek fırlatır. Yalnız katıyken.
-- Her depo 3 damlada kırılır. Kırılan her depoda mercek ışını hızlanır, tavan lambaları daha sık çakar
-  (uyarıyla kekeler: platform altına sin).
+- **F** (ya da J / sol tık) basılı: nişan, bırakınca atış. Açı W/S ya da fare; güç çubuğu dolup boşalır. Yalnız katıyken.
+- Her depo 3 damlada kırılır; kapağı inik depoya damla işlemez.
+- **Ak** Katran'ın durduğu yere renkli boya topu atar (`scripts/ak_top.gd`). Düşeceği yer yerde işaretlenir.
+  Kırılan her depoda dizideki top sayısı artar (1, 2, 3). Ayarlar: `boss.gd` `TOP_*`.
+- Ampul güveleri (bütün bölümlerde) ışık yerine **renksiz** top atar (`ampul_guve.gd top_atar`); boyanınca damla bırakır.
+- Top Katran'ı ısıtır; iki isabet üst üste gelirse eritir. Kasa ve platformlar topu keser.
+- Tavan lambaları ilk depo kırılınca devreye girer (uyarıyla kekeler).
 - Damla biterse odanın köşelerinde yedek damla belirir; final hiç kilitlenmez.
 - Üç depo kırılınca makine patlar, ekranı renk dalgası kaplar, `son` ara sahnesi oynar, sonra ana menü.
 - Makine sanatı: `sanat/codex_makine` (Codex), `sanat/kare/makine_govde`, `depo`, `depo_catlak`, `depo_kirik`.

@@ -243,6 +243,7 @@ z_index = 5
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(140.0, -170.0)
+konu = "projektor"
 text = "Projektör döner\nKasaların gölgesine saklan"
 
 
@@ -378,6 +379,7 @@ wire_length = 16.0
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(7040, -460.0)
+konu = "buhar"
 text = "Eri, buhar ol, yüksel"
 
 
@@ -419,6 +421,7 @@ style = 8
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(7060, -700.0)
+konu = "cozucu"
 text = "Çözücüde eri, alttan sız"
 
 
@@ -713,8 +716,8 @@ style = 2
 
 [node name="CrateS2" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
-position = Vector2(2946, -88)
-size = Vector2(50, 44)
+position = Vector2(2946, -76)
+size = Vector2(50, 32)
 style = 2
 
 
@@ -757,18 +760,20 @@ position = Vector2(1060, 0)
 
 [node name="Cp5b" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(3020, 0)
+position = Vector2(2905, 0)
 
 
 [node name="SM" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1240, -170)
+konu = "projektor"
 text = "İkinci projektör, gölgede bekle"
 
 
 [node name="SN" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3030, -230)
+konu = "salter"
 text = "Çatıya çık, kepengi aç"
 
 
@@ -848,6 +853,7 @@ position = Vector2(4120, 0)
 [node name="SO" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3480, -140)
+konu = "curuk"
 text = "Tahtalar çürük, durmadan koş"
 
 
@@ -920,6 +926,7 @@ wire_length = 20
 [node name="SP" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2200, -170)
+konu = "cozucu"
 text = "Çözücüde eri, duvarın altından sız"
 
 

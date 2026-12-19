@@ -10,15 +10,16 @@ class_name Boss
 ## Her depo `depo_can` damlada kırılır. Depoların zırh KAPAKLARI var: belli aralıklarla iner
 ## (inmeden önce kenarları yanıp söner), Katran makineye çok yaklaşınca (`yakin_mesafe`) hepsi iner.
 ## Kapağa çarpan damla boşa gider.
-## Katran eriyince makine en hasarlı depoyu bir damla onarır.
-## Makine ampul güveleri (ampul_guve.gd) salar: ışıkları eritir, tepeden dalarlar. Boyanan güve düşer
-## ve bir damla bırakır. Kırılan her depo makineyi hırçınlaştırır: mercek hızlanır, lambalar sık çakar,
-## kapaklar uzun kapalı kalır, güç çubuğu hızlanır, önizleme kısalır, daha çok güve uçar.
+## ANA TEHLİKE AK: gerilip Katran'ın durduğu yere renkli boya topu atar (ak_top.gd). Düşeceği yer yerde
+## işaretlenir; yürüyerek, zıplayarak ya da kasa/platform altına girerek kaçılır. İki isabet üst üste eritir.
+## Makine ampul güveleri (ampul_guve.gd, `top_atar`) salar: ışıkları yoktur, renksiz top atarlar. Boyanan
+## güve düşer ve bir damla bırakır. Kırılan her depoda Ak daha çok top atar, kapaklar biraz uzun kapalı
+## kalır, güç çubuğu biraz hızlanır, önizleme kısalır, tavan lambaları devreye girer.
 ## Üçü de kırılınca makine patlar, renkler taşar ve "son" ara sahnesi oynar.
 ## Elde damla kalmazsa odanın gölgeli köşelerinde yeni damlalar belirir (sıkışıp kalınmaz).
 ##
-## Tehlikeler sahnede gerçek lambalardır (lamp.gd): mercekteki projektör (`isin_path`) ve tavandaki
-## çakan lambalar (`flas_paths`). Işık Katran'ı eritir; sıvıyken fırlatamaz.
+## Tavandaki çakan lambalar (`flas_paths`) gerçek lambalardır (lamp.gd): ilk depo kırılınca başlarlar.
+## Mercekteki projektör (`isin_path`) kapalıdır. Eriyen Katran sıvıyken fırlatamaz.
 
 @export var isin_path: NodePath
 @export var flas_paths: Array[NodePath] = []
@@ -27,9 +28,9 @@ class_name Boss
 ## Depoların gövde üstündeki x konumları (yerel).
 @export var depo_x := PackedFloat32Array([-13.0, 103.0, 221.0])
 @export var depo_boy := Vector2(60, 155)
-@export var depo_can := 4
+@export var depo_can := 3
 ## Katran makinenin sol kenarına bu kadar yaklaşırsa kapaklar iner (yatay, piksel).
-@export var yakin_mesafe := 260.0
+@export var yakin_mesafe := 150.0
 ## Güvelerin dolandığı yerler (dünya). Boşsa odanın üst yarısından seçilir.
 @export var guve_yerler := PackedVector2Array()
 ## Ak'ın durduğu yer (yerel).
@@ -41,7 +42,15 @@ const RENK := [Color(1.9, 0.32, 0.28), Color(0.4, 1.75, 0.45), Color(0.35, 0.75,
 const LAF_VURUS := ["Iska geç!", "O damlalar sana yetmez!", "Gölgende kal, katran!", "Işığım seni eritecek!"]
 const LAF_KIRIK := ["Hayır! Depom!", "Ne yaptığını sanıyorsun?!", "Son depoya dokunma!"]
 const LAF_KAPAK := ["Kapak kapalı, katran!", "Çelik bu, cam değil!", "Boşuna uğraşma!"]
-const LAF_ONAR := ["Onarıyorum!", "Eridin, ben de onardım!", "Her erimen bana zaman kazandırır!"]
+const LAF_ISABET := ["Tam isabet!", "Renklerini geri al!", "Nasıl, beğendin mi?"]
+
+const Top := preload("res://scripts/ak_top.gd")
+## Ak'ın topları, evreye göre: iki atış dizisi arası (sn) ve dizideki top sayısı.
+const TOP_ARA := [2.8, 2.8, 2.6]
+const TOP_ADET := [1, 2, 3]
+const TOP_KUR := 0.7      # gerilme süresi: atıştan önceki işaret
+const TOP_SERI := 0.6     # dizideki toplar arası
+const TOP_SURE := 1.8    # topun havada kaldığı süre (kaçma payı)
 
 ## Nişan: atış hızı aralığı (px/sn), açı sınırları (yataydan yukarı, derece), W/S ile dönüş hızı.
 const HIZ_MIN := 380.0
@@ -51,15 +60,15 @@ const ACI_MAX := 86.0
 const ACI_HIZ := 62.0
 ## Evreye göre (kırılan depo sayısı): güç çubuğunun bir tam dolup boşalma süresi, atış yolunun
 ## gösterilen kısmı (sn), kapakların açık/kapalı süreleri, aynı anda uçan güve, yeni güve gecikmesi.
-const GUC_DONGU := [1.7, 1.35, 1.05]
-const ONIZLEME := [0.34, 0.27, 0.2]
-const KAPAK_ACIK := [4.2, 3.4, 2.6]
-const KAPAK_KAPALI := [1.4, 2.0, 2.6]
-const GUVE_EN := [1, 2, 3]
-const GUVE_ARA := [9.0, 7.0, 5.0]
+const GUC_DONGU := [2.6, 2.3, 2.0]
+const ONIZLEME := [0.95, 0.8, 0.65]
+const KAPAK_ACIK := [6.0, 5.2, 4.4]
+const KAPAK_KAPALI := [1.2, 1.5, 1.8]
+const GUVE_EN := [1, 1, 2]
+const GUVE_ARA := [10.0, 9.0, 8.0]
 const YEDEK_ARA := 5.0
 
-var _depolar: Array = []     # {x, can, renk, sarsinti, kirildi_t, kapak (0 açık..1 kapalı), onar}
+var _depolar: Array = []     # {x, can, renk, sarsinti, kirildi_t, kapak (0 açık..1 kapalı)}
 var _mermiler: Array = []    # {p, v, renk, hedef}
 var _sicrama: Array = []     # {p, v, renk, l}
 var _lekeler: Array = []     # yere sinen renk: {p, r, renk}
@@ -84,7 +93,11 @@ var _kapak_t := 0.0
 var _yakin := false
 var _yakin_uyari := 0.0
 var _guveler: Array = []
-var _guve_t := 3.0
+var _guve_t := 9.0
+var _top_t := 3.5             # bir sonraki atış dizisine kalan süre
+var _top_kur := -1.0          # gerilmeden beri geçen süre (-1: atmıyor)
+var _top_atilan := 0
+var _top_son := 99.0          # son atıştan beri (Ak'ın bırakma karesi için)
 var _ilk_nisan := true
 var _kamera: Camera2D
 var _zoom0 := Vector2.ONE
@@ -98,7 +111,7 @@ func _ready() -> void:
 	_nisan_girdi_kur()
 
 	for i in depo_x.size():
-		_depolar.append({"x": depo_x[i], "can": depo_can, "renk": RENK[i % RENK.size()], "sarsinti": 0.0, "kirildi_t": -1.0, "kapak": 0.0, "onar": 0.0})
+		_depolar.append({"x": depo_x[i], "can": depo_can, "renk": RENK[i % RENK.size()], "sarsinti": 0.0, "kirildi_t": -1.0, "kapak": 0.0})
 	# Ak: Katran'ın karesi, negatif shader'la (önsözdeki Ak ile aynı)
 	_ak = Sprite2D.new()
 	var tx := Pal.tex("kare/bekleme_0")
@@ -186,10 +199,10 @@ func _process(delta: float) -> void:
 	_yedek(delta)
 	_kapak_guncelle(delta)
 	_guve_guncelle(delta)
+	_ak_top_guncelle(delta)
 	_kamera_guncelle(delta)
 	for d in _depolar:
 		d["sarsinti"] = move_toward(d["sarsinti"], 0.0, delta * 3.0)
-		d["onar"] = move_toward(d["onar"], 0.0, delta * 1.5)
 		if d["kirildi_t"] >= 0.0:
 			d["kirildi_t"] += delta
 	for s in _sicrama:
@@ -221,11 +234,15 @@ func _process(delta: float) -> void:
 	_dalga.queue_redraw()
 	queue_redraw()
 
-## Ak'ın karesi: boşta nefes alır (bekleme), depo vurulunca irkilir, makine patlarken siner.
+## Ak'ın karesi: boşta nefes alır (bekleme), top atarken gerilir, depo vurulunca irkilir, makine patlarken siner.
 func _ak_kare() -> void:
 	var ad := "bekleme_%d" % (int(_t * 4.0) % 6)
 	if _bitti >= 0.0:
 		ad = "irkilme_3"
+	elif _top_son < 0.35 and Pal.tex("kare/firlat_2"):
+		ad = "firlat_2" if _top_son < 0.18 else "firlat_3"
+	elif _top_kur >= 0.0 and Pal.tex("kare/firlat_0"):
+		ad = "firlat_0" if _top_kur < TOP_KUR * 0.5 else "firlat_1"
 	elif _ak_sars > 0.12:
 		ad = "irkilme_%d" % (2 if _ak_sars > 0.7 else (3 if _ak_sars > 0.4 else 1))
 	var tx := Pal.tex("kare/" + ad)
@@ -254,7 +271,7 @@ func _nisan_basla() -> void:
 	p.nisanda = true
 	if _ilk_nisan:
 		_ilk_nisan = false
-		Hud.uyar("W/S  AÇI   ·   GÜÇ DOLARKEN BIRAK", 2.6)
+		Oyun.ogret_uyar("nisan", "W/S  AÇI   ·   GÜÇ DOLARKEN BIRAK", 2.6)
 
 func _nisan_bitir() -> void:
 	_nisan = {}
@@ -325,7 +342,7 @@ func _mermi_guncelle(delta: float) -> void:
 		m["iz"] = iz
 		var vurdu := false
 		for d in _depolar:
-			if d["can"] > 0 and _depo_rect(d).grow(3.0).has_point(to_local(m["p"])):
+			if d["can"] > 0 and _depo_rect(d).grow(10.0).has_point(to_local(m["p"])):
 				if d["kapak"] > 0.5:
 					_kapak_carp(d, m)
 				else:
@@ -381,6 +398,8 @@ func _vur(d: Dictionary, m: Dictionary) -> void:
 		_nisan_bitir()
 		if _player:
 			_player.kilitli = true
+		for tp in get_tree().get_nodes_in_group("ak_top"):
+			tp.queue_free()
 		for g in _guveler:
 			if is_instance_valid(g) and g.boya_acik():
 				g.boya_vur(RENK[randi() % RENK.size()], Vector2(randf_range(-1, 1), -1))
@@ -391,27 +410,64 @@ func _vur(d: Dictionary, m: Dictionary) -> void:
 	_evre_uygula()
 	_guve_t = 1.2   # öfkeli makine hemen yeni güve salar
 
-## Her kırılan depo: mercek ışını hızlanıp genişler, tavan lambaları daha sık çakar.
+## Tavan lambaları ilk depo kırılınca sırayla devreye girer (evre 1: bir, evre 2: iki lamba).
 func _evre_uygula() -> void:
-	var isin := get_node_or_null(isin_path)
-	if isin:
-		isin.swing_speed = [0.55, 0.85, 1.2][mini(_evre, 2)]
-		isin.swing_deg = [20.0, 26.0, 30.0][mini(_evre, 2)]
 	for i in flas_paths.size():
 		var l := get_node_or_null(flas_paths[i])
 		if l == null:
 			continue
-		# evre 0: yalnız ilk lamba; sonra hepsi, kapalı kalma süresi kısalır
-		var acik := i == 0 or _evre >= 1
-		l.cycle_on = 1.3
-		l.cycle_off = [7.5, 6.0, 4.6][mini(_evre, 2)]
-		l.cycle_phase = i * 2.1
+		var acik := i < _evre
+		l.cycle_on = 1.0   # tek çakış tek başına eritmez
+		l.cycle_off = 7.5
+		l.cycle_phase = i * 4.2
 		if acik and l.off:
 			l.set_power(true)
 		elif not acik and not l.off:
 			l.set_power(false)
 
-# ------------------------------------------------------------------ kapaklar, onarım, güveler
+# ------------------------------------------------------------------ Ak'ın topları, kapaklar, güveler
+
+## Ak: gerilir (işaret), sonra Katran'ın o an durduğu yere top atar. Katran erimişken bekler.
+func _ak_top_guncelle(delta: float) -> void:
+	_top_son += delta
+	if _bitti >= 0.0 or _player == null or not is_instance_valid(_player):
+		return
+	var acik := _player.form == Creature.Form.SOLID and not _player.finished and not _player.kilitli
+	if not acik:
+		_top_kur = -1.0
+		_top_t = maxf(_top_t, 1.6)   # katılaşınca hemen vurulmasın
+		return
+	if _top_kur < 0.0:
+		_top_t -= delta
+		if _top_t <= 0.0:
+			_top_kur = 0.0
+			_top_atilan = 0
+			Ses.cal("fark", to_global(ak_yeri), -8.0, 0.1)
+		return
+	_top_kur += delta
+	if _top_kur < TOP_KUR + _top_atilan * TOP_SERI:
+		return
+	var bas := to_global(_ak_el())
+	var t := Top.at(get_parent(), bas, _player.global_position + Vector2(0, -20), TOP_SURE, RENK[randi() % RENK.size()], 0.75, 15.0)
+	t.bitince = _top_bitti.bind(t.renk)
+	Ses.cal("zipla", bas, -2.0, 0.2)
+	_top_son = 0.0
+	_top_atilan += 1
+	if _top_atilan >= TOP_ADET[mini(_evre, 2)]:
+		_top_kur = -1.0
+		_top_t = TOP_ARA[mini(_evre, 2)]
+
+## Ak'ın topu tuttuğu el (yerel).
+func _ak_el() -> Vector2:
+	var yon := -1.0 if _ak and _ak.flip_h else 1.0
+	return ak_yeri + Vector2(26.0 * yon, -62.0)
+
+func _top_bitti(p: Vector2, isabet: bool, renk: Color) -> void:
+	_lekeler.append({"p": p, "r": randf_range(18, 30), "renk": renk})
+	if _lekeler.size() > 60:
+		_lekeler.remove_at(0)
+	if isabet and _laf_t <= 0.0:
+		_soyle(LAF_ISABET[randi() % LAF_ISABET.size()], 1.6)
 
 ## Kapaklar: her depo kendi ritminde iner/kalkar (aynı anda hepsi inmez); Katran çok yaklaşırsa hepsi iner.
 func _kapak_guncelle(delta: float) -> void:
@@ -465,24 +521,6 @@ func _kapak_carp(d: Dictionary, m: Dictionary) -> void:
 	if randf() < 0.5:
 		_soyle(LAF_KAPAK[randi() % LAF_KAPAK.size()], 1.8)
 
-## Katran eridi: makine en hasarlı (kırılmamış) depoyu bir damla onarır.
-func _eridi(sivi: bool) -> void:
-	if not sivi or _bitti >= 0.0:
-		return
-	_nisan_bitir()
-	var en: Dictionary = {}
-	for d in _depolar:
-		if d["can"] > 0 and d["can"] < depo_can and (en.is_empty() or d["can"] < en["can"]):
-			en = d
-	if en.is_empty():
-		return
-	en["can"] += 1
-	en["onar"] = 1.0
-	_ak_sars = 0.3
-	_soyle(LAF_ONAR[randi() % LAF_ONAR.size()], 2.0)
-	Hud.uyar("ERİDİN  ·  MAKİNE DEPOYU ONARDI", 1.8)
-	Ses.cal("kivilcim", _depo_merkez(en), 0.0, 0.1)
-
 ## Nişan alırken kamera geri çekilir ve depolara doğru kayar; bırakınca yavaşça eski hâline döner.
 func _kamera_guncelle(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player):
@@ -516,10 +554,8 @@ static func _sinirli_kayma(istek: float, kok: float, alt: float, ust: float) -> 
 	var taban := clampf(kok, alt, ust)
 	return clampf(istek, alt - taban, ust - taban)
 
-## Ampul güveleri: makinenin bacasından çıkar, odanın üstünde dolanır, Katran'a dalar.
+## Ampul güveleri: makinenin bacasından çıkar, odanın üstünde dolanır, Katran'a renksiz top atar.
 func _guve_guncelle(delta: float) -> void:
-	if _player and is_instance_valid(_player) and not _player.form_changed.is_connected(_eridi):
-		_player.form_changed.connect(_eridi)
 	if _bitti >= 0.0:
 		return
 	_guveler = _guveler.filter(func(g): return is_instance_valid(g))
@@ -538,6 +574,7 @@ func _guve_guncelle(delta: float) -> void:
 	_guve_t = GUVE_ARA[mini(_evre, 2)]
 	var g := AmpulGuve.new()
 	g.name = "Guve%d" % randi()
+	g.top_isi = 0.4   # finalde asıl tehlike Ak
 	g.gezinti = 240.0
 	g.fark_mesafe = 650.0
 	g.tasma = 900.0
@@ -614,6 +651,12 @@ func _draw() -> void:
 		RenkDamlasi.ciz_damla(self, to_local(BoyaAtici.el_konum(_player, _hazir["yukari"], u)), 6.0 + 2.0 * u, _t * 3.0, 1.0, _hazir["no"])
 	if not _nisan.is_empty() and _player:
 		_nisan_ciz()
+	# Ak gerilirken elinde büyüyen top
+	if _top_kur >= 0.0 and _top_son > 0.2:
+		var tb := clampf(_top_kur / TOP_KUR, 0.0, 1.0) * 15.0
+		var el := ak_yeri + Vector2(8.0 if _ak.flip_h else -8.0, -76.0)   # gerilirken el başın arkasında, yukarıda
+		Ciz.daire(self, el, tb + 3.0, Color(0, 0, 0, 0.9))
+		Ciz.daire(self, el, tb, Color(RENK[int(_t * 8.0) % RENK.size()], 1.0))
 	_yakin_ciz()
 	for m in _mermiler:
 		var iz: PackedVector2Array = m["iz"]
@@ -695,12 +738,6 @@ func _depo_ciz(d: Dictionary) -> void:
 		for k in depo_can:
 			var c := Vector2(r.get_center().x + (k - (depo_can - 1) * 0.5) * 11.0, r.end.y + 14.0)
 			Ciz.daire(self, c, 3.5, Color(col * 1.4, 1.0) if k < d["can"] else Pal.g(0.25, 0.8))
-		# onarım: yeşilimsi değil, beyaz kaynak parıltısı yukarı süzülür
-		if d["onar"] > 0.0:
-			var oa: float = d["onar"]
-			draw_rect(r.grow(4.0 + 8.0 * (1.0 - oa)), Pal.g(2.2, 0.6 * oa), false, 2.0)
-			for k in 5:
-				Ciz.daire(self, Vector2(r.position.x + r.size.x * (0.1 + 0.2 * k), r.end.y - r.size.y * (1.0 - oa) - k * 6.0), 2.5, Pal.g(2.4, oa))
 		_kapak_ciz(d, r)
 
 ## Zırh kapağı: depo camının önüne yukarıdan inen çelik panjur. İnmeden önce kenarları yanıp söner.

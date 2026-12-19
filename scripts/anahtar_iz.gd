@@ -20,7 +20,7 @@ static func tak(pl: Creature, s: float) -> void:
 	a._pl = pl
 	a.z_index = 2
 	pl.add_child(a)
-	Hud.uyar("ANAHTAR DÖKÜLDÜ · soğumadan kilide yetiş", 2.2)
+	Oyun.ogret_uyar("anahtar", "ANAHTAR DÖKÜLDÜ · soğumadan kilide yetiş", 2.2)
 
 static func bul(pl: Node) -> AnahtarIz:
 	if pl == null:
@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	if sure <= 0.0 or _pl.form != Creature.Form.SOLID or sicradi:
 		_dagil = 0.0
 		Ses.cal("damla", _pl.global_position, -4.0)
-		Hud.uyar("ANAHTAR SOĞUDU · kalıba geri dön", 2.2)
+		Oyun.ogret_uyar("anahtar_sogudu", "ANAHTAR SOĞUDU · kalıba geri dön", 2.2, "ANAHTAR SOĞUDU")
 	queue_redraw()
 
 func _draw() -> void:

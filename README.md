@@ -191,5 +191,10 @@ Diğer değişiklikler:
 - **Yazılar:** Tabelalar, HUD, menü ve duraklatma yazıları daha parlak. Tabelaların arkasında yumuşak koyu bir zemin ve kalın siyah bir kontur var. HUD yazılarında çift kontur var.
 - `bolum_ac` aracı (geliştirme sırasında kullanıldı): bir x noktasından sonraki her şeyi sağa kaydırır; kamera sınırını, arka planları, sisi, yağmuru ve denizi genişletir.
 
+## Öğretici yazı sınırı
+- Bir mekanik en çok **iki kez** anlatılır (`oyun.gd`: `OGRET_SINIR`, `ogret_izin`, `ogret_uyar`). Üçüncü karşılaşmada yazı çıkmaz.
+- Tabelada `konu = "pres"` gibi mekanik adı verilir. `konu` boşsa yazı hep görünür (çıkış, hedef, hikâye yazısı).
+- Sayaç kayıttadır (`user://ayar.cfg`, `[ogretici]`); **Yeni oyun** sıfırlar.
+
 ## Hikâye, ara sahneler ve final
 Çizgi roman ara sahneleri, renk damlaları ve renk makinesi finali: `HIKAYE.md`.

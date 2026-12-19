@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 			_pl.ruzgar = kuvvet * ani
 		if not _ipucu_t and absf(lp.x) < 260.0 and lp.y > size.y - 200.0:
 			_ipucu_t = true
-			Hud.uyar(ipucu, 3.2)
+			Oyun.ogret_uyar("ruzgar", ipucu, 3.2)
 	for k in _kagit:
 		k[0] += Vector2(kuvvet.x * ani * k[2], kuvvet.y + sin(_t * 3.0 + k[1]) * 60.0) * delta
 		k[1] += delta * 7.0 * k[2]

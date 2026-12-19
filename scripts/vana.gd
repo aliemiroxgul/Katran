@@ -13,6 +13,7 @@ var _aci := 0.0
 var _hazir := 0.0
 var _pl: Creature
 var _sel: Node
+var _ogret := -1   # -1 karar verilmedi; E yazısı yalnız ilk iki vanada
 
 func _ready() -> void:
 	z_index = 1
@@ -65,7 +66,9 @@ func _draw() -> void:
 		Ciz.yay(self, m, 22.0 + 2.0 * n, 0.0, TAU, 24, Pal.g(1.2, 0.3 + 0.4 * n), 1.2)
 		if _pl:
 			var d := _pl.global_position - global_position
-			if absf(d.x) < 40.0 and absf(d.y) < 30.0:
+			if absf(d.x) < 40.0 and absf(d.y) < 30.0 and _ogret < 0:
+				_ogret = int(Oyun.ogret_izin("vana", Oyun.ogret_kaynak(self)))
+			if absf(d.x) < 40.0 and absf(d.y) < 30.0 and _ogret == 1:
 				draw_string(Pal.font(600, 1), Vector2(-5, -82), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.g(1.2, 0.6 + 0.4 * sin(_t * 6.0)))
 	else:
 		var k := 1.0 - _hazir / (sure + bekleme)

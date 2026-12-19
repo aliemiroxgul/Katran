@@ -118,6 +118,13 @@ func _yazi(font: Font, p: Vector2, s: String, boy: int, c: Color, hiza := HORIZO
 	draw_string_outline(font, p, s, hiza, w, boy, 4, Color(0, 0, 0, 0.8 * c.a))
 	draw_string(font, p, s, hiza, w, boy, c)
 
+var _ogret_izin := {}
+## Alttaki kontrol satırı da öğreticidir: her tuş grubu en çok iki yerde gösterilir.
+func _ogret(konu: String) -> bool:
+	if not _ogret_izin.has(konu):
+		_ogret_izin[konu] = Oyun.ogret_izin(konu, Oyun.ogret_kaynak(self))
+	return _ogret_izin[konu]
+
 func _draw() -> void:
 	var f_ince := Pal.font(400)
 	var f_orta := Pal.font(600, 1)
@@ -130,13 +137,15 @@ func _draw() -> void:
 		if not Pal.ters:
 			_draw_damla(f_orta)
 	if _kontrol_a > 0.01 and not sus:
-		var kontrol := [["A D", "yürü"], ["Boşluk", "zıpla"], ["E", "kullan"], ["R", "son noktaya dön"]]
-		if _boss:
+		var kontrol := []
+		if _ogret("kontrol"):
+			kontrol = [["A D", "yürü"], ["Boşluk", "zıpla"], ["E", "kullan"], ["R", "son noktaya dön"]]
+		if _boss and _ogret("nisan"):
 			kontrol.append(["F basılı", "nişan"])
 			kontrol.append(["W S / fare", "açı"])
-		elif Oyun.cephane > 0 and not Pal.ters:
+		elif not _boss and Oyun.cephane > 0 and not Pal.ters and _ogret("firlat"):
 			kontrol.append(["F", "damla fırlat"])
-		elif _player and _player.gaz_kontrol:
+		elif _player and _player.gaz_kontrol and _ogret("gaz_kontrol"):
 			kontrol.append(["W S", "gazken yüksel, alçal"])
 		Arayuz.ipuclari(self, Vector2(34, sz.y - 30), kontrol, _kontrol_a, 16)
 
@@ -247,7 +256,7 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 			not_ = "Buharlaşıyorsun"
 			vurgu = true
 		elif p.sicakta:
-			not_ = "Oda çok sıcak: kalıba gir"
+			not_ = "Oda çok sıcak"
 			vurgu = true
 		else:
 			not_ = "Katılaşmana  %.1f sn" % maxf(p.liquid_left, 0.0)

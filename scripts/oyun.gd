@@ -351,6 +351,40 @@ static func bolum_adi(yol: String) -> String:
 		return "ÖNSÖZ · YANSIMA"
 	return "FİNAL · MAKİNE" if no == 6 else "BÖLÜM %d" % no
 
+# ------------------------------------------------------------------ öğretici yazılar
+
+## Bir mekanik en çok bu kadar kez anlatılır; sonrasını oyuncu kendisi bulur.
+const OGRET_SINIR := 2
+
+## Bu kaynak (tabela, kol...) "konu" mekaniğini anlatabilir mi? Hakkı olan kaynak kayda yazılır:
+## ölünce ya da bölüm yeniden oynanınca aynı yazı durur, ama üçüncü bir yerde aynı mekanik anlatılmaz.
+static func ogret_izin(konu: String, kaynak: String) -> bool:
+	if konu == "":
+		return true
+	var l: Array = _ayar_oku("ogretici", konu, [])
+	if l.has(kaynak):
+		return true
+	if l.size() >= OGRET_SINIR:
+		return false
+	l.append(kaynak)
+	_ayar_yaz("ogretici", konu, l)
+	return true
+
+## Düğümün kayıttaki adı: "level_03/World/S1".
+static func ogret_kaynak(n: Node) -> String:
+	var s := n.get_tree().current_scene
+	return "%s/%s" % [s.scene_file_path.get_file().get_basename(), s.get_path_to(n)] if s else String(n.name)
+
+## Öğretici uyarı şeridi: ilk iki seferde metin, sonra yalnız kisa (boşsa hiçbir şey).
+static func ogret_uyar(konu: String, metin: String, sure: float, kisa := "") -> void:
+	var l: Array = _ayar_oku("ogretici", konu, [])
+	if l.size() < OGRET_SINIR:
+		l.append("uyari_%d" % l.size())
+		_ayar_yaz("ogretici", konu, l)
+		Hud.uyar(metin, sure)
+	elif kisa != "":
+		Hud.uyar(kisa, sure)
+
 # ------------------------------------------------------------------ renk damlaları
 
 ## Elde (bu sahnede fırlatılabilir) damla sayısı. Sahneye girerken toplanan toplamla dolar.
@@ -389,6 +423,9 @@ static func damla_ekle(n: int) -> void:
 ## Yeni Oyun: toplanan damlalar sıfırlanır.
 static func damlalari_sifirla() -> void:
 	var c := _cfg()
+	if c.has_section("ogretici"):   # yeni oyuncu: mekanikler yeniden anlatılır
+		c.erase_section("ogretici")
+		c.save(AYAR)
 	if c.has_section("damla"):
 		for k in c.get_section_keys("damla"):
 			if k.begins_with("level_"):   # ek bölümlerin damlaları durur

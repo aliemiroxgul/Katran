@@ -179,6 +179,7 @@ shade = 0.8
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(150.0, -250.0)
+konu = "yildirim"
 text = "Gök gürlerse\nçatı altına sığın"
 
 [node name="B2Roof" type="StaticBody2D" parent="World"]
@@ -236,6 +237,7 @@ shaft = 0
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1150.0, -300.0)
+konu = "yildirim"
 text = "Şimşek katıyı eritir\nsıvıyı buhar yapar"
 
 [node name="Chim1" type="Node2D" parent="World"]
@@ -326,6 +328,7 @@ shade = 0.8
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1820.0, -560.0)
+konu = "yildirim"
 text = "Pano altı güvenli\nAmpule dikkat"
 
 [node name="B4Roof" type="StaticBody2D" parent="World"]
@@ -600,16 +603,19 @@ position = Vector2(3760, -420)
 [node name="SJ" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2860, -300)
+konu = "yildirim"
 text = "Tentenin altında saklan"
 
 [node name="SK" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3560, -320)
+konu = "yildirim"
 text = "Yıldırım seni buhar yapar"
 
 [node name="SL" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3980, -560)
+konu = "dron"
 text = "Işığa yakalanma"
 
 [node name="Tente7" type="Node2D" parent="World"]

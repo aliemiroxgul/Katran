@@ -25,6 +25,7 @@ var _player: Creature = null
 var _angle := -0.65
 var _kiv: Array[Dictionary] = []
 var _parla := 0.0
+var _ogret := false   # "E çek" yazısı yalnız ilk iki kolda
 
 func _ready() -> void:
 	add_to_group("kalici")
@@ -42,6 +43,7 @@ func _ready() -> void:
 func _on_enter(b: Node) -> void:
 	if b is Creature:
 		_player = b
+		_ogret = Oyun.ogret_izin("kol_e", Oyun.ogret_kaynak(self))
 
 func _on_exit(b: Node) -> void:
 	if b == _player:
@@ -145,7 +147,7 @@ func _draw() -> void:
 	_draw_hint()
 
 func _draw_hint() -> void:
-	if _player and not pulled:
+	if _player and not pulled and _ogret:
 		var font := Pal.font(600)
 		var txt := "E  çek" if _player.form == Creature.Form.SOLID else "Önce katılaş"
 		draw_string_outline(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 5, Color(0, 0, 0, 0.85))

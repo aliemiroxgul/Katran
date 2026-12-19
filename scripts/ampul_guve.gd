@@ -8,6 +8,9 @@ class_name AmpulGuve
 ## yorgun düşer: ampulü birkaç saniye söner ve yavaşça yükselir (vurmak için en iyi an).
 ## Çevredeki bir düşman Katran'ı fark edip çağırınca o yere doğru süzülür.
 ## Bir damla boya (F) ampulü boyar: ışık söner, güve yere düşer ve damlayı geri bırakır.
+## `top_atar` (varsayılan, bütün güveler): ışığı yoktur ve dalmaz; Katran'ı görünce gerilip renksiz boya
+## topu atar (ak_top.gd). Düşeceği yer işaretlenir, kaçılır. Üst üste iki isabet eritir (`top_isi`).
+## Yukarıdaki ışık ve dalış davranışı yalnız `top_atar = false` iken geçerlidir.
 ## Düğümün konumu ampuldür (ışığın kaynağı).
 
 ## Yuvanın çevresinde süzülme genişliği (yatay, piksel).
@@ -17,6 +20,14 @@ class_name AmpulGuve
 @export var hiz := 85.0
 ## Yuvasından en çok bu kadar uzaklaşır.
 @export var tasma := 420.0
+## Işık ve dalış yerine renksiz boya topu atar.
+@export var top_atar := true
+## Bir topun ısısı (1: tek topta erir).
+@export var top_isi := 0.8
+
+const Top := preload("res://scripts/ak_top.gd")
+const TOP_ARA := 3.4       # iki top arası (sn)
+const TOP_RENK := Color(0.62, 0.62, 0.62)
 
 const OLCEK := 0.16        # sheet pikseli -> dünya
 const CIRPMA_FPS := 16.0
@@ -65,6 +76,11 @@ func _ready() -> void:
 	add_to_group("dusman")
 	_home = position
 	_dongu = randf() * TAU
+	if top_atar:
+		off = true
+		melts = false
+		_flick = 0.0
+		_bekleme = 2.0
 
 func boya_acik() -> bool:
 	return not _boyali
@@ -87,7 +103,7 @@ func boya_vur(renk: Color, v: Vector2) -> void:
 	remove_from_group("boya_hedef")
 	remove_from_group("alarm")
 	remove_from_group("dusman")
-	if _evre in [SARJ, DALIS]:
+	if not top_atar and _evre in [SARJ, DALIS]:
 		Hud.uyar("DALIŞTA VURDUN", 1.0)
 	for i in 7:
 		_benek.append({"p": Vector2(randf_range(-14, 22), randf_range(-14, 8)), "r": randf_range(2.5, 5.5)})
@@ -118,7 +134,12 @@ func _physics_process(delta: float) -> void:
 			direction_deg = rad_to_deg((_dalis_hedef - global_position).angle())
 			if pl_ok:
 				_dalis_hedef = _dalis_hedef.lerp(_pl.global_position + Vector2(0, -20), 1.0 - exp(-3.0 * delta))
-			if _et > 0.8:
+			if _et > 0.8 and top_atar:
+				if pl_ok:
+					_top_at()
+				_evre_gec(SUZ)
+				_bekleme = TOP_ARA
+			elif _et > 0.8:
 				_evre_gec(DALIS)
 				intensity = 1.3
 				Ses.cal("fark", global_position, -6.0, 0.4)
@@ -191,7 +212,11 @@ func _suz(delta: float, pl_ok: bool) -> void:
 			takip = true
 			hedef = Vector2(_pl.global_position.x + sin(_t * 1.7) * 40.0, _home.y + sin(_t * 2.3) * 10.0)
 			_ust_t = _ust_t + delta if absf(dx) < 90.0 else maxf(_ust_t - delta * 0.5, 0.0)
-			if _ust_t > 1.1 and _bekleme <= 0.0 and _pl.global_position.y > global_position.y + 40.0:
+			if top_atar:
+				if _bekleme <= 0.0 and absf(dx) < 380.0 and _goruyor():
+					_evre_gec(SARJ)
+					_isaret_t = 0.9
+			elif _ust_t > 1.1 and _bekleme <= 0.0 and _pl.global_position.y > global_position.y + 40.0:
 				_ust_t = 0.0
 				_dalis_hedef = _pl.global_position + Vector2(0, -20)
 				_evre_gec(SARJ)
@@ -212,6 +237,18 @@ func _suz(delta: float, pl_ok: bool) -> void:
 	if absf(_v.x) > 8.0:
 		_yon = signf(_v.x)
 	direction_deg = 90.0 + clampf(-_v.x * 0.12, -18.0, 18.0)
+
+## Arada duvar ya da platform yok mu?
+func _goruyor() -> bool:
+	return get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(global_position, _pl.global_position + Vector2(0, -30), 1)).is_empty()
+
+## Renksiz top: Katran'ın şu anki yerine.
+func _top_at() -> void:
+	var hedef := _pl.global_position + Vector2(0, -20)
+	var bas := global_position + Vector2(0, 14)
+	Top.at(get_parent(), bas, hedef, clampf(bas.distance_to(hedef) / 420.0, 1.0, 1.5), TOP_RENK, top_isi, 11.0)
+	Ses.cal("zipla", bas, -4.0, 0.2)
+	_v.y = -60.0   # geri tepme
 
 ## Boyalı güve: savrulup düşer, zemine konunca yatar.
 func _dus(delta: float) -> void:
@@ -276,6 +313,10 @@ func _draw() -> void:
 		var fazla := clampf(intensity - 1.0, 0.0, 1.5)
 		Ciz.daire(self, Vector2.ZERO, 12.0 + 7.0 * fazla, Pal.g(1.3 * gl, 0.18 + 0.06 * fazla))
 		Ciz.daire(self, Vector2.ZERO, 5.0, Pal.g((2.4 + 0.6 * fazla) * gl, 0.9))
+	if top_atar and _evre == SARJ and not _boyali:
+		var tb := 11.0 * clampf(_et / 0.8, 0.0, 1.0)
+		Ciz.daire(self, Vector2(0, 14), tb + 2.5, Color(0, 0, 0, 0.9))
+		Ciz.daire(self, Vector2(0, 14), tb, TOP_RENK)
 	if _evre == PARLAMA:
 		# patlama halkası
 		var u := clampf(_et / 0.55, 0.0, 1.0)

@@ -26,6 +26,7 @@ var _busy := false
 var _solid_near: Creature = null
 var _riding: Creature = null
 var _tw: Tween = null
+var _ogret := false   # "Önce eri" yalnız ilk iki boruda
 
 func _ready() -> void:
 	collision_layer = 0
@@ -80,6 +81,7 @@ func _on_enter(b: Node) -> void:
 		_transport(p)
 	else:
 		_solid_near = p
+		_ogret = Oyun.ogret_izin("boru", Oyun.ogret_kaynak(self))
 
 func _on_exit(b: Node) -> void:
 	if b == _solid_near:
@@ -132,7 +134,7 @@ func _draw() -> void:
 	# Sıvı geçişi ipucu: üst ağızda hafif nabız atan neon çizgi
 	var pulse := 0.55 + 0.25 * sin(_t * 2.4)
 	draw_line(Vector2(-hw + 2.0, -5.0), Vector2(hw - 2.0, -5.0), Pal.g(pulse * 1.4), 1.5, true)
-	if _solid_near and not _busy:
+	if _solid_near and not _busy and _ogret:
 		var font := Pal.font(600)
 		draw_string_outline(font, Vector2(-90, -66), "Önce eri", HORIZONTAL_ALIGNMENT_CENTER, 180, 17, 5, Color(0, 0, 0, 0.85))
 		draw_string(font, Vector2(-90, -66), "Önce eri", HORIZONTAL_ALIGNMENT_CENTER, 180, 17, Pal.g(1.35))

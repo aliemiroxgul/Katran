@@ -200,6 +200,7 @@ cycle_phase = 2.2
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(150.0, -230.0)
+konu = "isik"
 text = "Işıklar sönünce geç"
 
 
@@ -268,12 +269,14 @@ melts = false
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(820.0, -250.0)
-text = "Bant taşır, pres eritir"
+konu = "bant"
+text = "Bant seni taşır"
 
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1420.0, -250.0)
+konu = "sizma"
 text = "Sıvıyken sız"
 
 
@@ -305,6 +308,7 @@ mouth = Vector2(0.0, -62.0)
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1760.0, -250.0)
+konu = "ocak"
 text = "Ocakta eri, buhar ol, yüksel"
 
 
@@ -348,6 +352,7 @@ cycle_phase = 2.3
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2280.0, -610.0)
+konu = "bant"
 text = "Bant geri çeker, koş"
 
 
@@ -758,18 +763,21 @@ position = Vector2(4790, -380)
 [node name="SG" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3250, -610)
+konu = "curuk"
 text = "Zemin çürük"
 
 
 [node name="SH" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3800, -250)
+konu = "bant"
 text = "Bant ileri taşır, pres eritir"
 
 
 [node name="SI" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(4400, -250)
+konu = "ocak"
 text = "Ocakla yüksel"
 
 
@@ -1063,7 +1071,7 @@ style = 8
 [node name="MidR7" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(8210, -380)
-size = Vector2(600, 24)
+size = Vector2(1100, 24)
 style = 8
 
 [node name="CpJ" type="Area2D" parent="World"]
@@ -1109,6 +1117,10 @@ script = ExtResource("door")
 position = Vector2(8760, -760)
 size = Vector2(44, 380)
 art = "kare/kepenk"
+
+[node name="CpK" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(8850, -380)
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

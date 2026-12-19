@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 					k.open()
 			elif not _ipucu:
 				_ipucu = true
-				Hud.uyar("Kilitli · anahtar kalıbında dökül", 2.4)
+				Oyun.ogret_uyar("kilit", "Kilitli · anahtar kalıbında dökül", 2.4, "KİLİTLİ")
 		elif absf(d.x) > 200.0:
 			_ipucu = false   # uzaklaşınca ipucu yeniden gösterilebilir
 	if Rect2(global_position - Vector2(60, 60), Vector2(120, 120)).intersects(Pal.view_rect(self)):

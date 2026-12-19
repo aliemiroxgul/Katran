@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 		if gelecek > 0.5 and g < 0.5 and not _yukseldi:
 			_yukseldi = true
 			if bolgede:
-				Hud.uyar("GELGİT YÜKSELİYOR · kazıklara çık", 2.0)
+				Oyun.ogret_uyar("gelgit", "GELGİT YÜKSELİYOR · kazıklara çık", 2.0, "GELGİT YÜKSELİYOR")
 				Ses.cal("dalga", _player.global_position + Vector2(0, 80), 2.0)
 		elif g < 0.1:
 			_yukseldi = false

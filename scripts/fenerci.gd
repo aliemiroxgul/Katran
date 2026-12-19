@@ -112,7 +112,7 @@ func boya_vur(renk: Color, v: Vector2) -> void:
 	melts = false
 	remove_from_group("alarm")
 	Ses.cal("catirti", global_position, -6.0, 0.2)
-	Hud.uyar("FENERİ BOYANDI · SİLERKEN BİR DAMLA DAHA", 1.8)
+	Oyun.ogret_uyar("fenerci", "FENERİ BOYANDI · SİLERKEN BİR DAMLA DAHA", 1.8, "FENERİ BOYANDI")
 
 func _bayil(sinsi: bool) -> void:
 	_durum = BAYGIN

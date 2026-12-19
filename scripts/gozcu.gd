@@ -110,7 +110,7 @@ func _physics_process(delta: float) -> void:
 				_st = 0.0
 				_gorme = 0.0
 				Ses.cal("fark", global_position)
-				Hud.uyar("FARK EDİLDİN  ·  SAKLAN", 1.8)
+				Oyun.ogret_uyar("dron_uyari", "FARK EDİLDİN  ·  SAKLAN", 1.8, "FARK EDİLDİN")
 				Pal.add_shake(3.0)
 				if _alarm.stream:
 					_alarm.play()

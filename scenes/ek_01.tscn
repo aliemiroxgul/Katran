@@ -343,18 +343,21 @@ yukselerek = false
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(170, -120)
+konu = "kasa"
 text = "Kasayı it
 gölgesinde yürü"
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1440, -130)
+konu = "boru"
 text = "Işıkta eri
 borudan sız"
 
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1180, 130)
+konu = "elektrik"
 text = "Sıvıyken elektrik çarpar
 karanlıkta katılaş"
 

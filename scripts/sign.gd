@@ -13,6 +13,10 @@ class_name WorldSign
 		font_size = v
 		queue_redraw()
 @export_range(0.0, 1.0) var shade := 0.55
+## Anlattığı mekanik. Bir mekanik en çok iki kez anlatılır (Oyun.ogret_izin); boşsa yazı hep görünür (çıkış, hedef).
+@export var konu := ""
+var _karar := false   # ekrana ilk girişte verilir
+var _izin := false
 
 func _ready() -> void:
 	z_index = maxi(z_index, 7)   # sis, yağmur ve buharın üstünde kalsın
@@ -48,4 +52,7 @@ func _process(delta: float) -> void:
 	var hedef := 0.0 if (p and p.get("kilitli")) else 1.0
 	if _sil != hedef:
 		_sil = move_toward(_sil, hedef, delta * 2.5)
-	modulate.a = _sil * (1.0 - Hud.baslik_a)
+	if not _karar and (konu == "" or Pal.view_rect(self).has_point(global_position)):
+		_karar = true
+		_izin = Oyun.ogret_izin(konu, Oyun.ogret_kaynak(self))
+	modulate.a = _sil * (1.0 - Hud.baslik_a) if _izin else 0.0

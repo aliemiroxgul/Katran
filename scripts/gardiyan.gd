@@ -122,7 +122,7 @@ func _blok() -> void:
 	Pal.add_shake(1.5)
 	Ses.cal("catirti", global_position, -5.0, 0.25)
 	if ilk:
-		Hud.uyar("KALKANDA PATLADI · ŞİMDİ BAŞINA AT YA DA ARKASINA GEÇ", 2.2)
+		Oyun.ogret_uyar("gardiyan", "KALKANDA PATLADI · ŞİMDİ BAŞINA AT YA DA ARKASINA GEÇ", 2.2, "KALKANDA PATLADI")
 
 func _bayil(yazi: String) -> void:
 	_durum = BAYGIN

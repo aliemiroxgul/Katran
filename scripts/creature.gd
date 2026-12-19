@@ -51,6 +51,8 @@ var ruzgar := Vector2.ZERO
 var sicakta := false
 ## Döküm kalıbından kalan serinlik (sn): bu sürede sıcak oda katıyı eritemez.
 var serin := 0.0
+## Düşman topu değdi (ak_top.gd): bu kadar süre yavaş soğur.
+var top_izi := 0.0
 ## Sıcak odada katının erime süresi (serinlik bitince).
 const ODA_ERIME := 1.4
 
@@ -412,7 +414,8 @@ func _update_heat(delta: float) -> void:
 		elif sicak_oda and serin <= 0.0:
 			heat = minf(1.0, heat + delta / ODA_ERIME)   # oda sıcağı: soğutucu olmadan katı kalınmaz
 		else:
-			heat = maxf(0.0, heat - delta / cool_time)
+			top_izi = maxf(0.0, top_izi - delta)
+			heat = maxf(0.0, heat - delta / (maxf(cool_time, 8.0) if top_izi > 0.0 else cool_time))
 		if heat >= 1.0:
 			_to_liquid()
 	elif form == Form.LIQUID:

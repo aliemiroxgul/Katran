@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 				_durum = 1
 				_d = 0.0
 				Ses.cal("kepenk", global_position + Vector2(uzunluk() * 0.5, -60), -4.0)
-				Hud.uyar("KİRİŞLERE DİKKAT · altından ancak sıvı geçer", 2.6)
+				Oyun.ogret_uyar("tren", "KİRİŞLERE DİKKAT · altından ancak sıvı geçer", 2.6)
 		1:
 			_d += delta
 			if _d > 1.1:

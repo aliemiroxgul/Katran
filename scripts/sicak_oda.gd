@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 			b.sicak_oda = true
 			var_mi = true
 	if var_mi and not _icerde:
-		Hud.uyar("ODA ÇOK SICAK", 1.6)
+		Oyun.ogret_uyar("kalip", "ODA ÇOK SICAK · kalıba gir", 1.8, "ODA ÇOK SICAK")
 	_icerde = var_mi
 	var gr := Rect2(global_position + Vector2(-size.x * 0.5, -size.y), size)
 	var gorunur := gr.intersects(Pal.view_rect(self))

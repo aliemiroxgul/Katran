@@ -310,12 +310,14 @@ yukselerek = false
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(90, -120)
+konu = "gaz_kontrol"
 text = "Sıcak buhar seni gaza çevirir
 W yukarı   S aşağı"
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1700, -110)
+konu = "lazer"
 text = "Lazer yalnız gaza dokunmaz"
 
 [node name="Obj1" type="Area2D" parent="World"]

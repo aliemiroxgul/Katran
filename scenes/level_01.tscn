@@ -381,30 +381,35 @@ beam_path = NodePath("../MoonBeam")
 [node name="S0" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(60, -150)
+konu = "kontrol"
 text = "A D  yürü\nBoşluk  zıpla"
 
 
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(470, -140)
+konu = "cozucu"
 text = "Çözücü seni eritir"
 
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(980, -140)
+konu = "izgara"
 text = "Eri ve ızgaradan süzül"
 
 
 [node name="S3" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1320, 250)
+konu = "pres"
 text = "Pres eritir\nSıvılık kısa sürer"
 
 
 [node name="S4" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1840, 250)
+konu = "kol"
 text = "Kolu çekmek için katı ol"
 
 
@@ -591,18 +596,21 @@ wire_length = 26
 [node name="SA" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(2700, 250)
+konu = "pres"
 text = "Pres eritir, duvarın altından ak"
 
 
 [node name="SB" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3125, 250)
+konu = "cozucu"
 text = "Çözücü yine eritir"
 
 
 [node name="SC" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(3880, 250)
+konu = "pres"
 text = "Pres inmeden kolu çek"
 
 
@@ -680,6 +688,7 @@ wire_length = 22
 [node name="SD1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(4230, 250)
+konu = "pres"
 text = "Katı kal, preslerin arasında bekle"
 
 

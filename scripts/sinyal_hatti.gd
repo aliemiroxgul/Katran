@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	var hatta := lp.x > -10.0 and lp.x < genislik + 10.0 and lp.y > -boy - 60.0 and lp.y < 10.0
 	if hatta and not _ipucu:
 		_ipucu = true
-		Hud.uyar("Direkler sırayı gösteriyor: o sırayla söndür (E)", 3.5)
+		Oyun.ogret_uyar("sinyal", "Direkler sırayı gösteriyor: o sırayla söndür (E)", 3.5)
 	# kontrol noktasına dönüş: çözülmemişse sinyaller yeniden yanar
 	if _pl.global_position.distance_to(_son_yer) > 80.0 and not _cozuldu and _adim > 0:
 		_sifirla(false)

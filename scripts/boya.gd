@@ -108,7 +108,7 @@ func _basla() -> void:
 		Hud.uyar("ÖNCE KATILAŞ", 1.0)
 		return
 	if Oyun.cephane <= 0:
-		Hud.uyar("DAMLAN YOK  ·  RENK DAMLASI TOPLA", 1.4)
+		Oyun.ogret_uyar("damla", "DAMLAN YOK  ·  RENK DAMLASI TOPLA", 1.4, "DAMLAN YOK")
 		return
 	var hedef := _hedef_bul()
 	var yukari := false

@@ -286,12 +286,14 @@ flash_message = "YANLIŞ KAPI  ·  GÖLGE SENİ GERİ ÇEKTİ"
 [node name="S1" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(440, -110)
+konu = "sizma"
 text = "Işıkta eri
 duvarın altından sız"
 
 [node name="S2" type="Node2D" parent="World"]
 script = ExtResource("sign")
 position = Vector2(1820, -130)
+konu = "plaka"
 text = "İki plaka, tek ağırlık yetmez
 biri sen ol"
 
