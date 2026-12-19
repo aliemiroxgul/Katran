@@ -1,6 +1,6 @@
 extends Control
 class_name Hud
-## Ekran üstü: hâl (katı / sıvı / gaz), ısı çubuğu, uyarı şeridi, kontroller, başlık ve bölüm sonu.
+## Ekran üstü: hâl simgesi (katı / sıvı / gaz) ve çevresinde ısı / süre halkası, uyarı şeridi, kontroller, başlık ve bölüm sonu.
 ## Aksiyon nesneleri her yerden uyarı verebilir:  Hud.uyar("FARK EDİLDİN", 2.0)
 
 ## Açılış başlığı ve bölüm sonu yazıları (her bölüm sahnesi kendi değerini verir).
@@ -32,12 +32,16 @@ var _t := 0.0
 var _player: Creature
 var _done_t := -1.0
 var _heat_vis := 0.0
+var _hal_eski := -1
+var _hal_nabiz := 0.0
 var _liq_a := 0.0
 var _shot_at := 2.0
 var _kontrol_a := 1.0
 var _damla_eski := -1
 var _boss := false   # finalde F ipucu ve damla sayacı hep görünür
 var _damla_nabiz := 0.0
+var _bolum_durum := ""   # bu bölümde toplanan damlalar ("3/7")
+var _durum_t := 99.0      # damla alındığından beri: yuvalar kısa süre görünür
 var _gorev := ""          # ek bölümlerin görev satırı (objective_trigger.gd)
 var _gorev_t := 0.0
 var _bilmece := ["", ""]  # taş yazıt: [başlık, metin]
@@ -123,17 +127,20 @@ func _draw() -> void:
 		if not Pal.ters:
 			_draw_damla(f_orta)
 	if _kontrol_a > 0.01 and not sus:
-		var kontrol := "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön"
+		var kontrol := [["A D", "yürü"], ["Boşluk", "zıpla"], ["E", "kullan"], ["R", "son noktaya dön"]]
 		if _boss or (Oyun.cephane > 0 and not Pal.ters):
-			kontrol += "      F  damla fırlat"
+			kontrol.append(["F", "damla fırlat"])
 		elif _player and _player.gaz_kontrol:
-			kontrol += "      W S  gazken yüksel, alçal"
-		_yazi(f_ince, Vector2(36, sz.y - 30), kontrol, 17, Pal.g(1.0, _kontrol_a))
+			kontrol.append(["W S", "gazken yüksel, alçal"])
+		Arayuz.ipuclari(self, Vector2(34, sz.y - 30), kontrol, _kontrol_a, 16)
 
 	# görev satırı: üst ortada; yeni gelince parlak, sonra sönükleşir
 	if _gorev != "" and not sus and _done_t < 0.0 and _t > title_sure:
 		var ga := clampf(_gorev_t / 0.4, 0.0, 1.0)
 		var gv := lerpf(1.5, 0.85, smoothstep(3.0, 6.0, _gorev_t))
+		var gw := f_orta.get_string_size(_gorev, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		Arayuz.serit(self, Rect2(sz.x * 0.5 - gw * 0.8, 19, gw * 1.6, 34), Color(0, 0, 0, 0.6 * ga))
+		Arayuz.serit(self, Rect2(sz.x * 0.5 - gw * 0.5 * ga, 53, gw * ga, 1), Pal.g(gv * 0.6, ga))
 		_yazi(f_orta, Vector2(0, 42), _gorev, 17, Pal.g(gv, ga), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 	if _bilmece_a > 0.01:
 		_draw_bilmece(f_kalin, f_ince)
@@ -143,16 +150,20 @@ func _draw() -> void:
 		var a := clampf(_uyari_t / 0.12, 0.0, 1.0) * clampf((_uyari_sure - _uyari_t) / 0.4, 0.0, 1.0)
 		var nab := 0.75 + 0.25 * absf(sin(_uyari_t * 9.0))
 		var y := sz.y * 0.2
-		draw_rect(Rect2(0, y - 34, sz.x, 50), Color(0, 0, 0, 0.45 * a))
-		draw_line(Vector2(sz.x * 0.3, y - 34), Vector2(sz.x * 0.7, y - 34), Pal.g(1.2, 0.5 * a), 1.0)
-		draw_line(Vector2(sz.x * 0.3, y + 16), Vector2(sz.x * 0.7, y + 16), Pal.g(1.2, 0.5 * a), 1.0)
+		var ac := 1.0 - pow(1.0 - clampf(_uyari_t / 0.25, 0.0, 1.0), 3.0)   # bant ortadan açılır
+		Arayuz.serit(self, Rect2(sz.x * (0.5 - 0.42 * ac), y - 35, sz.x * 0.84 * ac, 52), Color(0, 0, 0, 0.72 * a))
+		for ky: float in [y - 35.0, y + 16.0]:
+			Arayuz.serit(self, Rect2(sz.x * (0.5 - 0.26 * ac), ky, sz.x * 0.52 * ac, 1.5), Pal.g(1.3, 0.8 * a))
 		_yazi(f_kalin, Vector2(0, y), _uyari, 26, Pal.g(1.5 * nab, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
 	# açılış başlığı
 	if _t < title_sure:
 		var a := clampf(_t / 0.8, 0.0, 1.0) * (1.0 - smoothstep(title_sure * 0.53, title_sure, _t))
 		_yazi(Pal.font(700, 8), Vector2(0, sz.y * 0.42), title, 52, Pal.g(1.4, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
-		_yazi(f_ince, Vector2(0, sz.y * 0.42 + 38), subtitle, 26, Pal.g(1.15, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		_yazi(f_ince, Vector2(0, sz.y * 0.42 + 46), subtitle, 26, Pal.g(1.15, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		if title != "":
+			var cg := 340.0 * smoothstep(0.2, 1.4, _t)
+			Arayuz.serit(self, Rect2(sz.x * 0.5 - cg * 0.5, sz.y * 0.42 + 15, cg, 1.5), Pal.g(1.1, 0.8 * a))
 
 	if _done_t >= 0.0 and _gecis():
 		# yükseliş: önce bir an ışıkta izle, sonra karanlığa karar
@@ -160,11 +171,21 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, sz), Pal.g(0.0, b))
 		var ta := smoothstep(2.2, 2.8, _done_t)
 		_yazi(Pal.font(700, 8), Vector2(0, sz.y * 0.47), next_title, 32, Pal.g(1.3, ta), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		_bolum_damlalari(sz.y * 0.47 + 44, ta)
 	elif _done_t >= 0.0:
 		var a := smoothstep(0.0, 1.4, _done_t)
 		draw_rect(Rect2(Vector2.ZERO, sz), Pal.g(0.0, 0.75 * a))
 		_yazi(Pal.font(700, 4), Vector2(0, sz.y * 0.45), end_title, 42, Pal.g(1.5, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 		_yazi(f_ince, Vector2(0, sz.y * 0.45 + 40), end_sub, 21, Pal.g(1.1, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		_bolum_damlalari(sz.y * 0.45 + 82, a)
+		Arayuz.ipuclari(self, Vector2(sz.x * 0.5, sz.y * 0.45 + 140), [["R", "tekrar oyna"], ["Enter", "ana menü"]], smoothstep(1.0, 1.6, _done_t), 16, 0.5)
+
+## Biten bölümde kaç damla toplandı: "3/7" yuvaları, ortalı.
+func _bolum_damlalari(y: float, a: float) -> void:
+	if _bolum_durum == "" or a <= 0.01:
+		return
+	var w := int(_bolum_durum.get_slice("/", 1)) * 7.0 * 3.4
+	Arayuz.damlalar(self, Vector2(size.x * 0.5 - w * 0.5 + 5.0, y), _bolum_durum, _t, a, 7.0)
 
 ## Taş yazıt: ekranın altında açılan bilmece levhası.
 func _draw_bilmece(f_bas: Font, f: Font) -> void:
@@ -172,32 +193,40 @@ func _draw_bilmece(f_bas: Font, f: Font) -> void:
 	var w := minf(size.x * 0.62, 820.0)
 	var yuk := f.get_multiline_string_size(_bilmece[1], HORIZONTAL_ALIGNMENT_CENTER, w - 60.0, 21).y
 	var r := Rect2(Vector2((size.x - w) * 0.5, size.y - yuk - 150.0 + 20.0 * (1.0 - a)), Vector2(w, yuk + 78.0))
-	draw_rect(r, Color(0.02, 0.02, 0.025, 0.88 * a))
-	draw_rect(r, Pal.g(0.5, a), false, 1.5)
+	Arayuz.kutu(self, r, Color(0.02, 0.02, 0.025, 0.9 * a))
+	Arayuz.kenar(self, r, Pal.g(0.55, a))
 	draw_string(f_bas, r.position + Vector2(0, 32), _bilmece[0], HORIZONTAL_ALIGNMENT_CENTER, w, 17, Pal.g(1.3, a))
 	draw_multiline_string(f, r.position + Vector2(30, 62), _bilmece[1], HORIZONTAL_ALIGNMENT_CENTER, w - 60.0, 21, -1, Pal.g(1.1, a))
 
-## Sol üst: hâl adı + tek çubuk. Katıyken çubuk ısıdır; sıvı/gazken kalan süre.
+## Sol üst: hâlin simgesi, çevresinde halka. Katıyken halka ısıdır (dolunca erirsin); sıvı/gazken kalan süre.
 func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 	var p := _player
-	var o := Vector2(36, 44)
 	if Pal.ters:
 		_draw_ak(f_orta, f_ince)
 		return
 	var gas := p.form == Creature.Form.GAS
 	var liq := p.form == Creature.Form.LIQUID
-	var ad := "GAZ" if gas else ("SIVI" if liq else "KATI")
-	_yazi(f_orta, o, ad, 20, Pal.g(1.4))
-	var bar := Rect2(o + Vector2(0, 12), Vector2(180, 5))
-	draw_rect(bar.grow(2.0), Color(0, 0, 0, 0.6))
-	draw_rect(bar, Pal.g(0.22, 0.95))
+	var m := Vector2(58, 54)
 	var oran := _heat_vis
 	if liq:
 		oran = clampf(p.liquid_left / p.liquid_duration, 0.0, 1.0)
 	elif gas:
 		oran = clampf(p.gas_left / p.gas_duration, 0.0, 1.0)
-	if oran > 0.002:
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * oran, bar.size.y)), Pal.g(0.8 + oran * 0.9))
+	if p.form != _hal_eski:
+		if _hal_eski >= 0:
+			_hal_nabiz = 1.0
+		_hal_eski = p.form
+	_hal_nabiz = move_toward(_hal_nabiz, 0.0, get_process_delta_time() * 2.2)
+	var tehlike := not liq and not gas and p.in_light
+	var titre := 0.5 + 0.5 * sin(_t * (6.0 + 12.0 * oran)) if tehlike else 0.0
+	Ciz.daire(self, m, 27.0, Color(0, 0, 0, 0.62))
+	Ciz.yay(self, m, 22.0, 0.0, TAU, 32, Pal.g(0.22, 0.95), 4.0)
+	if oran > 0.01:
+		Ciz.yay(self, m, 22.0, -PI * 0.5, -PI * 0.5 + TAU * minf(oran, 0.999), 8 + int(32 * oran), Pal.g(0.85 + 0.7 * oran + 0.5 * titre), 4.0)
+	if _hal_nabiz > 0.0:   # hâl değişti: halka açılır
+		Ciz.yay(self, m, 24.0 + 22.0 * (1.0 - _hal_nabiz), 0.0, TAU, 32, Pal.g(1.3, _hal_nabiz * 0.8), 2.0)
+	_hal_simge(m + Vector2(0, titre * 1.0), p.form)
+	var o := Vector2(98, 51)
 	# kısa, ne olduğunu söyleyen tek satır
 	var not_ := ""
 	var vurgu := false
@@ -214,9 +243,34 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 		vurgu = true
 	elif _heat_vis > 0.05:
 		not_ = "Soğuyorsun"
+	_yazi(f_orta, o if not_ != "" else Vector2(98, 61), "GAZ" if gas else ("SIVI" if liq else "KATI"), 20, Pal.g(1.4))
 	if not_ != "":
 		var c := Pal.g(1.2 + 0.5 * absf(sin(_t * 6.0)) if vurgu else 1.05)
-		_yazi(f_ince, o + Vector2(0, 42), not_, 17, c)
+		_yazi(f_ince, o + Vector2(0, 24), not_, 16, c)
+
+## Hâl simgesi: katı gövde, yayılmış su birikintisi, dağılan duman. Üçünde de Katran'ın gözleri durur.
+func _hal_simge(m: Vector2, hal: int) -> void:
+	var c := Pal.g(0.92)
+	var goz := m
+	match hal:
+		Creature.Form.LIQUID:
+			var y := m.y + 5.0 + sin(_t * 3.0) * 0.6
+			Arayuz.kutu(self, Rect2(m.x - 15, y - 5, 30, 10 ), c)
+			Ciz.daire(self, Vector2(m.x - 3, y - 3), 7.0, c)
+			Ciz.daire(self, Vector2(m.x + 5 + sin(_t * 2.0) * 2.0, y - 13 - 2.0 * sin(_t * 2.6)), 2.0, c)
+			goz = Vector2(m.x - 3, y - 3)
+		Creature.Form.GAS:
+			for i in 5:
+				var a := TAU * i / 5.0 + _t * 0.5
+				Ciz.daire(self, m + Vector2(cos(a) * 8.0, sin(a) * 5.0), 6.0 + sin(_t * 2.0 + i), Pal.g(0.85, 0.45))
+			goz = m
+		_:
+			Arayuz.kutu(self, Rect2(m.x - 9, m.y - 4, 18, 17), c)
+			Ciz.daire(self, m + Vector2(0, -4), 9.0, c)
+			goz = m + Vector2(1, -4)
+	var kirp := 0.15 if fmod(_t, 3.7) < 0.12 else 1.0
+	for yon: float in [-1.0, 1.0]:
+		draw_rect(Rect2(goz.x + yon * 3.4 - 1.2, goz.y - 2.2 * kirp, 2.4, 4.4 * kirp), Pal.g(0.01))
 
 ## Önsöz (Ak): ışıkta sıcak, karanlıkta donma. Çubuk = kalan sıcaklık.
 func _draw_ak(f_orta: Font, f_ince: Font) -> void:
@@ -229,17 +283,29 @@ func _draw_ak(f_orta: Font, f_ince: Font) -> void:
 	if oran > 0.002:
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * oran, bar.size.y)), Pal.g(0.8 + oran * 0.9))
 
-## Sağ üst: elde kaç renk damlası var. Yeni damla gelince bir an büyür.
+## Sağ üst: elde kaç renk damlası var. Yeni damla gelince bir an büyür, altında bu bölümün yuvaları belirir.
 func _draw_damla(f: Font) -> void:
 	var n := Oyun.cephane
 	if n != _damla_eski:
 		if _damla_eski >= 0 and n > _damla_eski:
 			_damla_nabiz = 1.0
+			_durum_t = 0.0
 		_damla_eski = n
-	_damla_nabiz = move_toward(_damla_nabiz, 0.0, get_process_delta_time() * 1.8)
+		_bolum_durum = Oyun.damla_durumu(get_tree().current_scene.scene_file_path)
+	var dt := get_process_delta_time()
+	_durum_t += dt
+	_damla_nabiz = move_toward(_damla_nabiz, 0.0, dt * 1.8)
 	if n <= 0 and _damla_nabiz <= 0.0 and not _boss:
 		return
-	var sz := size
-	var c := Vector2(sz.x - 92, 40)
-	RenkDamlasi.ciz_damla(self, c, 9.0 * (1.0 + 0.5 * _damla_nabiz), _t, 1.0)
-	_yazi(f, c + Vector2(20, 8), "× %d" % n, 22, Pal.g(1.3 + _damla_nabiz))
+	var yazi := "× %d" % n
+	var w := f.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 52.0
+	var r := Rect2(size.x - 34.0 - w, 24, w, 36)
+	Arayuz.kutu(self, r, Color(0, 0, 0, 0.6))
+	Arayuz.kenar(self, r, Pal.g(0.3 + 0.8 * _damla_nabiz))
+	RenkDamlasi.ciz_damla(self, Vector2(r.position.x + 20, 42), 8.5 * (1.0 + 0.5 * _damla_nabiz), _t, 1.0, -1, false)
+	draw_string(f, Vector2(r.position.x + 38, 50), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Pal.g(1.2 + _damla_nabiz))
+	var da := clampf(_durum_t / 0.25, 0.0, 1.0) * clampf((3.5 - _durum_t) / 0.6, 0.0, 1.0)
+	if da > 0.01 and _bolum_durum != "":
+		var dw := int(_bolum_durum.get_slice("/", 1)) * 6.0 * 3.4
+		Arayuz.kutu(self, Rect2(r.end.x - dw - 14.0, 68, dw + 14.0, 28), Color(0, 0, 0, 0.6 * da))
+		Arayuz.damlalar(self, Vector2(r.end.x - dw - 3.0, 81), _bolum_durum, _t, da, 6.0)

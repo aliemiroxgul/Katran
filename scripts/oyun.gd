@@ -22,6 +22,8 @@ var _duraklat: Control
 var _liste: MenuListe
 var _sayfa := ""
 var _sahne: Node
+var _kart: BolumKarti
+var _t := 0.0
 
 func _ready() -> void:
 	_i = self
@@ -37,8 +39,9 @@ func _ready() -> void:
 	_duraklat.draw.connect(_ciz_duraklat)
 	add_child(_duraklat)
 	_liste = MenuListe.new()
-	_liste.hiza = HORIZONTAL_ALIGNMENT_CENTER
 	_duraklat.add_child(_liste)
+	_kart = BolumKarti.new()
+	_duraklat.add_child(_kart)
 	_liste.secildi.connect(_duraklat_sec)
 	_liste.ayarlandi.connect(_ayar_degis)
 	_liste.geri.connect(_duraklat_geri)
@@ -52,7 +55,15 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_i = null
 
-func _process(_delta: float) -> void:
+## Tuş ipuçları son kullanılan aygıta göre yazılır.
+func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):
+		Arayuz.kol = true
+	elif e is InputEventKey or e is InputEventMouseButton:
+		Arayuz.kol = false
+
+func _process(delta: float) -> void:
+	_t += delta
 	var s := get_tree().current_scene
 	if s != _sahne and s != null:
 		_sahne = s
@@ -74,9 +85,12 @@ func _process(_delta: float) -> void:
 	get_node("Perde").queue_redraw()
 	if _duraklat.visible:
 		var sz := get_viewport().get_visible_rect().size
-		_liste.sigdir(5 if _sayfa == "ana" else 10, sz.y * 0.5)
-		_liste.size = Vector2(sz.x, sz.y * 0.5)
-		_liste.position = Vector2(0, sz.y * (0.42 if _sayfa == "ana" else 0.38))
+		_liste.sigdir(_liste.ogeler.size(), sz.y * 0.5)
+		_liste.deger_x = 260.0
+		_liste.size = Vector2(minf(560.0, sz.x * 0.48), sz.y * 0.5)
+		_liste.position = Vector2(sz.x * 0.09 + 22.0, sz.y * 0.37)
+		_kart.size = Vector2(sz.x * 0.32, sz.y * 0.5)
+		_kart.position = Vector2(sz.x * 0.59, sz.y * 0.24)
 		_duraklat.queue_redraw()
 
 func _notification(ne: int) -> void:
@@ -278,18 +292,21 @@ static func ayarlari_uygula() -> void:
 	if tam_ekran() and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
+const MENU_IPUCU := [["↑ ↓", "seç"], ["Enter", "onayla"], ["← →", "ayarla"], ["Esc", "geri"]]
+
 ## Ayar sayfası öğeleri: ana menü ve duraklatma menüsü aynı listeyi kullanır.
 static func ayar_ogeleri() -> Array:
-	return [
-		{"yazi": "GENEL SES", "deger": "%d" % roundi(ses_seviye("Master") * 100)},
-		{"yazi": "MÜZİK", "deger": "%d" % roundi(ses_seviye("Muzik") * 100)},
-		{"yazi": "ORTAM", "deger": "%d" % roundi(ses_seviye("Ortam") * 100)},
-		{"yazi": "EFEKT", "deger": "%d" % roundi(ses_seviye("Efekt") * 100)},
-		{"yazi": "TAM EKRAN", "deger": "AÇIK" if tam_ekran() else "KAPALI"},
-		{"yazi": "DİKEY EŞİTLEME", "deger": "AÇIK" if dikey_es() else "KAPALI"},
-		{"yazi": "EKRAN SARSINTISI", "deger": "AÇIK" if Pal.sarsinti_acik else "KAPALI"},
-		{"yazi": "IŞIK ÇAKMALARI", "deger": "AZ" if City.az_cakma else "TAM"},
-		{"yazi": "GÖRÜNTÜ KALİTESİ", "deger": KALITE[kalite()]},
+	var l := []
+	for b in [["GENEL SES", "Master", "Bütün sesler."], ["MÜZİK", "Muzik", "Yalnız müzik."],
+			["ORTAM", "Ortam", "Yağmur, rüzgâr, makine uğultusu."], ["EFEKT", "Efekt", "Adım, yıldırım, kapı ve diğer oyun sesleri."]]:
+		var v := ses_seviye(b[1])
+		l.append({"yazi": b[0], "deger": "%d" % roundi(v * 100), "oran": v, "not": b[2]})
+	return l + [
+		{"yazi": "TAM EKRAN", "deger": "AÇIK" if tam_ekran() else "KAPALI", "acik": tam_ekran(), "not": "Kapalıyken oyun pencerede açılır."},
+		{"yazi": "DİKEY EŞİTLEME", "deger": "AÇIK" if dikey_es() else "KAPALI", "acik": dikey_es(), "not": "Görüntü yırtılmasını önler. Kapalıyken daha yüksek FPS."},
+		{"yazi": "EKRAN SARSINTISI", "deger": "AÇIK" if Pal.sarsinti_acik else "KAPALI", "acik": Pal.sarsinti_acik, "not": "Yıldırım, tren ve preslerde ekran titrer."},
+		{"yazi": "IŞIK ÇAKMALARI", "deger": "AZ" if City.az_cakma else "TAM", "acik": not City.az_cakma, "not": "AZ: yıldırım titremeden, daha sönük çakar. Işığa duyarlıysanız."},
+		{"yazi": "GÖRÜNTÜ KALİTESİ", "deger": KALITE[kalite()], "not": "DÜŞÜK en hızlısı, YÜKSEK kenarları yumuşatır."},
 		{"yazi": "GERİ", "id": "geri"},
 	]
 
@@ -430,8 +447,17 @@ func _ac_duraklat() -> void:
 	_sayfa = "ana"
 	_liste.kur([{"yazi": "DEVAM"}, {"yazi": "SON NOKTAYA DÖN"}, {"yazi": "BAŞTAN BAŞLA"}, {"yazi": "AYARLAR"}, {"yazi": "ANA MENÜ"}])
 	Ses.cal("menu_geri")
+	_liste.renkli = bitti()
+	_kart.goster(get_tree().current_scene.scene_file_path)
+	_oyun_yazilari(false)   # menünün altından görünmesin
+
+func _oyun_yazilari(gorunsun: bool) -> void:
+	for g in ["hud", "ipucu_yazisi"]:
+		get_tree().set_group(g, "visible", gorunsun)
 
 func _kapat_duraklat() -> void:
+	_kart.gizle()
+	_oyun_yazilari(true)
 	_duraklat.visible = false
 	get_tree().paused = false
 
@@ -469,13 +495,17 @@ func _duraklat_geri() -> void:
 
 func _ciz_duraklat() -> void:
 	var sz := _duraklat.size
+	var x0 := sz.x * 0.09
 	_duraklat.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.78))
-	var font := Pal.font(700, 3)
-	_duraklat.draw_string(font, Vector2(0, sz.y * 0.3), "DURAKLATILDI" if _sayfa == "ana" else "AYARLAR", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 30, Pal.g(1.3))
-	_duraklat.draw_line(Vector2(sz.x * 0.5 - 60, sz.y * 0.3 + 18), Vector2(sz.x * 0.5 + 60, sz.y * 0.3 + 18), Pal.g(0.4), 1.0)
-	if _sayfa == "ana":
-		var kt := "A D  yürü     Boşluk  zıpla     E  kullan     R  son noktaya dön"
+	Arayuz.perde(_duraklat, Rect2(0, 0, sz.x * 0.75, sz.y), Color(0, 0, 0, 0.96))
+	var ana := _sayfa == "ana"
+	_duraklat.draw_string(Pal.font(700, 3), Vector2(x0, sz.y * 0.235), "DURAKLATILDI" if ana else "AYARLAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Pal.g(1.2))
+	_duraklat.draw_rect(Rect2(x0 + 2, sz.y * 0.235 + 18, 260, 1), Pal.g(0.4))
+	if ana:
+		var kt := [["A D", "yürü"], ["Boşluk", "zıpla"], ["E", "kullan"], ["R", "son noktaya dön"]]
 		if get_tree().get_first_node_in_group("boss"):
-			kt += "     F  damla fırlat"
-		_duraklat.draw_string(Pal.font(500), Vector2(0, sz.y - 70), kt, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 16, Pal.g(1.0))
-	_duraklat.draw_string(Pal.font(400), Vector2(0, sz.y - 40), "↑ ↓  seç     Enter  onayla     ← →  ayarla     Esc  geri", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 15, Pal.g(0.8))
+			kt.append(["F", "damla fırlat"])
+		Arayuz.ipuclari(_duraklat, Vector2(x0, sz.y - 78), kt, 0.95)
+	elif _liste.secili < _liste.ogeler.size():
+		_duraklat.draw_string(Pal.font(400), Vector2(x0, sz.y - 78), _liste.ogeler[_liste.secili].get("not", ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.g(0.8))
+	Arayuz.ipuclari(_duraklat, Vector2(x0, sz.y - 36), MENU_IPUCU, 0.6, 13)

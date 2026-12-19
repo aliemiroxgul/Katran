@@ -19,6 +19,9 @@
 - Bir bölüme önceki bölümden ya da Yeni Oyun'dan girilirken önündeki ara sahne oynar (`Hikaye.ONCE`).
   Aynı bölümü yeniden başlatmak, menüden Devam / Bölümler girişi oynatmaz.
 - Sahneler: `giris` (Bölüm 1 önü, 3 sayfa), `metro`, `dokum`, `firtina`, `fener` (bölüm araları), `boss` (final önü), `son`.
+- Paneller 1536x1024; sayfada bundan büyük gösterme (en çok 0.802 x 1.0), kareyi 3:2'ye yakın tut, yüzü kesme.
+- Kayıp Damlalar kareleri (`e1`..`e4`) oyunun dokularından kurulur: `sanat/araclar/ek_panel.gd`.
+- Oyun bitince ana menüdeki şehir renklenir: `doku/sehir_renkli.png` (`sanat/araclar/sehir_renkli.gd` üretir).
 - Panel sanatı `sanat/hikaye/panel/*.jpg`. İstemler `sanat/hikaye/<panel>/istem.txt`, ortak stil `STIL.txt`.
   Karakter sheet'leri: `sheet_katran` (Codex gpt-6.3-astra), `sheet_ak` (AGY gemini-4-neon-high);
   bütün paneller bu iki sheet'i referans alır. Üretim: `kuyruk.sh agy|codex <panel>...`, oyuna alma: `python -I panele_al.py`.

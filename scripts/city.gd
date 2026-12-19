@@ -17,6 +17,8 @@ class_name City
 @export var moon := Vector2.ZERO
 ## Boyalı şehir dokusu kullanılsın mı (yoksa prosedürel kutular çizilir).
 @export var painted := false
+## Boyalı şehrin dokusu (ana menü, oyun bitince renkli olanını takar).
+@export var doku := "doku/sehir"
 @export var painted_height := 620.0
 @export_range(0.0, 1.0) var painted_shade := 1.0
 ## Boyalı şehrin alt kısmının bu oranı karanlığa karışır (altı görünen sahneler: çatılar).
@@ -134,8 +136,8 @@ func _draw_beacons() -> void:
 		Ciz.daire(_beacon_node, p, 2.0, Pal.g(0.3 + 1.2 * b * b))
 
 func _draw() -> void:
-	if painted and Pal.tex("doku/sehir"):
-		var t := Pal.tex("doku/sehir")
+	if painted and Pal.tex(doku):
+		var t := Pal.tex(doku)
 		var sc := painted_height / t.get_height()
 		draw_set_transform(Vector2(x_from, -painted_height * 0.9), 0.0, Vector2(sc, sc))
 		var fl := parlak() if react_to_lightning else 0.0
