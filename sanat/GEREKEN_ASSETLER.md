@@ -105,3 +105,58 @@ Kapak, lombarın içi, pres başı, gösterge ışığı, buhar ve "SICAK" yazı
 | `kare/dokum_silindir.png` | 1:1.3 | Kısa, kalın, perçinli hidrolik silindir gövdesi; üstte flanş, altta mil çıkış bileziği, mil yok | `kalip.gd` silindir |
 | `kare/buhar_boru.png` | yatay dikişsiz ~8:1 | Tavan buhar borusu, ortada cıvatalı flanş ve aşağı bakan küçük meme | `sicak_oda.gd` (döşenerek) |
 | `kare/sicak_levha.png` | 2.8:1 | Köşeleri vidalı, kenarı kırık emaye uyarı levhası; sol üçte birde termometre simgesi, **sağ üçte ikisi boş** (yazıyı oyun ekler) | `sicak_oda.gd` levha |
+
+
+## Elle (kodla) çizilen asset'ler — Bölüm 1–5 yeni kısımlar
+
+Bunlar şu an oyunda **kodla çiziliyor**. Dosya doğru adla `sanat/kare/` altına konunca oyun onu kullanır,
+yoksa kod çizimi aynen sürer (`Pal.kare` / `Pal.kare_anim`). Kayıp Damlalar (ek bölümler) bu listede yok.
+
+Her klasörde hazır `istem.txt` + `refs.txt` (stil referansı `kasa.png`, `durak.png`) var:
+`powershell -File sanat/araclar/codex_tek.ps1 sanat/<klasör>` → çıktıyı aşağıdaki komutla kes.
+
+### 1. Yolcular (Bölüm 2 peron) — `sanat/codex_yolcu/`
+Kesme: `python -I sanat/araclar/kes.py sira sanat/codex_yolcu/yolcu.png yolcu0:6,yolcu1:6,yolcu2:6,yolcu3:6`
+
+| Dosya | Ne | Oyunda |
+|---|---|---|
+| `kare/yolcu0_0..5` | Paltolu, fötr şapkalı adam, yürüyüş (6 kare) | `yolcu.gd` tip 0 |
+| `kare/yolcu1_0..5` | Trençkotlu kadın, kapalı şemsiye baston gibi | tip 1 |
+| `kare/yolcu2_0..5` | Ceketli genç, çapraz omuz çantası | tip 2 |
+| `kare/yolcu3_0..5` | Paltolu fötrlü yaşlı adam, evrak çantası | tip 3 |
+| `kare/yolcu<tip>_dur` (isteğe bağlı) | Dururken (saatine bakıyor) tek kare | bekleme anı; yoksa yürüyüş karesi |
+
+Oyun boyu 134 px (ayak tabanı = zemin), sağa bakar; sola giderken aynalanır. Işığı kesen çarpışma şekli değişmez.
+
+### 2. Sıçan (Bölüm 1 tünel) — `sanat/codex_sican/`
+Kesme: `python -I sanat/araclar/kes.py sira sanat/codex_sican/sican.png sican:6`
+
+| Dosya | Ne | Oyunda |
+|---|---|---|
+| `kare/sican_0..5` | Kambur kanal sıçanı koşusu, kuyruk dahil ~2.8:1, sağa bakar | `sican.gd`; 18 px boy, gözün parıltısını oyun ekler |
+
+### 3. Metro / kanal / fener propları — `sanat/codex_elcizim_metro/`
+Kesme: `python -I sanat/araclar/kes.py parca sanat/codex_elcizim_metro/metro_proplar.png kablo_uc,sinyal_direk,metro_nis,vana_govde,vana_cark`
+
+| Dosya | Oran | Ne | Oyunda |
+|---|---|---|---|
+| `kare/kablo_uc` | 1:2.5 | Aşağı sarkan kopuk kablo ucu, soyulmuş teller | `kivilcim_kablo.gd` (B1), kıvılcımı oyun çizer |
+| `kare/sinyal_direk` | 1:5.3 | Sinyal direği: **mercek üstten %13.5'te**, sağda **%67–78 arası şalter kutusu** (kolsuz) | `sinyal_hatti.gd` (B2), ışığı ve kolu oyun çizer |
+| `kare/metro_nis` | 0.53:1 | Tünel duvarında kemerli boş güvenlik nişi, iki yanda tehlike şeridi | `sinyal_hatti.gd` nişler |
+| `kare/vana_govde` | 0.39:1 | Dikey boru + vana gövdesi, **çark yuvası üstten %25'te**, çarksız | `vana.gd` (B5 kule) |
+| `kare/vana_cark` | 1:1 | Dört kollu el çarkı, tam ortalı (oyun döndürür) | `vana.gd` |
+
+### 4. Döküm propları (Bölüm 3) — `sanat/codex_elcizim_dokum/`
+Kesme: `python -I sanat/araclar/kes.py parca sanat/codex_elcizim_dokum/dokum_proplar.png vinc_araba,vinc_plaka,ince_pres_kafa,ince_pres_mil,kilit,anahtar`
+
+| Dosya | Oran | Ne | Oyunda |
+|---|---|---|---|
+| `kare/vinc_araba` | 1.85:1 | Tavan vinci arabası, üstte iki tekerlek | `vinc_kancasi.gd` |
+| `kare/vinc_plaka` | 5.4:1 | Vince asılı çelik taşıma plakası (üstüne basılır) | `vinc_kancasi.gd` |
+| `kare/ince_pres_kafa` | 2.5:1 | İnce pres başı, ortada boş gösterge yuvası (ışığı oyun çizer) | `ince_pres.gd` (zamana karşı parkur) |
+| `kare/ince_pres_mil` | 1:16 | Parlak piston mili, dikey esnetilir | `ince_pres.gd` |
+| `kare/kilit` | 0.6:1 | Perçinli kilit plakası, büyük anahtar deliği | `kilit.gd` (anahtar kapısı) |
+| `kare/anahtar` | 2.2:1 | Katrandan dökülmüş siyah anahtar, halka solda | `anahtar_iz.gd` (oyuncunun üstünde) |
+
+Zaten var olan kareler de kullanılıyor: pota (`kare/pota`) ve vinç kancası (`kare/kanca`).
+Işık, su, sel, fırtına, rüzgâr, erimiş metal, karanlık ve kıvılcım **efekt** olduğu için kodda kalır, görsel gerekmez.
