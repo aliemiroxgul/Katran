@@ -7,6 +7,8 @@ class_name Sel
 @export var width := 700.0
 @export var adimlar := PackedVector2Array()
 @export var speed := 55.0
+## Zamanla da yükselir (px/sn, 0: yalnız eşiklerde). Vana (vana.gd) bir süre durdurur.
+@export var surunme := 0.0
 ## Suyun alt kenarı (yalnız çizim için, global y).
 @export var bottom := 400.0
 
@@ -16,6 +18,14 @@ var _t := 0.0
 var _pl: Creature
 var _ses: AudioStreamPlayer2D
 var _sicrama: Array[Dictionary] = []
+var _dur := 0.0
+
+## Vana: su bu kadar saniye yükselmez.
+func dur(sure: float) -> void:
+	_dur = maxf(_dur, sure)
+
+func durdu() -> float:
+	return _dur
 
 func _ready() -> void:
 	_yuzey = global_position.y
@@ -39,15 +49,22 @@ func _physics_process(delta: float) -> void:
 	for a in adimlar:
 		if _pl.global_position.y < a.x and a.y < h:
 			h = a.y
+	_dur = maxf(0.0, _dur - delta)
+	if surunme > 0.0 and _dur <= 0.0 and _pl.global_position.y < global_position.y - 60.0:
+		h = minf(h, _hedef - surunme * delta)
 	# su, kontrol noktasını asla basmaz (geri dönülen yer hep kuru kalır)
 	h = maxf(h, _pl.respawn_point.y + 40.0)
-	if h < _hedef:
+	if h < _hedef - 2.0:
 		_hedef = h
 		Hud.uyar("SU YÜKSELİYOR", 2.2)
 		Ses.cal("dalga", Vector2(global_position.x + width * 0.5, _yuzey), 2.0)
 		Pal.add_shake(4.0)
+	elif h < _hedef:
+		_hedef = h   # sessiz sürünme
+	if _dur > 0.0:
+		_hedef = maxf(_hedef, _yuzey)
 	var yukseliyor := _yuzey > _hedef + 0.5
-	_yuzey = move_toward(_yuzey, _hedef, speed * delta)
+	_yuzey = move_toward(_yuzey, _hedef, (0.0 if _dur > 0.0 else speed) * delta)
 	if _ses.stream:
 		if yukseliyor and not _ses.playing:
 			_ses.play()

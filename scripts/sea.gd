@@ -4,6 +4,11 @@ class_name Sea
 ## Suya düşen yaratık sıçratır ve son kontrol noktasına döner. Düğüm dünya orijininde durmalı.
 
 @export var surface_y := 120.0
+## Gelgit: deniz bu kadar yükselip alçalır (0: sabit). Yüksek gelgitte alçak iskeleler su altında kalır.
+@export var gelgit := 0.0
+@export var gelgit_sure := 11.0
+## Uyarının gösterileceği x aralığı (oyuncu buradayken "GELGİT" uyarısı).
+@export var gelgit_bolge := Vector2(0, 0)
 @export var x_from := -600.0
 @export var x_to := 3200.0
 ## İskele kazıklarının x'leri (iskelenin altından suya iner).
@@ -17,13 +22,36 @@ var _beam: Lamp
 var _splash: Array[Dictionary] = []
 var _player: Creature
 
+var _taban := 0.0
+var _gt := 0.0
+var _yukseldi := false
+
+## Gelgit eğrisi 0..1: uzun alçak, kısa yüksek bekleyiş, arada yumuşak geçiş.
+func gelgit_seviye(t: float) -> float:
+	var u := fmod(t, gelgit_sure) / gelgit_sure
+	return clampf(0.5 - 0.5 * cos(u * TAU) * 1.6, 0.0, 1.0) if u > 0.0 else 0.0
+
 func _ready() -> void:
 	z_index = 4
+	_taban = surface_y
 	_beam = get_node_or_null(beam_path) as Lamp
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player") as Creature
+	if gelgit > 0.0:
+		_gt += delta
+		var g := gelgit_seviye(_gt)
+		surface_y = _taban - gelgit * g
+		var bolgede := _player != null and _player.global_position.x > gelgit_bolge.x and _player.global_position.x < gelgit_bolge.y
+		var gelecek := gelgit_seviye(_gt + 1.4)
+		if gelecek > 0.5 and g < 0.5 and not _yukseldi:
+			_yukseldi = true
+			if bolgede:
+				Hud.uyar("GELGİT YÜKSELİYOR · kazıklara çık", 2.0)
+				Ses.cal("dalga", _player.global_position + Vector2(0, 80), 2.0)
+		elif g < 0.1:
+			_yukseldi = false
 	if _player and not _player.ascending and _player.global_position.y > surface_y + 26.0:
 		var p := _player.global_position
 		for i in 18:
