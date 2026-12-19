@@ -26,6 +26,7 @@ var _stutter := 0
 var _t := 0.0
 var _ampuller: Array = []   # {p, durum: 0 yanık, 1 patlak, 2 cızırdayan, f}
 var _cizirti := {}          # cızırdayan ampul -> parlaklık
+var _kivilcim: Array = []   # cızırdayan ampulden sıçrayan kıvılcımlar
 var _harf_sonuk := 1.0      # bir harfin arada kararması
 var _harf_t := 3.0
 static var _hale: Texture2D
@@ -56,7 +57,16 @@ func _process(delta: float) -> void:
 			var dalga := sin(_t * (5.0 + a.f * 3.0) + a.f * 9.0) + sin(_t * 17.0 + a.f * 4.0) * 0.6
 			if dalga > 1.05:
 				hedef = 0.08
-			_cizirti[i] = move_toward(_cizirti.get(i, 1.0), hedef, delta * 22.0)
+			var once: float = _cizirti.get(i, 1.0)
+			_cizirti[i] = move_toward(once, hedef, delta * 22.0)
+			if once > 0.6 and _cizirti[i] <= 0.6 and _kivilcim.size() < 30:
+				for k in 4:
+					_kivilcim.append({"p": a.p, "v": Vector2(randf_range(-50, 50), randf_range(-70, -10)), "life": randf_range(0.25, 0.5)})
+		for k in _kivilcim:
+			k.life -= delta
+			k.v.y += 260.0 * delta
+			k.p += k.v * delta
+		_kivilcim = _kivilcim.filter(func(k): return k.life > 0.0)
 		_harf_t -= delta
 		if _harf_t <= 0.0:
 			_harf_t = randf_range(0.04, 0.14) if randf() < 0.7 and _harf_sonuk > 0.5 else randf_range(2.5, 7.0)
@@ -110,7 +120,7 @@ func _ampulleri_kur(box: Rect2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(text) + 11
 	var ic := box.grow(-9.0)
-	var aralik := 15.0
+	var aralik := 17.0
 	var nx := maxi(2, int(round(ic.size.x / aralik)))
 	var ny := maxi(2, int(round(ic.size.y / aralik)))
 	var noktalar: Array[Vector2] = []
@@ -122,20 +132,24 @@ func _ampulleri_kur(box: Rect2) -> void:
 		noktalar.append(Vector2(ic.end.x - ic.size.x * i / nx, ic.end.y))
 	for i in ny:
 		noktalar.append(Vector2(ic.position.x, ic.end.y - ic.size.y * i / ny))
-	# patlaklar: tek tek ve bir köşede art arda birkaç tane (eski tabela)
-	var olu_bas := rng.randi_range(0, noktalar.size() - 1)
+	# patlaklar: sol üst köşede art arda üç tane, sağ kenarda da birkaç tane; aralarda tek tük
+	# durum: 0 yanık, 1 çatlak cam (sönük), 2 cızırdayan, 3 camı kırık (tel açıkta)
+	var sag_bas := nx
+	var zorla := {1: 1, 2: 3, 3: 1, sag_bas + 1: 3, sag_bas + 2: 1, sag_bas + ny - 2: 1, sag_bas + ny: 1}
 	var cizirti_say := 0
 	for i in noktalar.size():
 		var d := 0
 		var r := rng.randf()
-		if (i - olu_bas + noktalar.size()) % noktalar.size() < 3:
-			d = 1
-		elif r < 0.17:
-			d = 1
-		elif r < 0.26 and cizirti_say < 3:
+		if zorla.has(i):
+			d = zorla[i]
+		elif r < 0.1:
+			d = 1 if rng.randf() < 0.6 else 3
+		elif r < 0.2 and cizirti_say < 3:
 			d = 2
 			cizirti_say += 1
-		_ampuller.append({"p": noktalar[i], "durum": d, "f": rng.randf()})
+		_ampuller.append({"p": noktalar[i], "durum": d, "f": rng.randf(),
+			"boy": rng.randf_range(0.88, 1.12), "yas": rng.randf_range(0.72, 1.0),
+			"catlak": rng.randf() * TAU})
 
 func _ampullu_ciz() -> void:
 	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(800, 4)
@@ -190,24 +204,63 @@ func _ampullu_ciz() -> void:
 		var tt := k / 6.0
 		kab.append(kb + Vector2(tt * 10.0 + sin(_t * 1.3 + tt * 2.0) * 2.0 * tt, tt * 30.0))
 	draw_polyline(kab, Pal.g(0.12), 1.6, true)
-	# ampuller
-	for i in _ampuller.size():
+	# ampuller: metal duy halkası, cam küre, içinde akkor tel, yansıma; yanıkların ışığı çerçevede yavaşça dolaşır
+	var n_amp := _ampuller.size()
+	for i in n_amp:
 		var a: Dictionary = _ampuller[i]
 		var p: Vector2 = a.p
+		var b: float = a.boy
 		var l := 0.0
 		match a.durum:
 			0: l = on
 			2: l = on * _cizirti.get(i, 1.0)
-		draw_circle(p, 4.6, Pal.g(0.02))                 # duy
+		var dalga := 0.5 + 0.5 * sin(_t * 2.4 - float(i) * TAU * 3.0 / n_amp)
+		l *= a.yas * (0.72 + 0.28 * dalga)
+		# duy: koyu delik, metal halka, alt vida dişi
+		draw_circle(p + Vector2(0, 1.0), 6.2 * b, Color(0, 0, 0, 0.55))
+		draw_circle(p, 5.6 * b, Pal.g(0.04))
+		draw_arc(p, 5.6 * b, 0.0, TAU, 16, Pal.g(0.2 + 0.25 * l), 1.3, true)
+		draw_arc(p, 4.6 * b, PI * 0.15, PI * 0.85, 6, Pal.g(0.12), 1.0, true)
+		if a.durum == 3:
+			# camı kırık: delik, iki tel açıkta, dibinde cam kırığı
+			draw_circle(p, 3.6 * b, Pal.g(0.0))
+			draw_line(p + Vector2(-1.4, 2.4) * b, p + Vector2(-0.6, -2.0) * b, Pal.g(0.32), 1.0)
+			draw_line(p + Vector2(1.4, 2.4) * b, p + Vector2(1.9, -0.8) * b, Pal.g(0.32), 1.0)
+			var kir := PackedVector2Array([p + Vector2(-3.6, 1.2) * b, p + Vector2(-2.0, -1.2) * b, p + Vector2(-1.2, 0.8) * b, p + Vector2(0.6, -0.4) * b, p + Vector2(1.8, 1.6) * b, p + Vector2(3.6, 1.0) * b, p + Vector2(3.0, 3.0) * b, p + Vector2(-3.0, 3.0) * b])
+			draw_colored_polygon(kir, Pal.g(0.2, 0.9))
+			continue
+		var cam := 4.0 * b
 		if l > 0.05:
-			_hale_ciz(p, 15.0, Pal.g(1.4, 0.32 * l))
-			draw_circle(p, 3.4, Pal.g(0.5 + 1.6 * l))
-			draw_circle(p + Vector2(-0.8, -0.9), 1.4, Pal.g(1.2 + 1.8 * l))
+			_hale_ciz(p, 30.0 * b, Pal.g(1.2, 0.07 * l))
+			_hale_ciz(p, 16.0 * b, Pal.g(1.5, 0.3 * l))
+			draw_circle(p, cam, Pal.g(0.35 + 0.6 * l))
+			draw_circle(p, cam * 0.62, Pal.g(0.5 + 0.55 * l))
+			# akkor tel: küçük zikzak
+			var tel := PackedVector2Array([p + Vector2(-1.6, 0.9) * b, p + Vector2(-0.8, -0.7) * b, p + Vector2(0.0, 0.7) * b, p + Vector2(0.8, -0.7) * b, p + Vector2(1.6, 0.9) * b])
+			draw_polyline(tel, Pal.g(2.6 + 2.4 * l), 1.2, true)
+			# en parlak anda dört kollu ışıltı
+			var yildiz := clampf((l - 0.78) * 4.0, 0.0, 1.0)
+			if yildiz > 0.0:
+				var u := 7.0 * b * yildiz
+				draw_line(p - Vector2(u, 0), p + Vector2(u, 0), Pal.g(1.6, 0.45 * yildiz), 1.0, true)
+				draw_line(p - Vector2(0, u), p + Vector2(0, u), Pal.g(1.6, 0.45 * yildiz), 1.0, true)
 		else:
-			# patlak: soluk gri cam, içinde kopuk tel
-			draw_circle(p, 3.3, Pal.g(0.17))
-			draw_line(p + Vector2(-1.6, 0.8), p + Vector2(0.5, -1.2), Pal.g(0.08), 1.0)
-			draw_circle(p + Vector2(-1.0, -1.1), 0.9, Pal.g(0.3))
+			# sönük cam: gri, kararmış, bazılarında çatlak
+			draw_circle(p, cam, Pal.g(0.15))
+			draw_circle(p + Vector2(0.6, 0.8), cam * 0.7, Pal.g(0.1))
+			draw_polyline(PackedVector2Array([p + Vector2(-1.6, 0.9) * b, p + Vector2(-0.6, -0.4) * b, p + Vector2(0.4, 0.5) * b]), Pal.g(0.06), 0.9)
+			if a.durum == 1:
+				var c: float = a.catlak
+				var c1 := p + Vector2(cos(c), sin(c)) * cam * 0.9
+				var c2 := p + Vector2(cos(c + 2.4), sin(c + 2.4)) * cam * 0.8
+				draw_polyline(PackedVector2Array([c1, p + Vector2(0.4, -0.3), c2]), Pal.g(0.36, 0.9), 0.8, true)
+				draw_line(p + Vector2(0.4, -0.3), p + Vector2(cos(c - 1.8), sin(c - 1.8)) * cam * 0.7, Pal.g(0.3, 0.8), 0.7, true)
+		# cam yansıması
+		draw_circle(p + Vector2(-1.4, -1.5) * b, 1.1 * b, Pal.g(0.55 + 1.2 * l, 0.9))
+		draw_arc(p, cam - 0.6, PI * 1.05, PI * 1.45, 5, Pal.g(0.5 + 0.8 * l, 0.6), 0.8, true)
+	for k in _kivilcim:
+		var kl: float = k.life * 2.5
+		draw_line(k.p, k.p - k.v * 0.03, Pal.g(2.2, clampf(kl, 0.0, 1.0)), 1.2, true)
 	# yazı: boyalı harfler, ampullerin ışığıyla aydınlanır; bir harf arada kararır
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var x0 := -w * 0.5
