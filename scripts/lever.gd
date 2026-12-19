@@ -114,7 +114,8 @@ func _draw_hint() -> void:
 	if _player and not pulled:
 		var font := Pal.font(600)
 		var txt := "E  çek" if _player.form == Creature.Form.SOLID else "Önce katılaş"
-		draw_string(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Pal.g(1.0))
+		draw_string_outline(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 5, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(-80, -62), txt, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, Pal.g(1.35))
 
 func _draw_breaker() -> void:
 	var box := Pal.tex("kare/salter_kutu")

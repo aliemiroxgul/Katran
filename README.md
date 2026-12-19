@@ -154,3 +154,21 @@ Her bölüm botla parça parça baştan sona oynatıldı (17 parça); bulunan ha
 - **Dron:** Yeniden doğunca kontrol noktasında kovalamaya devam edebiliyordu; artık bırakıp devriyeye döner.
 - **Çıkış:** Bölüm geçişi kararmadan ani oluyordu ve iki kez tetiklenebiliyordu; yükselişte Esc menüsü açılıp "son noktaya dön" Katran'ı kilitliyordu.
 - **Kontrol noktası işareti:** Damla çokgeni yinelenen nokta yüzünden bazen çizilemiyordu.
+
+## Uzun bölümler, gaz, yazılar (2026-12-19)
+
+Her bölüm 2–3 dakikalık olsun diye bölümlerin sonuna yeni kısımlar eklendi. Var olan mekanikler kullanıldı. Botla hatasız en hızlı geçiş süreleri ve yeni kısımlar:
+
+- **Bölüm 1 (~50 sn):** Pres + duvar altından akma, çözücü, yanıp sönen ampul, raf üstündeki kolu pres inmeden çekme, ardından katı kalarak geçilen üç presli koridor ve üçüncü kapı.
+- **Bölüm 2 (~58 sn):** Sırayla yanan üç lambalı koridor, asma kata ışıkla buhar olup çıkma ve şalter, kasaların arasında devriye gezen ikinci dron.
+- **Bölüm 3 (~53 sn):** Çürük zemin (çöker, alt kata düşersin), ileri taşıyan bant ve iki pres, kanal altından sızma, ikinci ocakla yükselme. Son şalter yeni kısmın sonunda.
+- **Bölüm 4 (~58 sn, yıldırıma bağlı):** Tenteli alçak çatı, çürük tahta, yıldırımla erime ve buharlaşarak yüksek çatıya çıkma, tentelerin altında saklanılan ikinci helikopter.
+- **Bölüm 5 (~52 sn):** İkinci dönen projektör ve gölge veren kasalar, çözücüde eriyip iki duvarın altından sızılan depo, bekçi dronu, çatısına çıkılıp kepengi açılan depo, durmadan koşulması gereken çürük tahtalı iskele ve sallanan vinç lambası.
+
+Bir insan oyuncu tabelaları okuyup ölerek öğrendiği için bu süreler aşağı yukarı 2–3 katına çıkar.
+
+Diğer değişiklikler:
+
+- **Gaz:** Tek bir yumuşak bulut yerine 16 yumuşak öbekten oluşan duman. Yükselirken öbekler aşağıdan yukarı dalga gibi kabarır, üstteki tümsekler belirginleşir ve uzar. Arkasında duman kuyrukları kalır. Işıkta kenarları aydınlanır. Yoğunlaşmaya yakın küçülür ve damlalar düşürür.
+- **Yazılar:** Tabelalar, HUD, menü ve duraklatma yazıları daha parlak. Tabelaların arkasında yumuşak koyu bir zemin ve kalın siyah bir kontur var. HUD yazılarında çift kontur var.
+- `bolum_ac` aracı (geliştirme sırasında kullanıldı): bir x noktasından sonraki her şeyi sağa kaydırır; kamera sınırını, arka planları, sisi, yağmuru ve denizi genişletir.

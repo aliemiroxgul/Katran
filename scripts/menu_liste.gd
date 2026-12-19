@@ -120,11 +120,11 @@ func _draw() -> void:
 		var y := i * aralik
 		var sec := i == secili
 		var kil: bool = o.get("kilitli", false)
-		var v := 0.52
+		var v := 0.85
 		if sec:
 			v = 1.25 + 0.25 * _parla
 		if kil:
-			v = 0.16 if not sec else 0.35
+			v = 0.32 if not sec else 0.55
 		if o.has("deger") and hiza == HORIZONTAL_ALIGNMENT_LEFT:
 			# ayar: ad solda, değer sabit sütunda
 			draw_string(font, Vector2(0, y + yazi_boyu * 0.36), o["yazi"], hiza, -1, yazi_boyu, Pal.g(v))
@@ -133,4 +133,4 @@ func _draw() -> void:
 		else:
 			draw_string(font, Vector2(0, y + yazi_boyu * 0.36), _metin(o, sec), hiza, w, yazi_boyu, Pal.g(v))
 		if kil:
-			draw_string(font, Vector2(0, y + yazi_boyu * 0.36 + 16), "kilitli", hiza, w, 11, Pal.g(0.2))
+			draw_string(font, Vector2(0, y + yazi_boyu * 0.36 + 16), "kilitli", hiza, w, 12, Pal.g(0.45))

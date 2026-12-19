@@ -108,6 +108,11 @@ var _toplanma: Array[Dictionary] = []  # yeniden doğuşta etrafından toplanan 
 var _tavan_tozu: Array[Dictionary] = []
 var _bos_t := 0.0                      # boşta bekleme süresi
 var _bakis_t := 0.0                    # etrafa bakınma (baş çevirme) süresi
+var _gaz_vis := 0.0                    # gaz bulutunun görünürlüğü (0..1): belirip söner
+var _gaz_puf: Array[Dictionary] = []   # bulutu oluşturan bulutçuklar (yerel, sabit dağılım)
+var _gaz_yuk := 0.0                    # yükseliş şiddeti (yumuşak): tümsekleri büyütür
+var _gaz_isik := 0.0                   # ışıkta parlama (yumuşak)
+var _gaz_kayma := Vector2.ZERO         # hareketin geride bıraktığı eğilme
 
 func _ready() -> void:
 	_ensure_inputs()
@@ -585,6 +590,14 @@ func _update_fx(delta: float) -> void:
 		_steam.append({"p": global_position + Vector2(randf_range(-16, 16), randf_range(-26, -4)),
 			"v": Vector2(randf_range(-14, 14) - velocity.x * 0.2, randf_range(10, 40)), "life": 1.0, "r": randf_range(2.5, 5.0)})
 	_heat_vis = lerpf(_heat_vis, heat if form == Form.SOLID else 0.0, 1.0 - exp(-8.0 * dt))
+	_gaz_vis = move_toward(_gaz_vis, 1.0 if form == Form.GAS else 0.0, delta * (3.5 if form == Form.GAS else 4.5))
+	if _gaz_vis > 0.0:
+		_gaz_yuk = lerpf(_gaz_yuk, clampf(-velocity.y / 130.0, 0.0, 1.2), 1.0 - exp(-5.0 * dt))
+		_gaz_isik = lerpf(_gaz_isik, 1.0 if in_light else 0.0, 1.0 - exp(-6.0 * dt))
+		_gaz_kayma = _gaz_kayma.lerp(Vector2(-velocity.x * 0.06, 0.0), 1.0 - exp(-4.0 * dt))
+		# yoğuşmaya az kala ağırlaşır, damlalar düşer
+		if form == Form.GAS and not in_light and gas_left < 1.2 and randf() < 10.0 * delta:
+			_spawn_drip(Vector2(randf_range(-16, 16), -6), Vector2(randf_range(-10, 10), 40), randf_range(1.0, 1.8))
 	if _mat:
 		_mat.set_shader_parameter("heat", _heat_vis)
 		_mat.set_shader_parameter("liquid", _liq_vis)
@@ -806,6 +819,10 @@ func _outline(w: float, h: float, m: float) -> PackedVector2Array:
 	return pts
 
 func _draw() -> void:
+	if _gaz_vis > 0.0:
+		_draw_gaz()
+	if form == Form.GAS:
+		return
 	if _has_art:
 		_draw_art()
 		return
@@ -840,6 +857,95 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, er, Pal.g(Pal.NEON * 1.2), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
 
+## Gaz: yumuşak, kenarları dağılan koyu duman. Her bulutçuk kenarı şeffaflaşan bir leke
+## (radyal doku); üst üste binince kabarık, tümsekli bir duman sınırı oluşur.
+## Tümsekler alttan üste dalga gibi kabarır (yükselirken çok daha belirgin, mantar gibi taşar),
+## alttan dağılan duman iplikleri sarkar, ışık hüzmesinde duman aydınlanır, tepeyi ışık yalar.
+static var _leke: Texture2D
+
+static func _leke_dokusu() -> Texture2D:
+	if _leke == null:
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.45, 0.75, 1.0])
+		gr.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.82), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)])
+		var t := GradientTexture2D.new()
+		t.gradient = gr
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 64
+		t.height = 64
+		_leke = t
+	return _leke
+
+func _leke_ciz(p: Vector2, r: float, c: Color) -> void:
+	draw_texture_rect(_leke_dokusu(), Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+
+func _draw_gaz() -> void:
+	if _gaz_puf.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 77
+		for i in 16:
+			var a := rng.randf() * TAU
+			var r := sqrt(rng.randf())
+			_gaz_puf.append({"b": Vector2(cos(a) * 17.0 * r, sin(a) * 11.0 * r), "r": rng.randf_range(8.0, 12.5),
+				"f": rng.randf() * TAU, "h": rng.randf_range(1.2, 2.2)})
+	var g := _ease(_gaz_vis)
+	var olcek := 1.22 * lerpf(0.35, 1.0, g) * (0.82 if (form == Form.GAS and gas_left < 1.2 and not in_light) else 1.0)
+	var merkez := Vector2(0, -20)
+	var yuk := _gaz_yuk
+	var isik := _gaz_isik
+	# ışık hüzmesindeki duman aydınlanır (gerçekte olduğu gibi): koyu griden açık griye
+	var govde := Pal.g(0.06 + 0.42 * isik)
+	var hale := Pal.g(0.1 + 0.55 * isik)
+	# duman iplikleri: alttan sarkar, uca doğru incelip dağılır; yükselirken uzar, harekette geride kalır
+	for k in 5:
+		var kx := (k - 2) * 7.0
+		var uz := (18.0 + 8.0 * sin(_t * 1.3 + k * 1.7)) * (1.0 + yuk * 1.1) * olcek
+		for j in 8:
+			var u := float(j + 1) / 8.0
+			var p := merkez + Vector2(kx * olcek + sin(_t * 2.4 + k * 1.3 + u * 4.0) * 5.0 * u + _gaz_kayma.x * u * 2.0, 6.0 * olcek + uz * u)
+			_leke_ciz(p, lerpf(6.5, 2.5, u) * olcek, Color(hale, 0.5 * g * (1.0 - u)))
+	# bulutçukların konumu ve boyu
+	var pufler: Array = []
+	for q in _gaz_puf:
+		var b: Vector2 = q["b"]
+		var ust := clampf(-b.y / 11.0, 0.0, 1.0)            # 1: tepede
+		# alttan üste yürüyen kabarma dalgası: tümsekler aşağıdan doğup yukarı yuvarlanır
+		var dalga := sin(_t * (2.0 + yuk * 2.8) * q["h"] * 0.6 + q["f"] + b.y * 0.4)
+		var r: float = q["r"] * (1.0 + 0.18 * dalga + yuk * ust * (0.38 + 0.3 * maxf(dalga, 0.0))) * olcek
+		var pos := merkez + (b + Vector2(sin(_t * 0.9 + q["f"]) * 1.8, -yuk * ust * 7.0 - maxf(dalga, 0.0) * yuk * ust * 4.5) + _gaz_kayma * (1.0 - ust)) * olcek
+		pufler.append([pos, r, ust])
+	# dış hale (dağılan kenar), gövde, alt gölge, tepe ışığı
+	for pf in pufler:
+		_leke_ciz(pf[0], pf[1] * 1.7, Color(hale, 0.22 * g))
+	# kenar ışığı: karanlıkta da dumanın sınırı seçilsin (gövde ortasını örter, kenarda ince açık saçak kalır)
+	for pf in pufler:
+		_leke_ciz(pf[0] - Vector2(0, pf[1] * 0.12), pf[1] * 1.45, Pal.g(0.55, (0.16 - 0.08 * isik) * g))
+	for pf in pufler:
+		_leke_ciz(pf[0], pf[1] * 1.2, Color(govde, 0.95 * g))
+	for pf in pufler:
+		if pf[2] < 0.4:
+			_leke_ciz(pf[0] + Vector2(0, pf[1] * 0.3), pf[1] * 0.8, Color(govde.darkened(0.55), 0.45 * g))
+	for pf in pufler:
+		if pf[2] > 0.3:
+			var tepe: Vector2 = pf[0] - Vector2(pf[1] * 0.15, pf[1] * 0.45)
+			_leke_ciz(tepe, pf[1] * 0.8, Pal.g(0.3 + 0.5 * isik, (0.1 + 0.16 * isik) * g * pf[2]))
+	# içte yavaş dönen koyu girdaplar (duman kıvrılıyor)
+	for k in 3:
+		var a := _t * (0.7 + k * 0.3) + k * 2.1
+		var c := merkez + Vector2(cos(a) * 8.0, sin(a) * 4.5) * olcek
+		_leke_ciz(c, (6.0 + k * 1.5) * olcek, Color(govde.darkened(0.6), 0.35 * g))
+	# gözler: duman içinde süzülür, yöne bakar, kırpar
+	var open := 0.15 if _blink_t < 0.12 else 1.0
+	var ey := merkez + Vector2(facing * 6.0 + sin(_t * 1.1) * 1.5, -3.0 + sin(_t * 1.7) * 1.5 - yuk * 2.0) * olcek
+	for k in [-1.0, 1.0]:
+		var e := ey + Vector2(k * 5.0, 0) * olcek
+		_leke_ciz(e, 6.0 * olcek, Pal.g(1.2, 0.18 * g))
+		draw_set_transform(e, 0.0, Vector2(1.0, open))
+		draw_circle(Vector2.ZERO, 2.1 * olcek, Pal.g(Pal.NEON * 1.25, g), true, -1.0, true)
+		draw_set_transform(Vector2.ZERO)
+
 func _draw_art() -> void:
 	if _cur_frame == "":
 		return
@@ -851,7 +957,7 @@ func _draw_art() -> void:
 	var fx := fs * lerpf(0.3, 1.0, absf(_vis_facing))
 	draw_set_transform(Vector2.ZERO, _tilt, Vector2(fx * sq.x, sq.y))
 	_draw_frame(_cur_frame, 1.0)
-	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame:
+	if _xfade < 1.0 and _prev_frame != "" and _prev_frame != _cur_frame and not _prev_frame.begins_with("gaz"):
 		_draw_frame(_prev_frame, 1.0 - _ease(_xfade))
 	draw_set_transform(Vector2.ZERO)
 

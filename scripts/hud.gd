@@ -68,8 +68,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _yazi(font: Font, p: Vector2, s: String, boy: int, c: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0) -> void:
-	# okunurluk: hafif koyu gölge
-	draw_string(font, p + Vector2(0, 2), s, hiza, w, boy, Color(0, 0, 0, 0.55 * c.a))
+	# okunurluk: koyu kontur + gölge, parlak sahnede bile seçilsin
+	draw_string_outline(font, p + Vector2(0, 2), s, hiza, w, boy, 6, Color(0, 0, 0, 0.5 * c.a))
+	draw_string_outline(font, p, s, hiza, w, boy, 4, Color(0, 0, 0, 0.8 * c.a))
 	draw_string(font, p, s, hiza, w, boy, c)
 
 func _draw() -> void:
@@ -80,7 +81,7 @@ func _draw() -> void:
 	if _player and _done_t < 0.0:
 		_draw_hal(f_orta, f_ince)
 	if _kontrol_a > 0.01:
-		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 16, Pal.g(0.55, _kontrol_a))
+		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 17, Pal.g(1.0, _kontrol_a))
 
 	# uyarı şeridi
 	if _uyari != "" and _uyari_t < _uyari_sure:
@@ -96,7 +97,7 @@ func _draw() -> void:
 	if _t < 4.5:
 		var a := clampf(_t / 0.8, 0.0, 1.0) * (1.0 - smoothstep(2.4, 4.5, _t))
 		_yazi(Pal.font(700, 8), Vector2(0, sz.y * 0.42), title, 52, Pal.g(1.4, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
-		_yazi(f_ince, Vector2(0, sz.y * 0.42 + 38), subtitle, 24, Pal.g(0.8, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		_yazi(f_ince, Vector2(0, sz.y * 0.42 + 38), subtitle, 26, Pal.g(1.15, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
 	if _done_t >= 0.0 and next_title != "":
 		# yükseliş: önce bir an ışıkta izle, sonra karanlığa karar
@@ -108,7 +109,7 @@ func _draw() -> void:
 		var a := smoothstep(0.0, 1.4, _done_t)
 		draw_rect(Rect2(Vector2.ZERO, sz), Pal.g(0.0, 0.75 * a))
 		_yazi(Pal.font(700, 4), Vector2(0, sz.y * 0.45), end_title, 42, Pal.g(1.5, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
-		_yazi(f_ince, Vector2(0, sz.y * 0.45 + 40), end_sub, 20, Pal.g(0.7, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		_yazi(f_ince, Vector2(0, sz.y * 0.45 + 40), end_sub, 21, Pal.g(1.1, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 
 ## Sol üst: hâl adı + tek çubuk. Katıyken çubuk ısıdır; sıvı/gazken kalan süre.
 func _draw_hal(f_orta: Font, f_ince: Font) -> void:
@@ -117,9 +118,10 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 	var gas := p.form == Creature.Form.GAS
 	var liq := p.form == Creature.Form.LIQUID
 	var ad := "GAZ" if gas else ("SIVI" if liq else "KATI")
-	_yazi(f_orta, o, ad, 18, Pal.g(1.1))
+	_yazi(f_orta, o, ad, 20, Pal.g(1.4))
 	var bar := Rect2(o + Vector2(0, 12), Vector2(180, 5))
-	draw_rect(bar, Pal.g(0.15, 0.9))
+	draw_rect(bar.grow(2.0), Color(0, 0, 0, 0.6))
+	draw_rect(bar, Pal.g(0.22, 0.95))
 	var oran := _heat_vis
 	if liq:
 		oran = clampf(p.liquid_left / p.liquid_duration, 0.0, 1.0)
@@ -144,5 +146,5 @@ func _draw_hal(f_orta: Font, f_ince: Font) -> void:
 	elif _heat_vis > 0.05:
 		not_ = "Soğuyorsun"
 	if not_ != "":
-		var c := Pal.g(0.9 + 0.6 * absf(sin(_t * 6.0)) if vurgu else 0.7)
+		var c := Pal.g(1.2 + 0.5 * absf(sin(_t * 6.0)) if vurgu else 1.05)
 		_yazi(f_ince, o + Vector2(0, 42), not_, 17, c)
