@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
 [ext_resource type="Script" path="res://scripts/decor.gd" id="decor"]
+[ext_resource type="Script" path="res://scripts/tar_droplet_collectible.gd" id="droplet"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
 
 [sub_resource type="Environment" id="env"]
@@ -335,6 +336,14 @@ position = Vector2(2560, 230)
 art = "kare/boru"
 width = 150.0
 shade = 0.7
+
+[node name="Droplet1" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+position = Vector2(-90, -24)
+
+[node name="Droplet2" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+position = Vector2(1520, 440)
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

@@ -1,0 +1,62 @@
+@tool
+extends AnimatableBody2D
+class_name FreightElevator
+## Yük asansörü. Katman 1 (dunya) üzerindedir; ışıkları da keserek hareketli gölge oluşturur.
+## active = false başlarsa Lever veya başka bir tetikle activate() çağrılınca çalışır.
+
+signal elevator_activated
+
+@export var size := Vector2(110, 22):
+	set(v):
+		size = v
+		_sync()
+@export var travel_offset := Vector2(0, -240)
+@export var speed := 95.0
+@export var active := true
+
+var _col: CollisionShape2D
+var _origin := Vector2.ZERO
+var _progress := 0.0
+var _dir := 1.0
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 0
+	sync_to_physics = true
+	_origin = position
+	_col = CollisionShape2D.new()
+	_col.shape = RectangleShape2D.new()
+	add_child(_col)
+	_sync()
+
+func _sync() -> void:
+	if _col:
+		(_col.shape as RectangleShape2D).size = size
+		_col.position = Vector2(0.0, size.y * 0.5)
+	queue_redraw()
+
+func activate() -> void:
+	if active:
+		return
+	active = true
+	elevator_activated.emit()
+	Sfx.play("kapi", -10.0, 0.9, 1.0)
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() or not active:
+		return
+	var dist := maxf(travel_offset.length(), 1.0)
+	_progress += (_dir * speed / dist) * delta
+	if _progress >= 1.0:
+		_progress = 1.0
+		_dir = -1.0
+	elif _progress <= 0.0:
+		_progress = 0.0
+		_dir = 1.0
+	position = _origin.lerp(_origin + travel_offset, _progress)
+
+func _draw() -> void:
+	var r := Rect2(-size.x * 0.5, 0.0, size.x, size.y)
+	draw_rect(r, Pal.g(0.18))
+	draw_rect(r, Pal.g(0.55), false, 1.5, true)
+	draw_line(Vector2(-size.x * 0.4, 3.0), Vector2(size.x * 0.4, 3.0), Pal.g(Pal.NEON if active else 0.25), 1.5, true)

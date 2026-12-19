@@ -25,6 +25,7 @@ func _process(delta: float) -> void:
 		_spark = maxf(0.0, _spark - delta * 6.0)
 		if randf() < delta * 1.5:
 			_spark = 1.0
+			Sfx.play_at("kivilcim", global_position, -16.0, 0.85, 1.15, 250)
 		queue_redraw()
 
 func _draw() -> void:

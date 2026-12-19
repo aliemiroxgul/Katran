@@ -34,8 +34,17 @@ func open() -> void:
 	if opened:
 		return
 	opened = true
+	Sfx.play("kapi", -8.0, 0.96, 1.02)
 	var tw := create_tween()
 	tw.tween_property(self, "open_amount", 0.97, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+func close() -> void:
+	if not opened:
+		return
+	opened = false
+	Sfx.play("kapi", -10.0, 0.88, 0.94)
+	var tw := create_tween()
+	tw.tween_property(self, "open_amount", 0.0, 1.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 func _draw() -> void:
 	var h := size.y * (1.0 - open_amount)

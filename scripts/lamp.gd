@@ -26,6 +26,8 @@ var _t := 0.0
 var _flick := 1.0
 var _flick_t := 0.0
 var _cone: Node2D
+var external_enabled := true
+var external_flick := 1.0
 
 func _ready() -> void:
 	add_to_group("lamps")
@@ -42,7 +44,7 @@ func current_angle() -> float:
 	return deg_to_rad(direction_deg + swing_deg * sin(_t * swing_speed + swing_phase))
 
 func lit() -> bool:
-	return _flick > 0.5
+	return external_enabled and (_flick * external_flick) > 0.5
 
 func illuminates(p: Vector2) -> bool:
 	return melts and lit() and fan.size() > 2 and Geometry2D.is_point_in_polygon(p, fan)
@@ -56,6 +58,7 @@ func _physics_process(delta: float) -> void:
 			if randf() < 0.01:
 				_flick_t = randf_range(0.05, 0.25)
 				_flick = 0.2
+				Sfx.play_at("lamba", global_position, -20.0, 0.9, 1.1, 180)
 	_update_fan()
 	_cone.queue_redraw()
 	queue_redraw()
@@ -83,7 +86,10 @@ func _draw_cone() -> void:
 	if fan.size() < 3:
 		return
 	var o := global_position
-	var base := 0.3 * intensity * _flick
+	var eff_flick := (_flick * external_flick) if external_enabled else (external_flick if external_flick > 0.01 else 0.0)
+	if eff_flick <= 0.01:
+		return
+	var base := 0.3 * intensity * eff_flick
 	var lo := Vector2.ZERO
 	var c0 := Pal.g(1.0, base)
 	for i in range(1, fan.size() - 1):
@@ -95,12 +101,12 @@ func _draw_cone() -> void:
 			PackedColorArray([c0, Pal.g(1.0, a1), Pal.g(1.0, a2)]), PackedVector2Array())
 	# kaynak halesi
 	for k in 4:
-		_cone.draw_circle(lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * _flick), true, -1.0, true)
+		_cone.draw_circle(lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * eff_flick), true, -1.0, true)
 	# zemindeki ışık havuzu (orta ışının değdiği yer)
 	var mid := fan[fan.size() / 2]
 	var frac := (mid - o).length() / length
 	if frac < 0.98:
-		var pool := 0.06 * intensity * _flick * (1.0 - frac)
+		var pool := 0.06 * intensity * eff_flick * (1.0 - frac)
 		_cone.draw_set_transform(to_local(mid), 0.0, Vector2(1.0, 0.22))
 		for k in 4:
 			_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, true)
@@ -113,7 +119,7 @@ func _draw_cone() -> void:
 		var v := fposmod(float(i) * 0.618 + sin(_t * 0.4 + i) * 0.05, 1.0)
 		var p := o + Vector2.from_angle(a + (v - 0.5) * sp) * (u * length)
 		if Geometry2D.is_point_in_polygon(p, fan):
-			_cone.draw_circle(to_local(p), 1.1, Pal.g(1.0, 0.35 * _flick * (1.0 - u)), true, -1.0, true)
+			_cone.draw_circle(to_local(p), 1.1, Pal.g(1.0, 0.35 * eff_flick * (1.0 - u)), true, -1.0, true)
 
 ## Boyalı lamba sprite'ları. Sabitler: dokudaki ampul merkezi ve direk tabanı (piksel).
 const STREET_BULB := Vector2(103, 76)
@@ -121,7 +127,8 @@ const STREET_BASE_Y := 293.0
 const HANG_BULB := Vector2(46, 209)
 
 func _draw() -> void:
-	var glow := Pal.g(Pal.NEON * 1.4 * _flick * intensity)
+	var eff_flick := (_flick * external_flick) if external_enabled else (external_flick if external_flick > 0.01 else 0.0)
+	var glow := Pal.g(Pal.NEON * 1.4 * eff_flick * intensity)
 	if fixture == 0 and Pal.tex("kare/lamba_sokak"):
 		var t := Pal.tex("kare/lamba_sokak")
 		var s := post_base.y / (STREET_BASE_Y - STREET_BULB.y)

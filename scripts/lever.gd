@@ -3,6 +3,8 @@ extends Area2D
 class_name Lever
 ## Duvar kolu. Yalnız katı beden çekebilir (sıvının eli yok).
 
+signal state_changed(active: bool)
+
 @export var door_path: NodePath
 
 var pulled := false
@@ -36,10 +38,14 @@ func _process(_delta: float) -> void:
 		pulled = true
 		_player.facing = signf(global_position.x - _player.global_position.x) if absf(global_position.x - _player.global_position.x) > 2.0 else _player.facing
 		_player.play_pull()
+		Sfx.play("kol", -8.0, 0.95, 1.05)
 		create_tween().tween_property(self, "_angle", 0.65, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var d := get_node_or_null(door_path)
 		if d and d.has_method("open"):
 			d.open()
+		elif d and d.has_method("activate"):
+			d.activate()
+		state_changed.emit(true)
 	queue_redraw()
 
 func _draw() -> void:
