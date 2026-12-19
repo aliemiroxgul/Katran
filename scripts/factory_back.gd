@@ -78,7 +78,7 @@ func _draw() -> void:
 		for k in 17:
 			var a := PI + PI * k / 16.0
 			arch.append(Vector2(r.get_center().x + cos(a) * r.size.x * 0.5, r.position.y + sin(a) * 40.0 + 40.0))
-		draw_polyline(arch, Pal.g(0.25 * shade), 5.0, true)
+		Ciz.egri(self, arch, Pal.g(0.25 * shade), 5.0)
 		# çelik kayıtlar (kırık camlar koyu)
 		var cols := 4
 		var rows := 7
@@ -94,7 +94,7 @@ func _draw() -> void:
 			var pw := r.size.x / cols
 			var ph := (r.size.y - 40.0) / rows
 			draw_rect(Rect2(r.position.x + cx * pw + 2, r.position.y + 42.0 + cy * ph, pw - 4, ph - 4), Pal.g(0.02))
-		draw_rect(r, Pal.g(0.28 * shade), false, 3.0, true)
+		Ciz.cerceve(self, r, Pal.g(0.28 * shade), 3.0)
 	# makas kirişler (çatı)
 	draw_rect(Rect2(0, truss_y - 8, size.x, 10), Pal.g(0.08 * shade))
 	draw_rect(Rect2(0, truss_y - 70, size.x, 8), Pal.g(0.08 * shade))
@@ -122,9 +122,9 @@ func _draw() -> void:
 		var ln := rng2.randf_range(80, 260)
 		var yy := rail_y + 12.0
 		while yy < rail_y + 12.0 + ln:
-			draw_arc(Vector2(cx, yy + 4.0), 3.0, 0.0, TAU, 8, Pal.g(0.1 * shade), 1.4, true)
+			Ciz.yay(self, Vector2(cx, yy + 4.0), 3.0, 0.0, TAU, 8, Pal.g(0.1 * shade), 1.4)
 			yy += 9.0
-		draw_arc(Vector2(cx + 5.0, yy + 6.0), 7.0, -0.2, PI * 1.1, 10, Pal.g(0.12 * shade), 3.0, true)
+		Ciz.yay(self, Vector2(cx + 5.0, yy + 6.0), 7.0, -0.2, PI * 1.1, 10, Pal.g(0.12 * shade), 3.0)
 
 func _draw_glow() -> void:
 	# pencere arkası: şimşek (sahnede City varsa) ve yavaş nefes alan uzak dökümhane parıltısı

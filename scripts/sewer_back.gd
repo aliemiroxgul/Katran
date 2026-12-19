@@ -43,7 +43,7 @@ func _draw() -> void:
 			pts.append(Vector2(ax + w * 0.5 + cos(a) * w * 0.5, top + 75.0 + sin(a) * 75.0))
 		pts.append(Vector2(ax + w, size.y))
 		draw_colored_polygon(pts, Pal.g(0.012))
-		draw_polyline(pts, Pal.g(0.14), 2.0, true)
+		Ciz.egri(self, pts, Pal.g(0.14), 2.0)
 	# borular
 	for py in pipes:
 		draw_rect(Rect2(0, py, size.x, 14), Pal.g(0.1))

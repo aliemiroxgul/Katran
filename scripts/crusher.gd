@@ -157,6 +157,6 @@ func _draw() -> void:
 		if d.has("spark"):
 			draw_line(d["p"], d["p"] - (d["v"] as Vector2) * 0.02, Pal.g(2.6, d["life"]), 1.2, true)
 			continue
-		draw_circle(d["p"], d["r"] * (1.6 - d["life"] * 0.6), Pal.g(0.55, 0.12 * d["life"]), true, -1.0, true)
+		Ciz.daire(self, d["p"], d["r"] * (1.6 - d["life"] * 0.6), Pal.g(0.55, 0.12 * d["life"]))
 	if _slam > 0.0:
 		draw_line(Vector2(-width * 0.6, low_bottom + 15.0), Vector2(width * 0.6, low_bottom + 15.0), Pal.g(0.9, 0.3 * _slam), 2.0)

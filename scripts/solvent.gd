@@ -84,7 +84,7 @@ func _edge(x: float) -> float:
 func _draw() -> void:
 	# duman (arkada)
 	for f in _fumes:
-		draw_circle(f["p"], 3.0 + (1.0 - f["life"]) * 9.0, Pal.g(0.7, 0.06 * f["life"]), true, -1.0, true)
+		Ciz.daire(self, f["p"], 3.0 + (1.0 - f["life"]) * 9.0, Pal.g(0.7, 0.06 * f["life"]))
 
 	if drum:
 		var t := Pal.tex("kare/varil")
@@ -102,10 +102,10 @@ func _draw() -> void:
 		for i in 9:
 			var k := float(i) / 8.0
 			pts.append(Vector2(a.x + 4.0 + k * 10.0 + sin(_t * 9.0 + k * 4.0) * 0.6, a.y + k * k * -a.y))
-		draw_polyline(pts, Pal.g(0.1), 2.0, true)
-		draw_polyline(pts, Pal.g(0.55, 0.35), 0.8, true)
+		Ciz.egri(self, pts, Pal.g(0.1), 2.0)
+		Ciz.egri(self, pts, Pal.g(0.55, 0.35), 0.8)
 	for d in _drops:
-		draw_circle(d["p"], 1.4, Pal.g(0.08), true, -1.0, true)
+		Ciz.daire(self, d["p"], 1.4, Pal.g(0.08))
 
 	# birikinti gövdesi
 	var poly := PackedVector2Array()
@@ -127,11 +127,11 @@ func _draw() -> void:
 	for i in n + 1:
 		var x := width * float(i) / n
 		top.append(Vector2(x, _edge(x)))
-	draw_polyline(top, Pal.g(0.7, 0.7), 1.2, true)
+	Ciz.egri(self, top, Pal.g(0.7, 0.7), 1.2)
 	# kabarcıklar
 	for b in _bubbles:
 		var y := _edge(b["x"])
-		draw_arc(Vector2(b["x"], y - b["r"] * 0.6), b["r"], PI, TAU, 10, Pal.g(0.8, 0.5 * b["life"]), 1.0, true)
+		Ciz.yay(self, Vector2(b["x"], y - b["r"] * 0.6), b["r"], PI, TAU, 10, Pal.g(0.8, 0.5 * b["life"]), 1.0)
 	# yaratık içindeyse kenarda tıslayan parlak halka
 	if _player_in:
 		draw_line(Vector2(0, -1), Vector2(width, -1), Pal.g(1.1, 0.12 + 0.08 * sin(_t * 30.0)), 2.0)

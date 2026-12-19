@@ -65,4 +65,4 @@ func _draw() -> void:
 			var kan := absf(sin(g["f"] * 0.9)) * 5.0
 			draw_line(p, p + Vector2(-4, -kan), Pal.g(0.5), 1.5, true)
 			draw_line(p, p + Vector2(4, -kan), Pal.g(0.5), 1.5, true)
-			draw_circle(p, 1.6, Pal.g(0.4))
+			Ciz.daire(self, p, 1.6, Pal.g(0.4))

@@ -70,5 +70,5 @@ func _on_enter(b: Node) -> void:
 func _draw() -> void:
 	var pulse := 0.65 + 0.3 * sin(_t * 3.0)
 	draw_rect(Rect2(-size.x * 0.5, -size.y, size.x, size.y), Pal.g(0.04))
-	draw_rect(Rect2(-size.x * 0.5, -size.y, size.x, size.y), Pal.g(Pal.NEON * pulse), false, 1.8, true)
-	draw_circle(Vector2(0, -size.y * 0.5), 10.0, Pal.g(Pal.NEON * pulse, 0.35), true, -1.0, true)
+	Ciz.cerceve(self, Rect2(-size.x * 0.5, -size.y, size.x, size.y), Pal.g(Pal.NEON * pulse), 1.8)
+	Ciz.daire(self, Vector2(0, -size.y * 0.5), 10.0, Pal.g(Pal.NEON * pulse, 0.35))

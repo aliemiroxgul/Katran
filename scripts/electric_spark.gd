@@ -49,4 +49,4 @@ func _draw() -> void:
 		var jitter := 0.0 if (i == 0 or i == segs) else sin(_t * 36.0 + float(i) * 2.7) * (size.y * 0.45)
 		var py := minf(-size.y * 0.45 + jitter, -1.0)   # ark zeminin içine girmesin
 		pts.append(Vector2(px, py))
-	draw_polyline(pts, Pal.g(Pal.NEON * 1.45), 1.8, true)
+	Ciz.egri(self, pts, Pal.g(Pal.NEON * 1.45), 1.8)

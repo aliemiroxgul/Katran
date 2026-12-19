@@ -95,7 +95,7 @@ func _draw() -> void:
 	draw_line(Vector2(-8, top + 2), Vector2(length + 8, top + 2), Pal.g(0.25), 1.5)
 	var k := 10.0
 	while k < length:
-		draw_circle(Vector2(k, top - 6), 1.6, Pal.g(0.24), true, -1.0, true)
+		Ciz.daire(self, Vector2(k, top - 6), 1.6, Pal.g(0.24))
 		k += 26.0
 	# yan pervazlar
 	draw_rect(Rect2(-10, top, 10, height), Pal.g(0.08))
@@ -143,7 +143,7 @@ func _draw_train(top: float) -> void:
 	# baş lambası ve önündeki ışık
 	var head := Vector2(_x, body_top + body_h * 0.62)
 	if head.x > 0.0 and head.x < length:
-		draw_circle(head, 4.0, Pal.g(2.2), true, -1.0, true)
+		Ciz.daire(self, head, 4.0, Pal.g(2.2))
 		var reach := clampf((length - head.x) if _dir > 0.0 else head.x, 0.0, 220.0)
 		if reach > 4.0:
 			var k := reach / 220.0

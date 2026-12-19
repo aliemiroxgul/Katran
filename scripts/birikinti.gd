@@ -84,7 +84,7 @@ func _draw() -> void:
 		draw_texture_rect(t, Rect2(-width * 0.5, -h * 0.5, width, h), false, Color(1, 1, 1, 1))
 	else:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, h / width))
-		draw_circle(Vector2.ZERO, width * 0.5, Pal.g(0.05))
+		Ciz.daire(self, Vector2.ZERO, width * 0.5, Pal.g(0.05))
 		draw_set_transform(Vector2.ZERO)
 	# su ön yüzü: kaldırıma oyulmuş, suyla dolu çukur
 	var w := width * 0.45
@@ -96,7 +96,7 @@ func _draw() -> void:
 	# su yüzeyi lambayı yansıtır: koyu yansıma bu parıltının üstünde okunur
 	draw_set_transform(Vector2(0, h * 0.06), 0.0, Vector2(1.0, h * 0.38 / (width * 0.44)))
 	for k in 3:
-		draw_circle(Vector2.ZERO, width * 0.44 * (1.0 - k * 0.22), Pal.g(0.75, 0.22 + k * 0.1), true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, width * 0.44 * (1.0 - k * 0.22), Pal.g(0.75, 0.22 + k * 0.1))
 	draw_set_transform(Vector2.ZERO)
 
 ## Kaldırıma inen su yüzü: kenarlarda taşa yedirilir (keskin kutu durmasın), alt kenar dalgalı.

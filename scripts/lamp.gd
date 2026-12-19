@@ -271,14 +271,14 @@ func _draw_beam() -> void:
 	var olcek := clampf(_havuz / (beam_width * 1.6), 0.0, 1.0)
 	_cone.draw_set_transform(mid, 0.0, Vector2(maxf(olcek, 0.01), 0.25 * maxf(olcek, 0.01)))
 	for k in 3:
-		_cone.draw_circle(Vector2.ZERO, beam_width * (1.6 - k * 0.4), Pal.g(1.0, 0.08 * base / 0.34), true, -1.0, false)
+		Ciz.daire(_cone, Vector2.ZERO, beam_width * (1.6 - k * 0.4), Pal.g(1.0, 0.08 * base / 0.34))
 	_cone.draw_set_transform(Vector2.ZERO)
 	# sütunda yukarı süzülen toz
 	for i in 26:
 		var u := fposmod(float(i) * 0.173 - _t * (0.05 + 0.02 * (i % 3)), 1.0)
 		var v := fposmod(float(i) * 0.618, 1.0)
 		var p := side * beam_width * (v - 0.5) * 0.9 + d * (u * (mid.length()))
-		_cone.draw_circle(p, 1.1, Color(1, 1, 1, 0.4 * _flick * sin(PI * u)), true, -1.0, false)
+		Ciz.daire(_cone, p, 1.1, Color(1, 1, 1, 0.4 * _flick * sin(PI * u)))
 
 func _draw_cone() -> void:
 	if off or fan.size() < 3:
@@ -309,7 +309,6 @@ func _draw_cone() -> void:
 			_fan_idx[i * 3] = 0
 			_fan_idx[i * 3 + 1] = i + 1
 			_fan_idx[i * 3 + 2] = i + 2
-	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), _fan_idx, pts, cols)
 	# sıcak çekirdek: ortada daha parlak, kısa ikinci katman (hacimli ışık hissi)
 	var cols2 := PackedColorArray()
 	cols2.resize(n)
@@ -318,12 +317,19 @@ func _draw_cone() -> void:
 		var e := float(mini(i - 1, RAYS - (i - 1))) / float(RAYS) * 2.0   # 0 kenar, 1 orta
 		var d := clampf((fan[i] - o).length() / length, 0.0, 1.0)
 		cols2[i] = Color(1.0, 1.0, 1.0, base * 0.55 * pow(e, 2.2) * pow(1.0 - d, 2.4))
-	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), _fan_idx, pts, cols2)
-	_draw_rays(o, base)
+	# iki katman + hüzmeler tek çağrıda (her çağrı ekran kartında yeni tampon açar)
+	var hepsi := pts.duplicate()
+	hepsi.append_array(pts)
+	cols.append_array(cols2)
+	var idx := _fan_idx.duplicate()
+	for k in _fan_idx:
+		idx.append(k + n)
+	_hesapla_rays(o, base, hepsi, cols, idx)
+	RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), idx, hepsi, cols)
 	_draw_splash(o, base)
 	# kaynak halesi + yatay parlama çizgisi (mercek parlaması)
 	for k in 4:
-		_cone.draw_circle(lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * _flick), true, -1.0, false)
+		Ciz.daire(_cone, lo, 34.0 - k * 8.0, Pal.g(1.0, 0.035 * intensity * _flick))
 	_flare(lo, 1.0)
 	# zemindeki ışık havuzu (orta ışının değdiği yer)
 	var mid := fan[fan.size() / 2]
@@ -335,7 +341,7 @@ func _draw_cone() -> void:
 		if yari >= 8.0:
 			_cone.draw_set_transform(to_local(mid), 0.0, Vector2(yari / 110.0, 0.22 * minf(1.0, yari / 60.0)))
 			for k in 4:
-				_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, false)
+				Ciz.daire(_cone, Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool))
 		_cone.draw_set_transform(Vector2.ZERO)
 	# ışında süzülen toz
 	var a := current_angle()
@@ -349,10 +355,10 @@ func _draw_cone() -> void:
 		if u * length < (fan[j] - o).length():
 			# toz zerresi: boyu değişken, arada bir ışığı yakalayıp parlar
 			var tw := 1.0 + 1.6 * maxf(0.0, sin(_t * (1.3 + (i % 5) * 0.4) + i * 2.3) - 0.85) * 6.0
-			_cone.draw_circle(p - o, 0.7 + float(i % 4) * 0.35, Color(1.0, 1.0, 1.0, 0.4 * _flick * (1.0 - u) * tw), true, -1.0, false)
+			Ciz.daire(_cone, p - o, 0.7 + float(i % 4) * 0.35, Color(1.0, 1.0, 1.0, 0.4 * _flick * (1.0 - u) * tw))
 
 ## Işık hüzmeleri: koninin içinde yavaşça kayan, gölgeyle kesilen soluk çizgiler (tanrı ışınları).
-func _draw_rays(o: Vector2, base: float) -> void:
+func _hesapla_rays(o: Vector2, base: float, pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
 	for k in 6:
 		var v := fposmod(float(k) * 0.193 + 0.08 * sin(_t * (0.21 + k * 0.05) + k * 1.7), 1.0)
 		var j := clampi(roundi(v * RAYS), 1, RAYS - 1) + 1
@@ -361,11 +367,16 @@ func _draw_rays(o: Vector2, base: float) -> void:
 		var a := base * (0.18 + 0.12 * sin(_t * (0.7 + k * 0.23) + k)) * _edge(j - 1)
 		if a <= 0.004:
 			continue
-		var p1 := fan[j] - o
-		var p2 := fan[j2] - o
-		RenderingServer.canvas_item_add_triangle_array(_cone.get_canvas_item(), PackedInt32Array([0, 1, 2]),
-			PackedVector2Array([Vector2.ZERO, p1, p2]),
-			PackedColorArray([Color(1, 1, 1, a), Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0)]))
+		var b := pts.size()
+		pts.append(Vector2.ZERO)
+		pts.append(fan[j] - o)
+		pts.append(fan[j2] - o)
+		cols.append(Color(1, 1, 1, a))
+		cols.append(Color(1, 1, 1, 0.0))
+		cols.append(Color(1, 1, 1, 0.0))
+		idx.append(b)
+		idx.append(b + 1)
+		idx.append(b + 2)
 
 ## Işığın değdiği yüzeyler parlar: zemin, duvar ve kasa kenarlarında ince ışık çizgisi.
 func _draw_splash(o: Vector2, base: float) -> void:
@@ -390,8 +401,8 @@ func _flare(at: Vector2, s: float) -> void:
 	if a <= 0.01:
 		return
 	_cone.draw_set_transform(at, 0.0, Vector2(1.0, 0.03))
-	_cone.draw_circle(Vector2.ZERO, 90.0 * s, Pal.g(1.0, a * 0.3), true, -1.0, false)
-	_cone.draw_circle(Vector2.ZERO, 40.0 * s, Pal.g(1.4, a * 0.7), true, -1.0, false)
+	Ciz.daire(_cone, Vector2.ZERO, 90.0 * s, Pal.g(1.0, a * 0.3))
+	Ciz.daire(_cone, Vector2.ZERO, 40.0 * s, Pal.g(1.4, a * 0.7))
 	_cone.draw_set_transform(Vector2.ZERO)
 	_cone.draw_line(at + Vector2(0, -10 * s), at + Vector2(0, 10 * s), Pal.g(1.4, a * 0.6), 1.0, true)
 
@@ -436,7 +447,7 @@ func _draw_moths() -> void:
 		var c := Pal.g(0.9 * lvl + 0.1)
 		draw_line(p + Vector2(-2.6 * flap - 0.4, -1.2), p, c, 1.0, true)
 		draw_line(p + Vector2(2.6 * flap + 0.4, -1.2), p, c, 1.0, true)
-		draw_circle(p, 0.9, c, true, -1.0, true)
+		Ciz.daire(self, p, 0.9, c)
 
 ## Boyalı lamba sprite'ları. Sabitler: dokudaki ampul merkezi ve direk tabanı (piksel).
 const STREET_BULB := Vector2(103, 76)
@@ -451,10 +462,10 @@ func _draw() -> void:
 ## Sönme efekti: beyaz parlama, soğuyan tel, yere süzülen kıvılcımlar.
 func _draw_sonme() -> void:
 	if _patla > 0.0:
-		draw_circle(Vector2.ZERO, 10.0 + 50.0 * (1.0 - _patla), Pal.g(2.0, 0.35 * _patla), true, -1.0, true)
-		draw_circle(Vector2.ZERO, 6.0, Pal.g(3.0 * _patla), true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, 10.0 + 50.0 * (1.0 - _patla), Pal.g(2.0, 0.35 * _patla))
+		Ciz.daire(self, Vector2.ZERO, 6.0, Pal.g(3.0 * _patla))
 	if _kor > 0.0:
-		draw_circle(Vector2.ZERO, 2.5, Pal.g(1.6 * _kor, _kor), true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, 2.5, Pal.g(1.6 * _kor, _kor))
 	for k in _kivilcim:
 		var p: Vector2 = k["p"]
 		var v: Vector2 = k["v"]
@@ -468,7 +479,7 @@ func _draw_fixture() -> void:
 		var t := Pal.tex("kare/lamba_sokak")
 		var s := post_base.y / (STREET_BASE_Y - STREET_BULB.y)
 		draw_texture_rect(t, Rect2(-STREET_BULB * s, t.get_size() * s), false, govde)
-		draw_circle(Vector2(0, 2), 5.0, glow, true, -1.0, true)
+		Ciz.daire(self, Vector2(0, 2), 5.0, glow)
 		return
 	if fixture == 1 and Pal.tex("kare/ampul"):
 		var t := Pal.tex("kare/ampul")
@@ -477,7 +488,7 @@ func _draw_fixture() -> void:
 		draw_set_transform(Vector2.ZERO, tilt, Vector2(s, s))
 		draw_texture_rect(t, Rect2(-HANG_BULB, t.get_size()), false, govde)
 		draw_set_transform(Vector2.ZERO)
-		draw_circle(Vector2.ZERO, 4.0, glow, true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, 4.0, glow)
 		return
 	if fixture == 3:
 		_draw_cage(glow, govde)
@@ -504,23 +515,23 @@ func _draw_fixture() -> void:
 				var p1 := Vector2(post_base.x, -46)
 				var p2 := Vector2(0, -8)
 				arm.append(p0.lerp(p1, s).lerp(p1.lerp(p2, s), s))
-			draw_polyline(arm, Pal.g(0.2), 4.0, true)
+			Ciz.egri(self, arm, Pal.g(0.2), 4.0)
 			draw_colored_polygon(PackedVector2Array([Vector2(-18, -9), Vector2(18, -9), Vector2(11, 2), Vector2(-11, 2)]), Pal.g(0.18))
-			draw_polyline(PackedVector2Array([Vector2(-18, -9), Vector2(18, -9), Vector2(11, 2), Vector2(-11, 2), Vector2(-18, -9)]), Pal.g(0.4), 1.2, true)
+			Ciz.egri(self, PackedVector2Array([Vector2(-18, -9), Vector2(18, -9), Vector2(11, 2), Vector2(-11, 2), Vector2(-18, -9)]), Pal.g(0.4), 1.2)
 			draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.35))
-			draw_circle(Vector2.ZERO, 8.0, glow, true, -1.0, true)
+			Ciz.daire(self, Vector2.ZERO, 8.0, glow)
 			draw_set_transform(Vector2.ZERO)
 		1:
 			var up := -Vector2.from_angle(current_angle())
 			var hook := up * wire_length
 			draw_line(hook, Vector2.ZERO, Pal.g(0.3), 1.2, true)
-			draw_circle(hook, 2.0, Pal.g(0.3), true, -1.0, true)
+			Ciz.daire(self, hook, 2.0, Pal.g(0.3))
 			var shade_pts := PackedVector2Array()
 			var rot := up.angle() + PI * 0.5
 			for p in [Vector2(-4, -6), Vector2(4, -6), Vector2(13, 2), Vector2(-13, 2)]:
 				shade_pts.append((p as Vector2).rotated(rot))
 			draw_colored_polygon(shade_pts, Pal.g(0.22))
-			draw_circle(Vector2.ZERO + (-up * 2.0), 4.5, glow, true, -1.0, true)
+			Ciz.daire(self, Vector2.ZERO + (-up * 2.0), 4.5, glow)
 
 ## Kafesli sanayi lambası: zincirle asılı. Sprite (kare/kafes_lamba) varsa o.
 const CAGE_BULB := Vector2(0.5, 0.69)   # dokudaki ampulün göreli yeri
@@ -534,19 +545,19 @@ func _draw_cage(glow: Color, govde: Color) -> void:
 		draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
 		draw_texture_rect(t, Rect2(-w * CAGE_BULB.x, -h * CAGE_BULB.y, w, h), false, govde)
 		draw_set_transform(Vector2.ZERO)
-		draw_circle(Vector2.ZERO, 4.5, glow, true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, 4.5, glow)
 		return
 	var hook := up * (wire_length + 14.0)
 	for i in 5:
 		var p := hook.lerp(up * 14.0, float(i) / 4.0)
-		draw_arc(p, 2.2, 0.0, TAU, 8, Pal.g(0.32), 1.2, true)
+		Ciz.yay(self, p, 2.2, 0.0, TAU, 8, Pal.g(0.32), 1.2)
 	draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
 	draw_colored_polygon(PackedVector2Array([Vector2(-6, -16), Vector2(6, -16), Vector2(12, -8), Vector2(-12, -8)]), Pal.g(0.2))
 	for x in [-8.0, -3.0, 3.0, 8.0]:
 		draw_line(Vector2(x * 1.2, -8), Vector2(x, 6), Pal.g(0.45), 1.2, true)
-	draw_arc(Vector2(0, 0), 9.0, 0.0, PI, 10, Pal.g(0.45), 1.2, true)
+	Ciz.yay(self, Vector2(0, 0), 9.0, 0.0, PI, 10, Pal.g(0.45), 1.2)
 	draw_set_transform(Vector2.ZERO)
-	draw_circle(Vector2.ZERO, 4.5, glow, true, -1.0, true)
+	Ciz.daire(self, Vector2.ZERO, 4.5, glow)
 
 ## Duvar projektörü: kola bağlı dikdörtgen far, camı ışık yönüne bakar.
 func _draw_flood(glow: Color) -> void:
@@ -562,11 +573,11 @@ func _draw_flood(glow: Color) -> void:
 	else:
 		draw_set_transform(Vector2.ZERO, a, Vector2.ONE)
 		draw_rect(Rect2(-26, -13, 26, 26), Pal.g(0.18))
-		draw_rect(Rect2(-26, -13, 26, 26), Pal.g(0.42), false, 1.5, true)
+		Ciz.cerceve(self, Rect2(-26, -13, 26, 26), Pal.g(0.42), 1.5)
 		draw_line(Vector2(-26, 0), Vector2(-40, 10), Pal.g(0.3), 4.0, true)
 		draw_set_transform(Vector2.ZERO)
 	draw_set_transform(Vector2.ZERO, a, Vector2(0.3, 1.0))
-	draw_circle(Vector2.ZERO, 11.0, glow, true, -1.0, true)
+	Ciz.daire(self, Vector2.ZERO, 11.0, glow)
 	draw_set_transform(Vector2.ZERO)
 
 ## Döküm ocağı: ışık kaynağı ocak ağzıdır, gövde aşağıda. Doku: kare/ocak (ağız üst ortada).
@@ -580,7 +591,7 @@ func _draw_furnace(glow: Color) -> void:
 		draw_texture_rect(t, Rect2(-w * 0.5, -6.0, w, h), false)
 	else:
 		draw_rect(Rect2(-70, 0, 140, 110), Pal.g(0.07))
-		draw_rect(Rect2(-70, 0, 140, 110), Pal.g(0.24), false, 2.0, true)
+		Ciz.cerceve(self, Rect2(-70, 0, 140, 110), Pal.g(0.24), 2.0)
 		draw_rect(Rect2(-78, -8, 156, 14), Pal.g(0.13))
 		draw_line(Vector2(-78, -8), Vector2(78, -8), Pal.g(0.42), 1.5, true)
 		for i in 5:
@@ -591,15 +602,15 @@ func _draw_furnace(glow: Color) -> void:
 		draw_rect(Rect2(-36, 76, 72, 6), Pal.g(1.1 * lv, 0.9))
 	# ağız: geniş sıcak parıltı
 	draw_set_transform(mouth + Vector2(0, -2), 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, 44.0, Pal.g(1.4 * lv, 0.25), true, -1.0, true)
-	draw_circle(Vector2.ZERO, 30.0, Pal.g(1.8 * lv), true, -1.0, true)
+	Ciz.daire(self, Vector2.ZERO, 44.0, Pal.g(1.4 * lv, 0.25))
+	Ciz.daire(self, Vector2.ZERO, 30.0, Pal.g(1.8 * lv))
 	draw_set_transform(Vector2.ZERO)
 	# kıvılcımlar
 	for i in 6:
 		var ph := float(i) * 1.7
 		var u := fmod(_t * 0.8 + ph * 0.37, 1.0)
 		var p := mouth + Vector2(sin(ph * 3.1 + _t) * 22.0 * u + (i - 3) * 6.0, -u * 90.0)
-		draw_circle(p, 1.3 * (1.0 - u), Pal.g(2.2 * lv, 1.0 - u), true, -1.0, true)
+		Ciz.daire(self, p, 1.3 * (1.0 - u), Pal.g(2.2 * lv, 1.0 - u))
 
 ## Fener merceği: katmanlı cam silindir, ortasında lamba. Doku: kare/fener_mercek.
 func _draw_lens(glow: Color) -> void:
@@ -613,14 +624,14 @@ func _draw_lens(glow: Color) -> void:
 		for i in 9:
 			var y := -54.0 + i * 13.0
 			draw_line(Vector2(-34, y), Vector2(34, y), Pal.g(0.45), 1.5, true)
-		draw_rect(Rect2(-34, -58, 68, 116), Pal.g(0.5), false, 2.0, true)
+		Ciz.cerceve(self, Rect2(-34, -58, 68, 116), Pal.g(0.5), 2.0)
 		draw_rect(Rect2(-44, 58, 88, 14), Pal.g(0.14))
 		draw_rect(Rect2(-40, -72, 80, 14), Pal.g(0.14))
 	var lv := _flick * _hum * intensity
-	draw_circle(Vector2.ZERO, 22.0, Pal.g(1.2 * lv, 0.3), true, -1.0, true)
-	draw_circle(Vector2.ZERO, 10.0, Pal.g(2.4 * lv), true, -1.0, true)
+	Ciz.daire(self, Vector2.ZERO, 22.0, Pal.g(1.2 * lv, 0.3))
+	Ciz.daire(self, Vector2.ZERO, 10.0, Pal.g(2.4 * lv))
 	# ışının çıktığı yüzde parlama
 	var d := Vector2.from_angle(current_angle())
 	draw_set_transform(d * 26.0, current_angle(), Vector2(0.35, 1.0))
-	draw_circle(Vector2.ZERO, 30.0, Pal.g(1.6 * lv, 0.6), true, -1.0, true)
+	Ciz.daire(self, Vector2.ZERO, 30.0, Pal.g(1.6 * lv, 0.6))
 	draw_set_transform(Vector2.ZERO)

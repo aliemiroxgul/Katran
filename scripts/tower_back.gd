@@ -82,7 +82,7 @@ func _draw() -> void:
 			continue
 		draw_rect(wr.grow(8), Pal.g(0.09 * shade))
 		draw_rect(wr, Pal.g(0.03))
-		draw_arc(Vector2(w.x, wr.position.y), 22.0, PI, TAU, 12, Pal.g(0.03), 16.0)
+		Ciz.yay(self, Vector2(w.x, wr.position.y), 22.0, PI, TAU, 12, Pal.g(0.03), 16.0)
 		draw_line(Vector2(w.x, wr.position.y - 20), Vector2(w.x, wr.end.y), Pal.g(0.12), 2.0)
 		draw_line(Vector2(wr.position.x, w.y), Vector2(wr.end.x, w.y), Pal.g(0.12), 2.0)
 	# fener odası: balkon, cam kafes, kubbe (kulenin üstünde)
@@ -109,9 +109,9 @@ func _draw() -> void:
 			var a := PI + PI * k / 16.0
 			dome.append(Vector2(cx + cos(a) * 160.0, room.position.y + sin(a) * 70.0))
 		draw_colored_polygon(dome, Pal.g(0.08 * shade))
-		draw_polyline(dome, Pal.g(0.25 * shade), 2.0, true)
+		Ciz.egri(self, dome, Pal.g(0.25 * shade), 2.0)
 		draw_line(Vector2(cx, room.position.y - 70), Vector2(cx, room.position.y - 110), Pal.g(0.25 * shade), 3.0)
-		draw_circle(Vector2(cx, room.position.y - 112), 5.0, Pal.g(0.25 * shade), true, -1.0, true)
+		Ciz.daire(self, Vector2(cx, room.position.y - 112), 5.0, Pal.g(0.25 * shade))
 
 func _draw_glow() -> void:
 	# pencereler: ışın o yöne dönünce dışarıdan vuran parıltı

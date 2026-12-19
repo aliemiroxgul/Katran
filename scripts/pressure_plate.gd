@@ -96,7 +96,7 @@ func _draw() -> void:
 	var top_y := -size.y + drop
 	var plate_h := maxf(size.y - 4.0 - drop, 3.0)
 	draw_rect(Rect2(-size.x * 0.46, top_y, size.x * 0.92, plate_h), Pal.g(0.28))
-	draw_rect(Rect2(-size.x * 0.46, top_y, size.x * 0.92, plate_h), Pal.g(0.5), false, 1.2, true)
+	Ciz.cerceve(self, Rect2(-size.x * 0.46, top_y, size.x * 0.92, plate_h), Pal.g(0.5), 1.2)
 	# Durum neon çizgisi
 	var glow_v := Pal.NEON * 1.25 if is_pressed else 0.3
 	draw_line(Vector2(-size.x * 0.36, top_y + 1.0), Vector2(size.x * 0.36, top_y + 1.0), Pal.g(glow_v), 2.0, true)

@@ -919,23 +919,23 @@ func _draw_fx() -> void:
 		match int(z["k"]):
 			0:
 				_fx.draw_set_transform(p, 0.0, Vector2(1.0, 0.32))
-				_fx.draw_circle(Vector2.ZERO, 5.0 * sc, Color(0, 0, 0, 0.55 * a), true, -1.0, true)
-				_fx.draw_circle(Vector2(z["f"] * 4.0, 0), 2.6 * sc, Color(0, 0, 0, 0.5 * a), true, -1.0, true)
+				Ciz.daire(_fx, Vector2.ZERO, 5.0 * sc, Color(0, 0, 0, 0.55 * a))
+				Ciz.daire(_fx, Vector2(z["f"] * 4.0, 0), 2.6 * sc, Color(0, 0, 0, 0.5 * a))
 			1:
 				_fx.draw_set_transform(p, 0.0, Vector2(2.6, 0.22))
-				_fx.draw_circle(Vector2.ZERO, 7.0 * sc, Color(0, 0, 0, 0.45 * a), true, -1.0, true)
+				Ciz.daire(_fx, Vector2.ZERO, 7.0 * sc, Color(0, 0, 0, 0.45 * a))
 			_:
 				_fx.draw_set_transform(p, 0.0, Vector2(3.0, 0.3))
-				_fx.draw_circle(Vector2.ZERO, 9.0 * sc, Color(0, 0, 0, 0.6 * a), true, -1.0, true)
+				Ciz.daire(_fx, Vector2.ZERO, 9.0 * sc, Color(0, 0, 0, 0.6 * a))
 		if l > 0.6:
-			_fx.draw_circle(Vector2(-2, -1.5), 1.4, Pal.g(0.9, (l - 0.6) * 0.8), true, -1.0, true)
+			Ciz.daire(_fx, Vector2(-2, -1.5), 1.4, Pal.g(0.9, (l - 0.6) * 0.8))
 		_fx.draw_set_transform(Vector2.ZERO)
 	# sert iniş / doğuş halkası
 	for h in _halkalar:
 		var k: float = h["t"] / 0.6
 		var g: float = h["g"]
 		_fx.draw_set_transform(h["p"], 0.0, Vector2(1.0, 0.18))
-		_fx.draw_arc(Vector2.ZERO, 12.0 + k * 70.0 * g, 0.0, TAU, 40, Pal.g(0.7, 0.35 * (1.0 - k) * g), 3.0 * (1.0 - k) + 0.5, true)
+		Ciz.yay(_fx, Vector2.ZERO, 12.0 + k * 70.0 * g, 0.0, TAU, 40, Pal.g(0.7, 0.35 * (1.0 - k) * g), 3.0 * (1.0 - k) + 0.5)
 		_fx.draw_set_transform(Vector2.ZERO)
 	# yeniden doğuş: katran damlaları bedene akar
 	for q in _toplanma:
@@ -945,8 +945,8 @@ func _draw_fx() -> void:
 		var e := u * u * (3.0 - 2.0 * u)
 		var hedef := global_position + Vector2(0, -16)
 		var pos: Vector2 = (q["from"] as Vector2).lerp(hedef, e)
-		_fx.draw_circle(pos, q["r"] * (1.0 - e * 0.6), Pal.g(Pal.BODY), true, -1.0, true)
-		_fx.draw_arc(pos, q["r"] * (1.0 - e * 0.6), 0.0, TAU, 10, Pal.g(rim_v, 0.4), 1.0, true)
+		Ciz.daire(_fx, pos, q["r"] * (1.0 - e * 0.6), Pal.g(Pal.BODY))
+		Ciz.yay(_fx, pos, q["r"] * (1.0 - e * 0.6), 0.0, TAU, 10, Pal.g(rim_v, 0.4), 1.0)
 	# ısınınca başın üstünde titreyen sıcak hava
 	if heat > 0.2 and form == Form.SOLID:
 		var top := global_position + Vector2(0, -_shape.size.y - 4)
@@ -956,25 +956,25 @@ func _draw_fx() -> void:
 			for i in 7:
 				var y := -u * 46.0 - i * 4.0
 				pts.append(top + Vector2((k - 1) * 9.0 + sin(_t * 7.0 + i * 0.9 + k * 2.0) * 3.0, y))
-			_fx.draw_polyline(pts, Pal.g(1.0, 0.18 * (heat - 0.2) * sin(PI * u)), 1.2, true)
+			Ciz.egri(_fx, pts, Pal.g(1.0, 0.18 * (heat - 0.2) * sin(PI * u)), 1.2)
 	# tavandan dökülen toz
 	for t in _tavan_tozu:
-		_fx.draw_circle(t["p"], t["r"], Pal.g(0.6, 0.5 * t["l"]), true, -1.0, false)
+		Ciz.daire(_fx, t["p"], t["r"], Pal.g(0.6, 0.5 * t["l"]))
 	for s in _steam:
 		var life: float = s["life"]
-		_fx.draw_circle(s["p"], s["r"] * 0.7 + (1.0 - life) * 4.0, Pal.g(0.95, 0.14 * sin(PI * life)), true, -1.0, true)
+		Ciz.daire(_fx, s["p"], s["r"] * 0.7 + (1.0 - life) * 4.0, Pal.g(0.95, 0.14 * sin(PI * life)))
 	for d in _drips:
 		var p: Vector2 = d["p"]
 		var r: float = d["r"] * clampf(d["life"] * 4.0, 0.0, 1.0)
 		if d["landed"]:
 			_fx.draw_set_transform(p, 0.0, Vector2(1.8, 0.4))
-			_fx.draw_circle(Vector2.ZERO, r, Pal.g(Pal.BODY), true, -1.0, true)
+			Ciz.daire(_fx, Vector2.ZERO, r, Pal.g(Pal.BODY))
 			_fx.draw_set_transform(Vector2.ZERO)
 			continue
 		var stretch := clampf(d["v"].length() / 500.0, 0.0, 1.0)
 		_fx.draw_set_transform(p, d["v"].angle() - PI * 0.5, Vector2(1.0 - stretch * 0.25, 1.0 + stretch * 0.8))
-		_fx.draw_circle(Vector2.ZERO, r, Pal.g(Pal.BODY), true, -1.0, true)
-		_fx.draw_arc(Vector2.ZERO, r, 0.0, TAU, 10, Pal.g(rim_v, 0.35), 1.0, true)
+		Ciz.daire(_fx, Vector2.ZERO, r, Pal.g(Pal.BODY))
+		Ciz.yay(_fx, Vector2.ZERO, r, 0.0, TAU, 10, Pal.g(rim_v, 0.35), 1.0)
 		_fx.draw_set_transform(Vector2.ZERO)
 
 func _outline(w: float, h: float, m: float) -> PackedVector2Array:
@@ -1024,7 +1024,7 @@ func _draw() -> void:
 	draw_colored_polygon(pts, Pal.g(Pal.BODY))
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, rim, 1.6, true)
+	Ciz.egri(self, closed, rim, 1.6)
 
 	# sıcakken gövdede parlayan "çatlak" damarları
 	if heat > 0.05:
@@ -1042,7 +1042,7 @@ func _draw() -> void:
 	var er := lerpf(2.6, 1.7, m)
 	for k in [-1.0, 1.0]:
 		draw_set_transform(Vector2(ex + k * 5.5 + facing * 1.5, ey), 0.0, Vector2(1.0, open))
-		draw_circle(Vector2.ZERO, er, Pal.g(Pal.NEON * 1.2), true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, er, Pal.g(Pal.NEON * 1.2))
 	draw_set_transform(Vector2.ZERO)
 
 ## Gaz: yumuşak, kenarları dağılan koyu duman. Her bulutçuk kenarı şeffaflaşan bir leke
@@ -1131,7 +1131,7 @@ func _draw_gaz() -> void:
 		var e := ey + Vector2(k * 5.0, 0) * olcek
 		_leke_ciz(e, 6.0 * olcek, Pal.g(1.2, 0.18 * g))
 		draw_set_transform(e, 0.0, Vector2(1.0, open))
-		draw_circle(Vector2.ZERO, 2.1 * olcek, Pal.g(Pal.NEON * 1.25, g), true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, 2.1 * olcek, Pal.g(Pal.NEON * 1.25, g))
 		draw_set_transform(Vector2.ZERO)
 
 func _draw_art() -> void:

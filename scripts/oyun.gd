@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 	get_node("Perde").queue_redraw()
 	if _duraklat.visible:
 		var sz := get_viewport().get_visible_rect().size
-		_liste.sigdir(5 if _sayfa == "ana" else 9, sz.y * 0.5)
+		_liste.sigdir(5 if _sayfa == "ana" else 10, sz.y * 0.5)
 		_liste.size = Vector2(sz.x, sz.y * 0.5)
 		_liste.position = Vector2(0, sz.y * (0.42 if _sayfa == "ana" else 0.38))
 		_duraklat.queue_redraw()
@@ -253,7 +253,22 @@ static func cakma_ayarla(az: bool) -> void:
 	_ayar_yaz("erisim", "az_cakma", az)
 	City.az_cakma = az
 
+## Görüntü kalitesi: 0 düşük (720p çizilir, büyütülür), 1 normal, 2 yüksek (4x kenar yumuşatma).
+const KALITE := ["DÜŞÜK", "NORMAL", "YÜKSEK"]
+static func kalite() -> int:
+	return clampi(int(_ayar_oku("ekran", "kalite", 1)), 0, 2)
+
+static func kalite_ayarla(k: int) -> void:
+	_ayar_yaz("ekran", "kalite", k)
+	_kalite_uygula(k)
+
+static func _kalite_uygula(k: int) -> void:
+	var w := (Engine.get_main_loop() as SceneTree).root
+	w.msaa_2d = Viewport.MSAA_4X if k == 2 else Viewport.MSAA_DISABLED
+	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if k == 0 else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+
 static func ayarlari_uygula() -> void:
+	_kalite_uygula(kalite())
 	for b in ["Master", "Muzik", "Ortam", "Efekt"]:
 		ses_ayarla(b, ses_seviye(b))
 	Pal.sarsinti_acik = bool(_ayar_oku("erisim", "sarsinti", true))
@@ -274,6 +289,7 @@ static func ayar_ogeleri() -> Array:
 		{"yazi": "DİKEY EŞİTLEME", "deger": "AÇIK" if dikey_es() else "KAPALI"},
 		{"yazi": "EKRAN SARSINTISI", "deger": "AÇIK" if Pal.sarsinti_acik else "KAPALI"},
 		{"yazi": "IŞIK ÇAKMALARI", "deger": "AZ" if City.az_cakma else "TAM"},
+		{"yazi": "GÖRÜNTÜ KALİTESİ", "deger": KALITE[kalite()]},
 		{"yazi": "GERİ", "id": "geri"},
 	]
 
@@ -291,6 +307,8 @@ static func ayar_degistir(i: int, yon: int) -> void:
 			sarsinti_ayarla(not Pal.sarsinti_acik)
 		7:
 			cakma_ayarla(not City.az_cakma)
+		8:
+			kalite_ayarla(posmod(kalite() + yon, 3))
 
 static func _cfg() -> ConfigFile:
 	var c := ConfigFile.new()

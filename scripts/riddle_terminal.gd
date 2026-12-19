@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Monokrom taş yazıt sütunu
 	draw_rect(Rect2(-18, -56, 36, 56), Pal.g(0.1))
-	draw_rect(Rect2(-18, -56, 36, 56), Pal.g(0.38), false, 1.5, true)
+	Ciz.cerceve(self, Rect2(-18, -56, 36, 56), Pal.g(0.38), 1.5)
 	draw_rect(Rect2(-22, -6, 44, 6), Pal.g(0.18))
 	var glow := Pal.NEON if _near else (0.55 + 0.2 * sin(_t * 2.5))
 	draw_rect(Rect2(-11, -46, 22, 16), Pal.g(0.03))

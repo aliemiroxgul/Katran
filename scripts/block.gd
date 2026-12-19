@@ -108,7 +108,7 @@ func _draw_brick(r: Rect2) -> void:
 			x += 44.0
 		y += 18.0
 		row += 1
-	draw_rect(r, Pal.g(0.2), false, 1.5, true)
+	Ciz.cerceve(self, r, Pal.g(0.2), 1.5)
 	draw_line(Vector2(0, 0.5), Vector2(size.x, 0.5), Pal.g(0.4), 1.5, true)
 
 func _draw_crate(r: Rect2) -> void:
@@ -116,8 +116,8 @@ func _draw_crate(r: Rect2) -> void:
 	var inset := r.grow(-5)
 	draw_line(inset.position, inset.end, Pal.g(0.22), 3.0, true)
 	draw_line(Vector2(inset.position.x, inset.end.y), Vector2(inset.end.x, inset.position.y), Pal.g(0.22), 3.0, true)
-	draw_rect(inset, Pal.g(0.2), false, 2.0, true)
-	draw_rect(r, Pal.g(0.38), false, 2.0, true)
+	Ciz.cerceve(self, inset, Pal.g(0.2), 2.0)
+	Ciz.cerceve(self, r, Pal.g(0.38), 2.0)
 
 func _draw_fence(r: Rect2) -> void:
 	draw_rect(Rect2(0, 0, 4, size.y), Pal.g(0.3))
@@ -158,7 +158,7 @@ func _draw_belt(r: Rect2) -> void:
 	var rx := 18.0
 	while rx < size.x - 10.0:
 		var c := Vector2(rx, 12 + (h - 12) * 0.5)
-		draw_circle(c, minf(7.0, (h - 12) * 0.4), Pal.g(0.16), true, -1.0, true)
+		Ciz.daire(self, c, minf(7.0, (h - 12) * 0.4), Pal.g(0.16))
 		var a := _belt / 7.0
 		draw_line(c, c + Vector2.from_angle(a) * 5.0, Pal.g(0.3), 1.5, true)
 		rx += 40.0
@@ -168,9 +168,9 @@ func _draw_belt(r: Rect2) -> void:
 		var ax := 60.0
 		while ax < size.x - 30.0:
 			var y := 12 + (h - 12) * 0.5
-			draw_polyline(PackedVector2Array([Vector2(ax - 6 * dir, y - 5), Vector2(ax + 4 * dir, y), Vector2(ax - 6 * dir, y + 5)]), Pal.g(0.3), 2.0, true)
+			Ciz.egri(self, PackedVector2Array([Vector2(ax - 6 * dir, y - 5), Vector2(ax + 4 * dir, y), Vector2(ax - 6 * dir, y + 5)]), Pal.g(0.3), 2.0)
 			ax += 160.0
-	draw_rect(r, Pal.g(0.25), false, 1.0, true)
+	Ciz.cerceve(self, r, Pal.g(0.25), 1.0)
 
 func _draw_steel(r: Rect2) -> void:
 	draw_rect(r, Pal.g(0.13))
@@ -178,8 +178,8 @@ func _draw_steel(r: Rect2) -> void:
 	var x := 0.0
 	while x < size.x:
 		draw_line(Vector2(x, 0), Vector2(x, size.y), Pal.g(0.06), 1.5)
-		draw_circle(Vector2(x + 8, 9), 1.6, Pal.g(0.32), true, -1.0, true)
-		draw_circle(Vector2(x + 8, size.y - 6), 1.6, Pal.g(0.32), true, -1.0, true)
+		Ciz.daire(self, Vector2(x + 8, 9), 1.6, Pal.g(0.32))
+		Ciz.daire(self, Vector2(x + 8, size.y - 6), 1.6, Pal.g(0.32))
 		x += 96.0
 	draw_line(Vector2(0, 0.5), Vector2(size.x, 0.5), Pal.g(0.55), 1.5, true)
 
@@ -190,7 +190,7 @@ func _draw_tiles(r: Rect2) -> void:
 	while y < size.y:
 		var x := -16.0 if row % 2 else 0.0
 		while x < size.x:
-			draw_arc(Vector2(x + 16, y), 16.0, 0.0, PI, 8, Pal.g(0.16), 1.5, true)
+			Ciz.yay(self, Vector2(x + 16, y), 16.0, 0.0, PI, 8, Pal.g(0.16), 1.5)
 			x += 32.0
 		y += 12.0
 		row += 1
@@ -201,6 +201,6 @@ func _draw_planks(r: Rect2) -> void:
 	var x := 0.0
 	while x < size.x:
 		draw_line(Vector2(x, 0), Vector2(x, size.y), Pal.g(0.04), 2.0)
-		draw_circle(Vector2(x + 6, 5), 1.2, Pal.g(0.3), true, -1.0, true)
+		Ciz.daire(self, Vector2(x + 6, 5), 1.2, Pal.g(0.3))
 		x += 38.0
 	draw_line(Vector2(0, 0.5), Vector2(size.x, 0.5), Pal.g(0.36), 1.5, true)

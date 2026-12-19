@@ -122,9 +122,9 @@ func _draw() -> void:
 			if r > 0.3:
 				var c := Vector2(x, ceiling_y + r * 1.2)
 				draw_set_transform(c, 0.0, Vector2(1.0, 1.25))
-				draw_circle(Vector2.ZERO, r, Pal.g(0.06), true, -1.0, true)
+				Ciz.daire(self, Vector2.ZERO, r, Pal.g(0.06))
 				draw_set_transform(Vector2.ZERO)
-				draw_circle(c + Vector2(-r * 0.3, -r * 0.2), maxf(r * 0.35, 0.6), Pal.g(0.7, 0.8), true, -1.0, true)
+				Ciz.daire(self, c + Vector2(-r * 0.3, -r * 0.2), maxf(r * 0.35, 0.6), Pal.g(0.7, 0.8))
 		else:
 			var p := Vector2(x, d["y"])
 			var lit := Rain.light_at(p, _lamps)
@@ -135,10 +135,10 @@ func _draw() -> void:
 		var p: Vector2 = r["p"]
 		var lit := Rain.light_at(p + Vector2(0, -6), _lamps)
 		draw_set_transform(p, 0.0, Vector2(1.0, 0.2))
-		draw_arc(Vector2.ZERO, 2.0 + k * 18.0, 0.0, TAU, 20, Pal.g(0.4 + lit * 1.2, (1.0 - k) * 0.55), 4.0, true)
+		Ciz.yay(self, Vector2.ZERO, 2.0 + k * 18.0, 0.0, TAU, 20, Pal.g(0.4 + lit * 1.2, (1.0 - k) * 0.55), 4.0)
 		if k > 0.25:
 			var k2 := (k - 0.25) / 0.75
-			draw_arc(Vector2.ZERO, 1.0 + k2 * 10.0, 0.0, TAU, 16, Pal.g(0.4 + lit, (1.0 - k2) * 0.35), 4.0, true)
+			Ciz.yay(self, Vector2.ZERO, 1.0 + k2 * 10.0, 0.0, TAU, 16, Pal.g(0.4 + lit, (1.0 - k2) * 0.35), 4.0)
 		draw_set_transform(Vector2.ZERO)
 	for b in _bits:
-		draw_circle(b["p"], 1.0, Pal.g(0.55, 1.0 - b["t"] / 0.5), true, -1.0, true)
+		Ciz.daire(self, b["p"], 1.0, Pal.g(0.55, 1.0 - b["t"] / 0.5))

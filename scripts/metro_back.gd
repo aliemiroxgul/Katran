@@ -43,7 +43,7 @@ func _draw() -> void:
 				pts.append(Vector2(x0 + w * 0.5 + cos(a) * w * 0.5, arch_top + rad + sin(a) * rad))
 			pts.append(Vector2(x1, fy))
 			draw_colored_polygon(pts, Pal.g(0.0, 0.35))
-			draw_polyline(pts, Pal.g(0.13 * shade), 3.0, true)
+			Ciz.egri(self, pts, Pal.g(0.13 * shade), 3.0)
 		# borular
 		for py in [top + 150.0, top + 166.0]:
 			draw_rect(Rect2(0, py, size.x, 9), Pal.g(0.1 * shade))
@@ -63,13 +63,13 @@ func _draw() -> void:
 			for k in 13:
 				var u := float(k) / 12.0
 				line.append(a.lerp(b, u) + Vector2(0, sin(PI * u) * sag))
-			draw_polyline(line, Pal.g(0.03), 2.0, true)
+			Ciz.egri(self, line, Pal.g(0.03), 2.0)
 		# üst kiriş
 		draw_rect(Rect2(0, top, size.x, 26), Pal.g(0.085 * shade))
 		draw_line(Vector2(0, top + 26), Vector2(size.x, top + 26), Pal.g(0.2 * shade), 1.5)
 		x = 14.0
 		while x < size.x:
-			draw_circle(Vector2(x, top + 13), 1.8, Pal.g(0.22 * shade), true, -1.0, true)
+			Ciz.daire(self, Vector2(x, top + 13), 1.8, Pal.g(0.22 * shade))
 			x += 28.0
 	# perçinli çelik kolonlar (önde)
 	for cx in columns:
@@ -78,8 +78,8 @@ func _draw() -> void:
 		draw_line(Vector2(cx + 25, 0), Vector2(cx + 25, size.y), Pal.g(0.03), 1.0)
 		var y := 10.0
 		while y < size.y:
-			draw_circle(Vector2(cx + 8, y), 1.6, Pal.g(0.2 * shade), true, -1.0, true)
-			draw_circle(Vector2(cx + 19, y), 1.6, Pal.g(0.2 * shade), true, -1.0, true)
+			Ciz.daire(self, Vector2(cx + 8, y), 1.6, Pal.g(0.2 * shade))
+			Ciz.daire(self, Vector2(cx + 19, y), 1.6, Pal.g(0.2 * shade))
 			y += 34.0
 	# nem izleri
 	var rng2 := RandomNumberGenerator.new()

@@ -121,17 +121,17 @@ func _draw_sky() -> void:
 			PackedColorArray([Pal.g(fl * 0.12), Pal.g(fl * 0.12), Pal.g(0.065 + fl * 0.3), Pal.g(0.065 + fl * 0.3)]))
 	if moon != Vector2.ZERO:
 		for k in 5:
-			_sky_node.draw_circle(moon, 90.0 - k * 16.0, Pal.g(1.0, 0.025), true, -1.0, true)
+			Ciz.daire(_sky_node, moon, 90.0 - k * 16.0, Pal.g(1.0, 0.025))
 		var mt := Pal.tex("kare/ay")
 		if mt:
 			_sky_node.draw_texture_rect(mt, Rect2(moon - mt.get_size() * 0.9, mt.get_size() * 1.8), false, Pal.g(1.4))
 		else:
-			_sky_node.draw_circle(moon, 26.0, Pal.g(1.25), true, -1.0, true)
+			Ciz.daire(_sky_node, moon, 26.0, Pal.g(1.25))
 
 func _draw_beacons() -> void:
 	for p in _beacon_pts:
 		var b := 0.5 + 0.5 * sin(_t * 1.6 + p.x * 0.13)
-		_beacon_node.draw_circle(p, 2.0, Pal.g(0.3 + 1.2 * b * b), true, -1.0, true)
+		Ciz.daire(_beacon_node, p, 2.0, Pal.g(0.3 + 1.2 * b * b))
 
 func _draw() -> void:
 	if painted and Pal.tex("doku/sehir"):

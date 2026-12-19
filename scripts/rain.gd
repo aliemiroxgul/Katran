@@ -147,19 +147,19 @@ func _draw_ground() -> void:
 		var lit := _light_at(c + Vector2(0, -6)) if lamp_lit else 0.0
 		var refl := lit + City.parlak() * 0.5
 		_pud.draw_set_transform(c, 0.0, Vector2(1.0, 0.09))
-		_pud.draw_circle(Vector2.ZERO, w * 0.5, Pal.g(0.015, 0.75), true, -1.0, true)
+		Ciz.daire(_pud, Vector2.ZERO, w * 0.5, Pal.g(0.015, 0.75))
 		# ıslak yüzeyde lambanın yansıması: ortada parlak, kenara doğru sönen leke
 		if refl > 0.01:
 			for k in 4:
-				_pud.draw_circle(Vector2(sin(_t * 0.7 + pd.x) * 2.0, 0), w * (0.42 - k * 0.09), Pal.g(1.0, 0.07 * refl), true, -1.0, false)
-		_pud.draw_arc(Vector2.ZERO, w * 0.5, PI * 1.05, PI * 1.95, 24, Pal.g(0.35 + refl * 0.6, 0.35), 1.2 / 0.09 * 0.12, true)
+				Ciz.daire(_pud, Vector2(sin(_t * 0.7 + pd.x) * 2.0, 0), w * (0.42 - k * 0.09), Pal.g(1.0, 0.07 * refl))
+		Ciz.yay(_pud, Vector2.ZERO, w * 0.5, PI * 1.05, PI * 1.95, 24, Pal.g(0.35 + refl * 0.6, 0.35), 1.2 / 0.09 * 0.12)
 		_pud.draw_set_transform(Vector2.ZERO)
 	for r in _ripples:
 		var k: float = r["t"] / 0.7
 		var p: Vector2 = r["p"]
 		var lit := _light_at(p + Vector2(0, -6)) if lamp_lit else 0.0
 		_pud.draw_set_transform(p, 0.0, Vector2(1.0, 0.18))
-		_pud.draw_arc(Vector2.ZERO, 2.0 + k * 13.0, 0.0, TAU, 18, Pal.g(0.45 + lit * 1.1, (1.0 - k) * 0.5), 1.0 / 0.18 * 0.2, true)
+		Ciz.yay(_pud, Vector2.ZERO, 2.0 + k * 13.0, 0.0, TAU, 18, Pal.g(0.45 + lit * 1.1, (1.0 - k) * 0.5), 1.0 / 0.18 * 0.2)
 		_pud.draw_set_transform(Vector2.ZERO)
 	for s in _splash:
 		var k: float = s["t"] / 0.28
@@ -172,5 +172,5 @@ func _draw_ground() -> void:
 		_pud.draw_line(p, p + Vector2(-3.0 * k * sc - 1.0, -h), c, 1.0, true)
 		_pud.draw_line(p, p + Vector2(3.0 * k * sc + 1.0, -h), c, 1.0, true)
 		_pud.draw_set_transform(p, 0.0, Vector2(1.0, 0.25))
-		_pud.draw_arc(Vector2.ZERO, 2.0 + k * 6.0 * sc, PI, TAU, 10, Pal.g(0.5 + lit, a * 0.7), 1.0, true)
+		Ciz.yay(_pud, Vector2.ZERO, 2.0 + k * 6.0 * sc, PI, TAU, 10, Pal.g(0.5 + lit, a * 0.7), 1.0)
 		_pud.draw_set_transform(Vector2.ZERO)

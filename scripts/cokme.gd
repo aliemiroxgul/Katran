@@ -101,6 +101,6 @@ func _draw() -> void:
 			for i in 3:
 				var x := size.x * (0.25 + 0.25 * i)
 				var pts := PackedVector2Array([Vector2(x, 0), Vector2(x + 5, size.y * 0.4 * k), Vector2(x - 3, size.y * 0.8 * k), Vector2(x + 2, size.y * k)])
-				draw_polyline(pts, Pal.g(0.02), 1.6, true)
+				Ciz.egri(self, pts, Pal.g(0.02), 1.6)
 	for t in _toz:
-		draw_circle(to_local(t["p"]), t["r"] * (1.4 - t["l"] * 0.4), Pal.g(0.35, 0.35 * t["l"]), true, -1.0, false)
+		Ciz.daire(self, to_local(t["p"]), t["r"] * (1.4 - t["l"] * 0.4), Pal.g(0.35, 0.35 * t["l"]))

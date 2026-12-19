@@ -287,7 +287,7 @@ func _draw() -> void:
 		var p := to_local(l["p"])
 		draw_set_transform(p, 0.0, Vector2(1.0, 0.25))
 		for k in 3:
-			draw_circle(Vector2.ZERO, l["r"] * (1.0 - k * 0.25), Color(l["renk"] * 0.6, 0.18 + k * 0.1), true, -1.0, true)
+			Ciz.daire(self, Vector2.ZERO, l["r"] * (1.0 - k * 0.25), Color(l["renk"] * 0.6, 0.18 + k * 0.1))
 		draw_set_transform(Vector2.ZERO)
 	_govde_ciz()
 	for d in _depolar:
@@ -295,7 +295,7 @@ func _draw() -> void:
 	for m in _mermiler:
 		RenkDamlasi.ciz_damla(self, to_local(m["p"]), 8.0, _t * 3.0, 1.0, -1)
 	for s in _sicrama:
-		draw_circle(to_local(s["p"]), 2.5 * clampf(s["l"] * 2.0, 0.2, 1.0), Color(s["renk"], clampf(s["l"] * 2.0, 0.0, 1.0)), true, -1.0, true)
+		Ciz.daire(self, to_local(s["p"]), 2.5 * clampf(s["l"] * 2.0, 0.2, 1.0), Color(s["renk"], clampf(s["l"] * 2.0, 0.0, 1.0)))
 	# Ak'ın lafı
 	if _laf_t > 0.0 and _laf != "":
 		var a := clampf(_laf_t / 0.3, 0.0, 1.0)
@@ -318,7 +318,7 @@ func _govde_ciz() -> void:
 		draw_rect(Rect2(govde.position + sars, govde.size), Pal.g(0.45), false, 3.0)
 		for i in 6:
 			var x := govde.position.x + 30 + i * govde.size.x / 6.0
-			draw_circle(Vector2(x, govde.position.y + 16) + sars, 4.0, Pal.g(0.4))
+			Ciz.daire(self, Vector2(x, govde.position.y + 16) + sars, 4.0, Pal.g(0.4))
 	# makine çalışıyor: ızgaradan beyaz ışık nefes alır, patlamada çoğalır
 	var nab := 0.5 + 0.5 * sin(_t * (3.0 + _evre * 2.0))
 	var g := Rect2(Vector2(98, -158) + sars, Vector2(86, 58))   # dokudaki ocak ızgarası
@@ -345,7 +345,7 @@ func _depo_ciz(d: Dictionary) -> void:
 		draw_rect(Rect2(r.position - Vector2(4, 8), Vector2(r.size.x + 8, 12)), Pal.g(0.35))
 		draw_rect(Rect2(Vector2(r.position.x - 4, r.end.y - 4), Vector2(r.size.x + 8, 12)), Pal.g(0.35))
 		if d["can"] < depo_can - 1:
-			draw_polyline(PackedVector2Array([r.position + Vector2(12, 20), r.get_center() + Vector2(-4, 0), r.get_center() + Vector2(10, 30), r.end - Vector2(14, 16)]), Pal.g(1.4), 1.5, true)
+			Ciz.egri(self, PackedVector2Array([r.position + Vector2(12, 20), r.get_center() + Vector2(-4, 0), r.get_center() + Vector2(10, 30), r.end - Vector2(14, 16)]), Pal.g(1.4), 1.5)
 	# içteki renk: dönen, kabarcıklı sıvı ışık. Depo boşaldıkça seviye iner.
 	if d["can"] > 0:
 		var ic := Rect2(r.position + Vector2(r.size.x * 0.17, r.size.y * 0.13), Vector2(r.size.x * 0.66, r.size.y * 0.74))
@@ -354,12 +354,12 @@ func _depo_ciz(d: Dictionary) -> void:
 		draw_rect(dolgu, Color(col * 0.55, 0.62))
 		for i in 5:
 			var yy := dolgu.end.y - fmod(_t * 40.0 + i * 31.0, seviye)
-			draw_circle(Vector2(ic.position.x + ic.size.x * (0.2 + 0.15 * i), yy), 3.0, Color(col * 1.3, 0.7), true, -1.0, true)
+			Ciz.daire(self, Vector2(ic.position.x + ic.size.x * (0.2 + 0.15 * i), yy), 3.0, Color(col * 1.3, 0.7))
 		draw_rect(Rect2(dolgu.position, Vector2(dolgu.size.x, 4)), Color(col * 1.6, 1.0))
 		# camdan dışarı vuran yumuşak hale
 		draw_set_transform(r.get_center(), 0.0, Vector2(0.55, 1.0))
 		for k in 4:
-			draw_circle(Vector2.ZERO, r.size.y * (0.45 + k * 0.12), Color(col, 0.025), true, -1.0, true)
+			Ciz.daire(self, Vector2.ZERO, r.size.y * (0.45 + k * 0.12), Color(col, 0.025))
 		draw_set_transform(Vector2.ZERO)
 
 ## Makine patlarken ekranı kaplayan renk dalgası (gri dünyaya renk geri gelir).
@@ -373,7 +373,7 @@ func _dalga_ciz() -> void:
 	for i in 6:
 		var rr := r - i * 70.0
 		if rr > 0.0:
-			_dalga.draw_arc(m, rr, 0.0, TAU, 96, Color(RenkDamlasi.renk(i), 0.5 * (1.0 - clampf(_dalga_t / 3.2, 0.0, 1.0))), 60.0, true)
+			Ciz.yay(_dalga, m, rr, 0.0, TAU, 96, Color(RenkDamlasi.renk(i), 0.5 * (1.0 - clampf(_dalga_t / 3.2, 0.0, 1.0))), 60.0)
 	var beyaz := clampf((_dalga_t - 2.2) / 1.0, 0.0, 1.0)
 	if beyaz > 0.0:
 		_dalga.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, beyaz))

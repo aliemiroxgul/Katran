@@ -158,7 +158,7 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(-26, -10), Vector2(18, -12), Vector2(30, -2), Vector2(24, 10), Vector2(-20, 12), Vector2(-30, 2)]), Pal.g(0.07))
 		draw_line(Vector2(-28 * yon, -4), Vector2(-74 * yon, -12), Pal.g(0.08), 6.0, true)
 		draw_line(Vector2(-74 * yon, -12), Vector2(-74 * yon, -24), Pal.g(0.1), 3.0, true)
-		draw_polyline(PackedVector2Array([Vector2(-26, -10), Vector2(18, -12), Vector2(30, -2), Vector2(24, 10), Vector2(-20, 12), Vector2(-30, 2), Vector2(-26, -10)]), Pal.g(0.35), 1.2, true)
+		Ciz.egri(self, PackedVector2Array([Vector2(-26, -10), Vector2(18, -12), Vector2(30, -2), Vector2(24, 10), Vector2(-20, 12), Vector2(-30, 2), Vector2(-26, -10)]), Pal.g(0.35), 1.2)
 		draw_colored_polygon(PackedVector2Array([Vector2(6 * yon, -10), Vector2(24 * yon, -8), Vector2(28 * yon, 0), Vector2(8 * yon, 0)]), Pal.g(0.25))
 		draw_line(Vector2(0, -12), Vector2(0, -20), Pal.g(0.2), 3.0)
 		var r := absf(sin(_t * 30.0))
@@ -169,22 +169,22 @@ func _draw() -> void:
 		# küçük dron: yassı gövde, iki kol, dönen pervaneler (koyu duvarda seçilsin diye ince parlak kenar)
 		s = 1.5
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
-		draw_circle(Vector2(0, -4), 26.0, Pal.g(0.0, 0.35), true, -1.0, true)
+		Ciz.daire(self, Vector2(0, -4), 26.0, Pal.g(0.0, 0.35))
 		draw_colored_polygon(PackedVector2Array([Vector2(-14, -8), Vector2(14, -8), Vector2(18, 2), Vector2(-18, 2)]), Pal.g(0.09))
-		draw_polyline(PackedVector2Array([Vector2(-14, -8), Vector2(14, -8), Vector2(18, 2), Vector2(-18, 2), Vector2(-14, -8)]), Pal.g(0.7), 1.2, true)
+		Ciz.egri(self, PackedVector2Array([Vector2(-14, -8), Vector2(14, -8), Vector2(18, 2), Vector2(-18, 2), Vector2(-14, -8)]), Pal.g(0.7), 1.2)
 		for k in [-1.0, 1.0]:
 			draw_line(Vector2(14 * k, -5), Vector2(30 * k, -11), Pal.g(0.5), 2.0, true)
 			var w := 12.0 * absf(sin(_t * 40.0 + k))
 			draw_line(Vector2(30 * k - w, -13), Vector2(30 * k + w, -13), Pal.g(0.8, 0.8), 1.5, true)
-			draw_circle(Vector2(30 * k, -12), 1.6, Pal.g(0.6), true, -1.0, true)
+			Ciz.daire(self, Vector2(30 * k, -12), 1.6, Pal.g(0.6))
 		draw_set_transform(Vector2.ZERO)
 	# göz / far: takipte daha parlak ve titrek
 	var gl := (2.6 + 0.6 * sin(_t * 30.0)) if tak else (1.6 if _durum == KILIT else 1.1)
 	if _durum == KILIT and fmod(_st * 8.0, 1.0) < 0.5:
 		gl = 2.8
 	var d := Vector2.from_angle(a) * 6.0 * s
-	draw_circle(d, 4.0 * s, Pal.g(gl), true, -1.0, true)
-	draw_circle(d, 9.0 * s, Pal.g(gl, 0.18), true, -1.0, true)
+	Ciz.daire(self, d, 4.0 * s, Pal.g(gl))
+	Ciz.daire(self, d, 9.0 * s, Pal.g(gl, 0.18))
 	# seyir ışığı
 	if fmod(_t, 1.2) < 0.08:
-		draw_circle(Vector2(0, -8 * s), 2.0, Pal.g(2.4), true, -1.0, true)
+		Ciz.daire(self, Vector2(0, -8 * s), 2.0, Pal.g(2.4))

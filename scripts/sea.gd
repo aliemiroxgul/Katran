@@ -73,7 +73,7 @@ func _draw() -> void:
 		var y := surface_y + 18.0 + k * 22.0
 		draw_rect(Rect2(x0, y, x1 - x0, 22.0), Pal.g(0.0, 0.12 * k))
 	# yüzey çizgisi ve köpük
-	draw_polyline(pts, Pal.g(0.3), 1.6, true)
+	Ciz.egri(self, pts, Pal.g(0.3), 1.6)
 	for i in int((x1 - x0) / 60.0):
 		var fx := x0 + fmod(i * 61.7 + _t * 14.0, x1 - x0)
 		var fy := surface_y + _wave(fx) + 6.0 + fmod(i * 13.3, 18.0)
@@ -93,4 +93,4 @@ func _draw() -> void:
 					var ww := w * (1.0 - j * 0.08) * (0.7 + 0.3 * sin(_t * 9.0 + j))
 					draw_line(Vector2(hx - ww, yy), Vector2(hx + ww, yy), Pal.g(1.4, 0.35 - j * 0.035), 2.0)
 	for s in _splash:
-		draw_circle(s["p"], 2.0, Pal.g(0.8, s["life"]), true, -1.0, true)
+		Ciz.daire(self, s["p"], 2.0, Pal.g(0.8, s["life"]))

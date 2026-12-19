@@ -96,5 +96,5 @@ func _draw() -> void:
 		draw_texture_rect_region(t, r, Rect2(0, 0, size.x / s, t.get_height()))
 	else:
 		draw_rect(r, Pal.g(0.18))
-	draw_rect(r, Pal.g(0.55), false, 1.5, true)
+	Ciz.cerceve(self, r, Pal.g(0.55), 1.5)
 	draw_line(Vector2(-size.x * 0.4, 3.0), Vector2(size.x * 0.4, 3.0), Pal.g(Pal.NEON if active else 0.25), 1.5, true)

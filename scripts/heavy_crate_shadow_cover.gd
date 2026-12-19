@@ -86,8 +86,8 @@ func _draw() -> void:
 		var inset := r.grow(-5)
 		draw_line(inset.position, inset.end, Pal.g(0.22), 3.0, true)
 		draw_line(Vector2(inset.position.x, inset.end.y), Vector2(inset.end.x, inset.position.y), Pal.g(0.22), 3.0, true)
-		draw_rect(inset, Pal.g(0.2), false, 2.0, true)
-		draw_rect(r, Pal.g(0.42), false, 2.0, true)
+		Ciz.cerceve(self, inset, Pal.g(0.2), 2.0)
+		Ciz.cerceve(self, r, Pal.g(0.42), 2.0)
 	# Ağır itilebilir kasa olduğunu belli eden metal köşe perçinleri
 	for corner in [r.position + Vector2(5, 5), Vector2(r.end.x - 5, r.position.y + 5), Vector2(r.position.x + 5, r.end.y - 5), r.end - Vector2(5, 5)]:
-		draw_circle(corner, 1.8, Pal.g(Pal.METAL_HI), true, -1.0, true)
+		Ciz.daire(self, corner, 1.8, Pal.g(Pal.METAL_HI))

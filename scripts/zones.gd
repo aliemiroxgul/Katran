@@ -57,11 +57,11 @@ func _draw() -> void:
 		pts.append(c + p + Vector2(0, -1.5))
 	var nefes := 0.5 + 0.5 * sin(_t * 2.2)
 	if _aktif > 0.01:
-		draw_circle(c, 22.0, Pal.g(1.0, 0.05 * _aktif * (0.6 + 0.4 * nefes)), true, -1.0, true)
+		Ciz.daire(self, c, 22.0, Pal.g(1.0, 0.05 * _aktif * (0.6 + 0.4 * nefes)))
 		draw_colored_polygon(pts, Pal.g(0.6 + 0.9 * _aktif * (0.7 + 0.3 * nefes), 0.85))
 	var kapali := pts.duplicate()
 	kapali.append(pts[0])
-	draw_polyline(kapali, Pal.g(0.3 + 0.6 * _aktif, 0.8), 1.2, true)
+	Ciz.egri(self, kapali, Pal.g(0.3 + 0.6 * _aktif, 0.8), 1.2)
 	# altında ince akıntı izi
 	draw_line(c + Vector2(0, 9), c + Vector2(0, 9 + 10.0 + 6.0 * nefes * _aktif), Pal.g(0.2 + 0.5 * _aktif, 0.6), 1.0, true)
 	# yeni etkinleşti: halkalar ve yükselen kıvılcımlar
@@ -70,12 +70,12 @@ func _draw() -> void:
 		for k in 2:
 			var u := clampf((d - k * 0.18) / 0.9, 0.0, 1.0)
 			if u > 0.0:
-				draw_arc(c, 8.0 + u * 46.0, 0.0, TAU, 32, Pal.g(1.3, 0.5 * (1.0 - u)), 1.5, true)
+				Ciz.yay(self, c, 8.0 + u * 46.0, 0.0, TAU, 32, Pal.g(1.3, 0.5 * (1.0 - u)), 1.5)
 		for i in 8:
 			var a := float(i) * 0.785 + 0.3
 			var u := clampf(d / 1.2, 0.0, 1.0)
 			var p := c + Vector2(cos(a) * 14.0 * (1.0 + u * 1.5), -u * (40.0 + 12.0 * sin(a * 3.0)))
-			draw_circle(p, 1.6 * (1.0 - u), Pal.g(2.0, 1.0 - u), true, -1.0, true)
+			Ciz.daire(self, p, 1.6 * (1.0 - u), Pal.g(2.0, 1.0 - u))
 
 func _on_enter(b: Node) -> void:
 	if not (b is Creature):

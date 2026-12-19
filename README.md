@@ -89,6 +89,11 @@ Sıra: Bölüm 1 → 2 → 3 → 4 → 5 (her çıkış `next_scene` ile bir son
 ## Başlatma
 `KATRAN-OYNA.bat` dosyasına çift tıkla (görüntü sorunluysa: `KATRAN-OYNA.bat uyumlu`).
 
+## Performans
+- Daire, yay ve eğriler `scripts/ciz.gd` ile çizilir (`Ciz.daire`, `Ciz.yay`, `Ciz.egri`). Godot'un
+  `draw_circle` / `draw_arc` / `draw_polyline` çağrıları her karede yeni ekran kartı tamponu açıp oyunu donduruyordu.
+- Ayarlar → GÖRÜNTÜ KALİTESİ: Düşük (720p), Normal, Yüksek (4x kenar yumuşatma).
+
 ## Kayıp Damlalar (yan hikâye, `scenes/ek_01..ek_04.tscn`)
 - Yerel sürümün itilebilir kasa, basınç plakası, asansör, boru, lazer, soğuk hava ve buhar bulmacaları.
 - Ana menüden hep açıktır, hikâye bölümlerinin kilidini etkilemez. Gazken W yukarı, S aşağı.

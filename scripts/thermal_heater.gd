@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	var r := Rect2(-size.x * 0.5, -size.y, size.x, size.y)
 	draw_rect(r, Pal.g(0.1))
-	draw_rect(r, Pal.g(0.35), false, 1.5, true)
+	Ciz.cerceve(self, r, Pal.g(0.35), 1.5)
 	# Parlayan ısıtıcı rezistans çubuğu
 	var pulse := 0.85 + 0.25 * sin(_t * 5.0)
 	var bar := Rect2(-size.x * 0.44, -size.y + 4.0, size.x * 0.88, 6.0)
@@ -59,8 +59,8 @@ func _draw() -> void:
 	var step := 18.0
 	var x := -size.x * 0.38
 	while x <= size.x * 0.38:
-		draw_arc(Vector2(x, -6.0), 5.0, 0.0, PI, 10, Pal.g(0.45), 1.5, true)
+		Ciz.yay(self, Vector2(x, -6.0), 5.0, 0.0, PI, 10, Pal.g(0.45), 1.5)
 		x += step
 	# Yükselen kabarcık / buhar
 	for bb in _bubbles:
-		draw_circle(Vector2(bb["x"], bb["y"]), bb["r"], Pal.g(Pal.NEON, bb["life"] * 0.65), false, 1.0, true)
+		Ciz.yay(self, Vector2(bb["x"], bb["y"]), bb["r"], 0.0, TAU, 32, Pal.g(Pal.NEON, bb["life"] * 0.65), 1.0)

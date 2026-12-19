@@ -118,7 +118,7 @@ func _switch_lamps() -> void:
 
 func _draw() -> void:
 	if _parla > 0.0:
-		draw_circle(Vector2(0, -40), 8.0 + 30.0 * (1.0 - _parla), Pal.g(2.0, 0.3 * _parla), true, -1.0, true)
+		Ciz.daire(self, Vector2(0, -40), 8.0 + 30.0 * (1.0 - _parla), Pal.g(2.0, 0.3 * _parla))
 	for k in _kiv:
 		var p: Vector2 = k["p"]
 		draw_line(p, p - (k["v"] as Vector2) * 0.025, Pal.g(2.6, k["l"]), 1.2, true)
@@ -132,16 +132,16 @@ func _draw() -> void:
 		var w := h * t.get_width() / t.get_height()
 		draw_texture_rect(t, Rect2(-w * 0.5, -h - 6, w, h), false)
 		if pulled:
-			draw_circle(Vector2(0, -h - 14), 2.5, Pal.g(Pal.NEON * 1.2), true, -1.0, true)
+			Ciz.daire(self, Vector2(0, -h - 14), 2.5, Pal.g(Pal.NEON * 1.2))
 		_draw_hint()
 		return
 	draw_rect(Rect2(-14, -10, 28, 10), Pal.g(0.22))
-	draw_rect(Rect2(-14, -10, 28, 10), Pal.g(0.4), false, 1.5, true)
+	Ciz.cerceve(self, Rect2(-14, -10, 28, 10), Pal.g(0.4), 1.5)
 	var pivot := Vector2(0, -10)
 	var tip := pivot + Vector2.from_angle(-PI * 0.5 + _angle) * 30.0
 	draw_line(pivot, tip, Pal.g(0.55), 3.0, true)
-	draw_circle(pivot, 4.0, Pal.g(0.35), true, -1.0, true)
-	draw_circle(tip, 4.5, Pal.g(Pal.NEON if pulled else 0.8), true, -1.0, true)
+	Ciz.daire(self, pivot, 4.0, Pal.g(0.35))
+	Ciz.daire(self, tip, 4.5, Pal.g(Pal.NEON if pulled else 0.8))
 	_draw_hint()
 
 func _draw_hint() -> void:
@@ -168,4 +168,4 @@ func _draw_breaker() -> void:
 		draw_texture_rect(kol, Rect2(-kw * 0.5, -kh * 0.9, kw, kh), false)
 		draw_set_transform(Vector2.ZERO)
 	var c := Vector2(-w * 0.28, top + 8.0)
-	draw_circle(c, 2.5, Pal.g(Pal.NEON * 1.2 if pulled else 0.25), true, -1.0, true)
+	Ciz.daire(self, c, 2.5, Pal.g(Pal.NEON * 1.2 if pulled else 0.25))

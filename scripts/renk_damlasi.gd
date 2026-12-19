@@ -88,7 +88,7 @@ func _draw() -> void:
 		var u := clampf(_alindi / 0.7, 0.0, 1.0)
 		for k in 3:
 			var v := clampf(u * 1.3 - k * 0.15, 0.0, 1.0)
-			draw_arc(Vector2.ZERO, 6.0 + v * 60.0, 0.0, TAU, 40, Color(renk(renk_no + k), (1.0 - v) * 0.9), 2.5, true)
+			Ciz.yay(self, Vector2.ZERO, 6.0 + v * 60.0, 0.0, TAU, 40, Color(renk(renk_no + k), (1.0 - v) * 0.9), 2.5)
 		ciz_damla(self, Vector2(0, -u * 40.0), 10.0 * (1.0 - u), _t, 1.0 - u)
 		return
 	var y := sin(_t * 2.4) * 4.0
@@ -105,7 +105,7 @@ static func ciz_damla(ci: CanvasItem, c: Vector2, r: float, t: float, a: float, 
 	var col := ana.lerp(sonraki, kar * (1.0 if no < 0 else 0.35))
 	# hale
 	for k in 4:
-		ci.draw_circle(c, r * (1.4 + k * 0.6), Color(col, 0.035 * a), true, -1.0, true)
+		Ciz.daire(ci, c, r * (1.4 + k * 0.6), Color(col, 0.035 * a))
 	# damla şekli: altta yuvarlak, üstte sivri
 	var pts := PackedVector2Array()
 	for i in 28:
@@ -117,9 +117,9 @@ static func ciz_damla(ci: CanvasItem, c: Vector2, r: float, t: float, a: float, 
 	ci.draw_colored_polygon(pts, Color(col.r * 0.55, col.g * 0.55, col.b * 0.55, a))
 	# iç dönen renk lekesi
 	var ic := c + Vector2(cos(t * 2.0), sin(t * 2.0)) * r * 0.25 + Vector2(0, r * 0.3)
-	ci.draw_circle(ic, r * 0.55, Color(col * 1.15, a), true, -1.0, true)
-	ci.draw_circle(c + Vector2(-cos(t * 2.0), -sin(t * 2.0)) * r * 0.2 + Vector2(0, r * 0.35), r * 0.35, Color(sonraki, 0.8 * a), true, -1.0, true)
+	Ciz.daire(ci, ic, r * 0.55, Color(col * 1.15, a))
+	Ciz.daire(ci, c + Vector2(-cos(t * 2.0), -sin(t * 2.0)) * r * 0.2 + Vector2(0, r * 0.35), r * 0.35, Color(sonraki, 0.8 * a))
 	var kapali := pts.duplicate()
 	kapali.append(pts[0])
-	ci.draw_polyline(kapali, Color(col * 1.3, a), 1.6, true)
-	ci.draw_circle(c + Vector2(-r * 0.32, -r * 0.05), r * 0.2, Color(2.2, 2.2, 2.2, 0.85 * a), true, -1.0, true)
+	Ciz.egri(ci, kapali, Color(col * 1.3, a), 1.6)
+	Ciz.daire(ci, c + Vector2(-r * 0.32, -r * 0.05), r * 0.2, Color(2.2, 2.2, 2.2, 0.85 * a))

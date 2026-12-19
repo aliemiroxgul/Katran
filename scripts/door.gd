@@ -86,16 +86,16 @@ func _draw() -> void:
 		draw_texture_rect_region(t, Rect2(0, 0, size.x, h), Rect2(0, t.get_height() - src_h, t.get_width(), src_h))
 	else:
 		draw_rect(Rect2(0, 0, size.x, h), Pal.g(0.15))
-		draw_rect(Rect2(0, 0, size.x, h), Pal.g(0.32), false, 2.0, true)
+		Ciz.cerceve(self, Rect2(0, 0, size.x, h), Pal.g(0.32), 2.0)
 	draw_line(Vector2(0, h), Vector2(size.x, h), Pal.g(0.6), 1.5, true)
 	# durum lambası: kapının üstündeki duvarda
 	var c := Vector2(size.x * 0.5, -14)
-	draw_circle(c, 5.0, Pal.g(0.08), true, -1.0, true)
+	Ciz.daire(self, c, 5.0, Pal.g(0.08))
 	var yan := Pal.NEON * 1.3 if opened else 0.3
 	if opened and open_amount < 0.96 and fmod(_t * 6.0, 1.0) < 0.5:
 		yan = 0.4   # hareket ederken yanıp söner
-	draw_circle(c, 3.0, Pal.g(yan), true, -1.0, true)
+	Ciz.daire(self, c, 3.0, Pal.g(yan))
 	if opened and open_amount < 0.96:
-		draw_circle(c, 9.0, Pal.g(1.2, 0.12), true, -1.0, true)
+		Ciz.daire(self, c, 9.0, Pal.g(1.2, 0.12))
 	for d in _toz:
-		draw_circle(d["p"], d["r"], Pal.g(0.55, 0.6 * d["l"]), true, -1.0, false)
+		Ciz.daire(self, d["p"], d["r"], Pal.g(0.55, 0.6 * d["l"]))

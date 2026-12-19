@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(-size.x * 0.5, -10.0, size.x, 10.0), Pal.g(0.16))
-	draw_rect(Rect2(-size.x * 0.5, -10.0, size.x, 10.0), Pal.g(0.45), false, 1.5, true)
+	Ciz.cerceve(self, Rect2(-size.x * 0.5, -10.0, size.x, 10.0), Pal.g(0.45), 1.5)
 	draw_line(Vector2(-size.x * 0.42, -9.0), Vector2(size.x * 0.42, -9.0), Pal.g(Pal.NEON * 0.9), 2.0, true)
 	for p in _puffs:
-		draw_circle(Vector2(p["x"], p["y"]), p["r"], Pal.g(0.8, clampf(p["life"], 0.0, 1.0) * 0.16), true, -1.0, true)
+		Ciz.daire(self, Vector2(p["x"], p["y"]), p["r"], Pal.g(0.8, clampf(p["life"], 0.0, 1.0) * 0.16))

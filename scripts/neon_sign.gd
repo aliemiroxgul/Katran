@@ -87,7 +87,7 @@ func _draw() -> void:
 	# duvara vuran hale: yumuşak elips (köşeli kutu değil)
 	draw_set_transform(orta, 0.0, Vector2(1.0, 0.45))
 	for k in 5:
-		draw_circle(Vector2.ZERO, w * 0.5 + 18.0 + k * 16.0, Pal.g(1.0, 0.018 * on), true, -1.0, true)
+		Ciz.daire(self, Vector2.ZERO, w * 0.5 + 18.0 + k * 16.0, Pal.g(1.0, 0.018 * on))
 	draw_set_transform(Vector2.ZERO)
 	# askı rayları + kablolar
 	for y in [-font_size * 0.78, -font_size * 0.05]:
@@ -176,10 +176,10 @@ func _ampullu_ciz() -> void:
 		for k in n:
 			var y := ust + k * 6.0
 			if k % 2 == 0:
-				draw_arc(Vector2(uc.x, y + 3.5), 2.6, 0.0, TAU, 8, Pal.g(0.3), 1.2)
+				Ciz.yay(self, Vector2(uc.x, y + 3.5), 2.6, 0.0, TAU, 8, Pal.g(0.3), 1.2)
 			else:
 				draw_line(Vector2(uc.x, y + 0.5), Vector2(uc.x, y + 6.5), Pal.g(0.36), 1.6)
-		draw_circle(Vector2(uc.x, ust - 1.0), 2.5, Pal.g(0.26))
+		Ciz.daire(self, Vector2(uc.x, ust - 1.0), 2.5, Pal.g(0.26))
 	draw_set_transform(Vector2.ZERO, eg)
 	# duvara vuran sıcak hale (ampul sayısıyla orantılı)
 	_hale_ciz(box.get_center(), box.size.x * 0.95, Pal.g(1.0, 0.07 * on))
@@ -187,8 +187,8 @@ func _ampullu_ciz() -> void:
 	draw_rect(box.grow(3.0), Pal.g(0.03))
 	draw_rect(box, Pal.g(0.075))
 	draw_rect(box.grow(-17.0), Pal.g(0.05))
-	draw_rect(box, Pal.g(0.2), false, 2.0, true)
-	draw_rect(box.grow(-17.0), Pal.g(0.13), false, 1.0, true)
+	Ciz.cerceve(self, box, Pal.g(0.2), 2.0)
+	Ciz.cerceve(self, box.grow(-17.0), Pal.g(0.13), 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(text) + 3
 	for i in 7:
@@ -211,7 +211,7 @@ func _ampullu_ciz() -> void:
 	for k in 7:
 		var tt := k / 6.0
 		kab.append(kb + Vector2(tt * 10.0 + sin(_t * 1.3 + tt * 2.0) * 2.0 * tt, tt * 30.0))
-	draw_polyline(kab, Pal.g(0.12), 1.6, true)
+	Ciz.egri(self, kab, Pal.g(0.12), 1.6)
 	# ampuller: metal duy halkası, cam küre, içinde akkor tel, yansıma; yanıkların ışığı çerçevede yavaşça dolaşır
 	var n_amp := _ampuller.size()
 	for i in n_amp:
@@ -225,13 +225,13 @@ func _ampullu_ciz() -> void:
 		var dalga := 0.5 + 0.5 * sin(_t * 2.4 - float(i) * TAU * 3.0 / n_amp)
 		l *= a.yas * (0.72 + 0.28 * dalga)
 		# duy: koyu delik, metal halka, alt vida dişi
-		draw_circle(p + Vector2(0, 1.0), 6.2 * b, Color(0, 0, 0, 0.55))
-		draw_circle(p, 5.6 * b, Pal.g(0.04))
-		draw_arc(p, 5.6 * b, 0.0, TAU, 16, Pal.g(0.2 + 0.25 * l), 1.3, true)
-		draw_arc(p, 4.6 * b, PI * 0.15, PI * 0.85, 6, Pal.g(0.12), 1.0, true)
+		Ciz.daire(self, p + Vector2(0, 1.0), 6.2 * b, Color(0, 0, 0, 0.55))
+		Ciz.daire(self, p, 5.6 * b, Pal.g(0.04))
+		Ciz.yay(self, p, 5.6 * b, 0.0, TAU, 16, Pal.g(0.2 + 0.25 * l), 1.3)
+		Ciz.yay(self, p, 4.6 * b, PI * 0.15, PI * 0.85, 6, Pal.g(0.12), 1.0)
 		if a.durum == 3:
 			# camı kırık: delik, iki tel açıkta, dibinde cam kırığı
-			draw_circle(p, 3.6 * b, Pal.g(0.0))
+			Ciz.daire(self, p, 3.6 * b, Pal.g(0.0))
 			draw_line(p + Vector2(-1.4, 2.4) * b, p + Vector2(-0.6, -2.0) * b, Pal.g(0.32), 1.0)
 			draw_line(p + Vector2(1.4, 2.4) * b, p + Vector2(1.9, -0.8) * b, Pal.g(0.32), 1.0)
 			var kir := PackedVector2Array([p + Vector2(-3.6, 1.2) * b, p + Vector2(-2.0, -1.2) * b, p + Vector2(-1.2, 0.8) * b, p + Vector2(0.6, -0.4) * b, p + Vector2(1.8, 1.6) * b, p + Vector2(3.6, 1.0) * b, p + Vector2(3.0, 3.0) * b, p + Vector2(-3.0, 3.0) * b])
@@ -241,11 +241,11 @@ func _ampullu_ciz() -> void:
 		if l > 0.05:
 			_hale_ciz(p, 30.0 * b, Pal.g(1.2, 0.07 * l))
 			_hale_ciz(p, 16.0 * b, Pal.g(1.5, 0.3 * l))
-			draw_circle(p, cam, Pal.g(0.35 + 0.6 * l))
-			draw_circle(p, cam * 0.62, Pal.g(0.5 + 0.55 * l))
+			Ciz.daire(self, p, cam, Pal.g(0.35 + 0.6 * l))
+			Ciz.daire(self, p, cam * 0.62, Pal.g(0.5 + 0.55 * l))
 			# akkor tel: küçük zikzak
 			var tel := PackedVector2Array([p + Vector2(-1.6, 0.9) * b, p + Vector2(-0.8, -0.7) * b, p + Vector2(0.0, 0.7) * b, p + Vector2(0.8, -0.7) * b, p + Vector2(1.6, 0.9) * b])
-			draw_polyline(tel, Pal.g(2.6 + 2.4 * l), 1.2, true)
+			Ciz.egri(self, tel, Pal.g(2.6 + 2.4 * l), 1.2)
 			# en parlak anda dört kollu ışıltı
 			var yildiz := clampf((l - 0.78) * 4.0, 0.0, 1.0)
 			if yildiz > 0.0:
@@ -254,18 +254,18 @@ func _ampullu_ciz() -> void:
 				draw_line(p - Vector2(0, u), p + Vector2(0, u), Pal.g(1.6, 0.45 * yildiz), 1.0, true)
 		else:
 			# sönük cam: gri, kararmış, bazılarında çatlak
-			draw_circle(p, cam, Pal.g(0.15))
-			draw_circle(p + Vector2(0.6, 0.8), cam * 0.7, Pal.g(0.1))
-			draw_polyline(PackedVector2Array([p + Vector2(-1.6, 0.9) * b, p + Vector2(-0.6, -0.4) * b, p + Vector2(0.4, 0.5) * b]), Pal.g(0.06), 0.9)
+			Ciz.daire(self, p, cam, Pal.g(0.15))
+			Ciz.daire(self, p + Vector2(0.6, 0.8), cam * 0.7, Pal.g(0.1))
+			Ciz.egri(self, PackedVector2Array([p + Vector2(-1.6, 0.9) * b, p + Vector2(-0.6, -0.4) * b, p + Vector2(0.4, 0.5) * b]), Pal.g(0.06), 0.9)
 			if a.durum == 1:
 				var c: float = a.catlak
 				var c1 := p + Vector2(cos(c), sin(c)) * cam * 0.9
 				var c2 := p + Vector2(cos(c + 2.4), sin(c + 2.4)) * cam * 0.8
-				draw_polyline(PackedVector2Array([c1, p + Vector2(0.4, -0.3), c2]), Pal.g(0.36, 0.9), 0.8, true)
+				Ciz.egri(self, PackedVector2Array([c1, p + Vector2(0.4, -0.3), c2]), Pal.g(0.36, 0.9), 0.8)
 				draw_line(p + Vector2(0.4, -0.3), p + Vector2(cos(c - 1.8), sin(c - 1.8)) * cam * 0.7, Pal.g(0.3, 0.8), 0.7, true)
 		# cam yansıması
-		draw_circle(p + Vector2(-1.4, -1.5) * b, 1.1 * b, Pal.g(0.55 + 1.2 * l, 0.9))
-		draw_arc(p, cam - 0.6, PI * 1.05, PI * 1.45, 5, Pal.g(0.5 + 0.8 * l, 0.6), 0.8, true)
+		Ciz.daire(self, p + Vector2(-1.4, -1.5) * b, 1.1 * b, Pal.g(0.55 + 1.2 * l, 0.9))
+		Ciz.yay(self, p, cam - 0.6, PI * 1.05, PI * 1.45, 5, Pal.g(0.5 + 0.8 * l, 0.6), 0.8)
 	for k in _kivilcim:
 		var kl: float = k.life * 2.5
 		draw_line(k.p, k.p - k.v * 0.03, Pal.g(2.2, clampf(kl, 0.0, 1.0)), 1.2, true)
@@ -289,7 +289,7 @@ func _ampullu_ciz() -> void:
 		# dökülmüş boya: harfin üstünde koyu benekler
 		for k in 5:
 			var bp := hp + Vector2(rng.randf_range(2, cw - 2), -rng.randf_range(3, font_size * 0.7))
-			draw_circle(bp, rng.randf_range(1.0, 2.6), Pal.g(0.06, 0.85))
+			Ciz.daire(self, bp, rng.randf_range(1.0, 2.6), Pal.g(0.06, 0.85))
 		draw_set_transform(Vector2.ZERO, eg)
 		x0 += cw
 	draw_set_transform(Vector2.ZERO, 0.0)

@@ -71,11 +71,11 @@ func _draw() -> void:
 		var top := Vector2(0, -h)
 		for p in _puffs:
 			var life: float = p["life"]
-			draw_circle(top + p["p"], p["r"] + (1.0 - life) * 16.0, Pal.g(0.5, 0.16 * sin(PI * life)), true, -1.0, false)
+			Ciz.daire(self, top + p["p"], p["r"] + (1.0 - life) * 16.0, Pal.g(0.5, 0.16 * sin(PI * life)))
 	if spark and _spark > 0.0:
 		var p := Vector2(-width * 0.5 + width * spark_point.x, -h + h * spark_point.y)
-		draw_circle(p, 3.0 + 6.0 * _spark, Pal.g(2.0, 0.25 * _spark), true, -1.0, true)
-		draw_circle(p, 1.5, Pal.g(3.0 * _spark), true, -1.0, true)
+		Ciz.daire(self, p, 3.0 + 6.0 * _spark, Pal.g(2.0, 0.25 * _spark))
+		Ciz.daire(self, p, 1.5, Pal.g(3.0 * _spark))
 		for i in 4:
 			var a := randf() * TAU
 			draw_line(p, p + Vector2.from_angle(a) * randf_range(4, 12) * _spark, Pal.g(2.5, _spark), 1.0, true)
@@ -94,30 +94,30 @@ func _draw_fallback(h: float) -> void:
 				var rr := r if (i / 3) % 2 == 0 else r * 0.82
 				pts.append(o + Vector2.from_angle(a) * rr)
 			draw_colored_polygon(pts, c.call(0.12))
-			draw_polyline(pts + PackedVector2Array([pts[0]]), c.call(0.3), 1.5, true)
-			draw_circle(o, r * 0.55, c.call(0.07), true, -1.0, true)
+			Ciz.egri(self, pts + PackedVector2Array([pts[0]]), c.call(0.3), 1.5)
+			Ciz.daire(self, o, r * 0.55, c.call(0.07))
 			for i in 5:
 				var a := _t * spin + TAU * i / 5.0
 				draw_line(o, o + Vector2.from_angle(a) * r * 0.75, c.call(0.2), 4.0, true)
-			draw_circle(o, r * 0.16, c.call(0.28), true, -1.0, true)
+			Ciz.daire(self, o, r * 0.16, c.call(0.28))
 		"kare/pota":
 			var body := PackedVector2Array([Vector2(-w * 0.5, -h * 0.75), Vector2(w * 0.5, -h * 0.75), Vector2(w * 0.38, -h * 0.05), Vector2(-w * 0.38, -h * 0.05)])
 			draw_colored_polygon(body, c.call(0.1))
-			draw_polyline(body + PackedVector2Array([body[0]]), c.call(0.32), 2.0, true)
+			Ciz.egri(self, body + PackedVector2Array([body[0]]), c.call(0.32), 2.0)
 			draw_rect(Rect2(-w * 0.52, -h * 0.8, w * 1.04, h * 0.07), c.call(0.2))
-			draw_arc(Vector2(0, -h * 0.78), w * 0.5, PI, TAU, 16, c.call(0.25), 3.0, true)
+			Ciz.yay(self, Vector2(0, -h * 0.78), w * 0.5, PI, TAU, 16, c.call(0.25), 3.0)
 			draw_line(Vector2(-w * 0.2, -h * 0.79), Vector2(w * 0.2, -h * 0.79), Pal.g(1.3, 0.8), 3.0, true)
 		"kare/zincir", "kare/halat":
 			var n := int(h / 10.0)
 			for i in n:
 				var y := -h + i * 10.0 + 5.0
 				if i % 2 == 0:
-					draw_arc(Vector2(0, y), 4.0, 0.0, TAU, 10, c.call(0.3), 1.5, true)
+					Ciz.yay(self, Vector2(0, y), 4.0, 0.0, TAU, 10, c.call(0.3), 1.5)
 				else:
 					draw_line(Vector2(0, y - 5), Vector2(0, y + 5), c.call(0.3), 2.0, true)
 		"kare/kanca":
 			draw_line(Vector2(0, -h), Vector2(0, -h * 0.4), c.call(0.3), 3.0, true)
-			draw_arc(Vector2(w * 0.18, -h * 0.25), w * 0.2, -PI * 0.1, PI * 1.05, 14, c.call(0.32), 4.0, true)
+			Ciz.yay(self, Vector2(w * 0.18, -h * 0.25), w * 0.2, -PI * 0.1, PI * 1.05, 14, c.call(0.32), 4.0)
 			draw_rect(Rect2(-w * 0.16, -h * 0.55, w * 0.32, h * 0.16), c.call(0.18))
 		"kare/baca":
 			draw_rect(Rect2(-w * 0.4, -h, w * 0.8, h), c.call(0.08))
@@ -128,7 +128,7 @@ func _draw_fallback(h: float) -> void:
 				draw_line(Vector2(-w * 0.4, y), Vector2(w * 0.4, y), c.call(0.12), 1.0)
 				y += 10.0
 				row += 1
-			draw_rect(Rect2(-w * 0.4, -h, w * 0.8, h), c.call(0.2), false, 1.5, true)
+			Ciz.cerceve(self, Rect2(-w * 0.4, -h, w * 0.8, h), c.call(0.2), 1.5)
 		"kare/su_deposu":
 			var tank := Rect2(-w * 0.45, -h, w * 0.9, h * 0.55)
 			draw_rect(tank, c.call(0.09))
@@ -148,15 +148,15 @@ func _draw_fallback(h: float) -> void:
 					var y := -h + 12.0 + i * h * 0.12
 					var hw := w * (0.5 - i * 0.08)
 					draw_line(Vector2(-hw, y), Vector2(hw, y), c.call(0.25), 2.0, true)
-				draw_circle(Vector2(0, -h), 2.5, Pal.g(1.6 * (0.6 + 0.4 * sin(_t * 2.0))), true, -1.0, true)
+				Ciz.daire(self, Vector2(0, -h), 2.5, Pal.g(1.6 * (0.6 + 0.4 * sin(_t * 2.0))))
 			else:
 				draw_line(Vector2(-w * 0.3, 0), Vector2(0, -h * 0.4), c.call(0.2), 1.5, true)
 				draw_line(Vector2(w * 0.3, 0), Vector2(0, -h * 0.4), c.call(0.2), 1.5, true)
-				draw_circle(Vector2(0, -h), 3.0, c.call(0.45), true, -1.0, true)
+				Ciz.daire(self, Vector2(0, -h), 3.0, c.call(0.45))
 		"kare/klima":
 			draw_rect(Rect2(-w * 0.5, -h, w, h), c.call(0.13))
-			draw_rect(Rect2(-w * 0.5, -h, w, h), c.call(0.3), false, 1.5, true)
-			draw_circle(Vector2(w * 0.15, -h * 0.5), h * 0.36, c.call(0.06), true, -1.0, true)
+			Ciz.cerceve(self, Rect2(-w * 0.5, -h, w, h), c.call(0.3), 1.5)
+			Ciz.daire(self, Vector2(w * 0.15, -h * 0.5), h * 0.36, c.call(0.06))
 			for i in 3:
 				var a := _t * 9.0 + TAU * i / 3.0
 				draw_line(Vector2(w * 0.15, -h * 0.5), Vector2(w * 0.15, -h * 0.5) + Vector2.from_angle(a) * h * 0.32, c.call(0.24), 3.0, true)
@@ -170,28 +170,28 @@ func _draw_fallback(h: float) -> void:
 			while x < w * 0.5:
 				if i % 2 == 0:
 					draw_rect(Rect2(x, -h, minf(18.0, w * 0.5 - x), h * 0.75), c.call(0.17))
-				draw_arc(Vector2(x + 9.0, -h * 0.25), 9.0, 0.0, PI, 8, c.call(0.2), 2.0, true)
+				Ciz.yay(self, Vector2(x + 9.0, -h * 0.25), 9.0, 0.0, PI, 8, c.call(0.2), 2.0)
 				x += 18.0
 				i += 1
 		"kare/kaya":
 			var pts := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(-w * 0.42, -h * 0.6), Vector2(-w * 0.1, -h), Vector2(w * 0.25, -h * 0.85), Vector2(w * 0.5, -h * 0.3), Vector2(w * 0.48, 0)])
 			draw_colored_polygon(pts, c.call(0.07))
-			draw_polyline(PackedVector2Array([pts[1], pts[2], pts[3], pts[4]]), c.call(0.26), 2.0, true)
+			Ciz.egri(self, PackedVector2Array([pts[1], pts[2], pts[3], pts[4]]), c.call(0.26), 2.0)
 		"kare/baba":
 			draw_rect(Rect2(-w * 0.32, -h * 0.8, w * 0.64, h * 0.8), c.call(0.12))
 			draw_rect(Rect2(-w * 0.5, -h, w, h * 0.22), c.call(0.16))
 			draw_line(Vector2(-w * 0.5, -h), Vector2(w * 0.5, -h), c.call(0.42), 1.5, true)
 		"kare/can_simidi":
 			var o := Vector2(0, -h * 0.5)
-			draw_arc(o, w * 0.36, 0.0, TAU, 24, c.call(0.5), w * 0.2, true)
+			Ciz.yay(self, o, w * 0.36, 0.0, TAU, 24, c.call(0.5), w * 0.2)
 			for i in 4:
 				var a := PI * 0.25 + i * PI * 0.5
-				draw_arc(o, w * 0.36, a - 0.22, a + 0.22, 5, c.call(0.15), w * 0.21, true)
+				Ciz.yay(self, o, w * 0.36, a - 0.22, a + 0.22, 5, c.call(0.15), w * 0.21)
 		"kare/kalip":
 			draw_rect(Rect2(-w * 0.5, -h, w, h), c.call(0.1))
 			draw_rect(Rect2(-w * 0.42, -h * 0.92, w * 0.84, h * 0.22), Pal.g(0.05))
 			draw_rect(Rect2(-w * 0.38, -h * 0.9, w * 0.76, h * 0.08), Pal.g(1.1, 0.55))
-			draw_rect(Rect2(-w * 0.5, -h, w, h), c.call(0.3), false, 2.0, true)
+			Ciz.cerceve(self, Rect2(-w * 0.5, -h, w, h), c.call(0.3), 2.0)
 		"kare/fener_kule":
 			var pts := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(-w * 0.32, -h), Vector2(w * 0.32, -h), Vector2(w * 0.5, 0)])
 			draw_colored_polygon(pts, c.call(0.06))

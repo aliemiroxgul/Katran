@@ -90,12 +90,12 @@ func _draw() -> void:
 		var kay := PackedVector2Array()
 		for q in ust:
 			kay.append(q + Vector2(0, 6 + k * 7))
-		draw_polyline(kay, Pal.g(0.25, 0.12 - k * 0.03), 6.0, true)
-	draw_polyline(ust, Pal.g(1.1), 1.6, true)
+		Ciz.egri(self, kay, Pal.g(0.25, 0.12 - k * 0.03), 6.0)
+	Ciz.egri(self, ust, Pal.g(1.1), 1.6)
 	# köpük
 	for i in 16:
 		var u := fposmod(float(i) * 0.137 + _t * 0.05 * (1 + i % 3), 1.0)
 		var q := ust[int(u * n)]
-		draw_circle(q + Vector2(0, 2), 1.5 + float(i % 3), Pal.g(0.8, 0.35), true, -1.0, true)
+		Ciz.daire(self, q + Vector2(0, 2), 1.5 + float(i % 3), Pal.g(0.8, 0.35))
 	for s in _sicrama:
-		draw_circle(to_local(s["p"]), 2.5, Pal.g(0.9, s["l"]), true, -1.0, true)
+		Ciz.daire(self, to_local(s["p"]), 2.5, Pal.g(0.9, s["l"]))
