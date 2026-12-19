@@ -422,6 +422,7 @@ lamp_paths = Array[NodePath]([NodePath("../Lighthouse"), NodePath("../Harbor"), 
 power_on = false
 finish_level = true
 finish_delay = 5.2
+next_scene = "res://scenes/level_06.tscn"
 cascade = 0.45
 
 [node name="Lighthouse" type="Node2D" parent="World"]

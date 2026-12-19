@@ -12,6 +12,8 @@ class_name Lever
 ## Son şalter: çekilince lambalar sırayla söner, sonra bölüm (oyun) biter.
 @export var finish_level := false
 @export var finish_delay := 2.4
+## Son şalterden sonra bu sahneye geçilir (boşsa bölüm sonu kartı). Önünde ara sahne varsa o oynar.
+@export_file("*.tscn") var next_scene := ""
 ## Sırayla sönme aralığı (sn). 0 ise hepsi birden.
 @export var cascade := 0.0
 
@@ -83,7 +85,10 @@ func _switch_lamps() -> void:
 	if finish_level and is_instance_valid(p):
 		await get_tree().create_timer(finish_delay, false).timeout
 		if is_instance_valid(p):
-			p.finish()
+			if next_scene != "" and ResourceLoader.exists(next_scene):
+				Oyun.git(next_scene, 1.4)
+			else:
+				p.finish()
 
 func _draw() -> void:
 	if _parla > 0.0:
