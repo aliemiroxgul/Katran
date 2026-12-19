@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		_aci += delta * 5.0
 	if _pl and _sel and _hazir <= 0.0 and not _pl.kilitli:
 		var d := _pl.global_position - global_position
-		if absf(d.x) < 40.0 and absf(d.y) < 30.0 and Input.is_action_just_pressed("interact"):
+		if absf(d.x) < 40.0 and absf(d.y) < 30.0 and Oyun.tus("interact"):
 			_sel.dur(sure)
 			_hazir = sure + bekleme
 			Ses.cal("salter", global_position, 2.0)

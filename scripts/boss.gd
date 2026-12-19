@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	_ak_sars = move_toward(_ak_sars, 0.0, delta * 3.0)
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player")
-	if _bitti < 0.0 and _player and Input.is_action_just_pressed("firlat"):
+	if _bitti < 0.0 and _player and Oyun.tus("firlat"):
 		_firlat()
 	_mermi_guncelle(delta)
 	_yedek(delta)

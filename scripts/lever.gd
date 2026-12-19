@@ -56,7 +56,7 @@ func _process(_delta: float) -> void:
 		k["p"] = k["p"] + k["v"] * _delta
 		k["l"] = k["l"] - _delta
 	_kiv = _kiv.filter(func(k): return k["l"] > 0.0)
-	if _player and not pulled and Input.is_action_just_pressed("interact") and _player.form == Creature.Form.SOLID:
+	if _player and not pulled and Oyun.tus("interact") and _player.form == Creature.Form.SOLID:
 		pulled = true
 		_player.facing = signf(global_position.x - _player.global_position.x) if absf(global_position.x - _player.global_position.x) > 2.0 else _player.facing
 		_player.play_pull()

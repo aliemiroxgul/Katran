@@ -102,9 +102,9 @@ func _process(delta: float) -> void:
 	if _done_t >= 0.0:
 		_done_t += delta
 		if next_title == "" and _done_t > 1.0:
-			if Input.is_action_just_pressed("restart"):
+			if Oyun.tus("restart"):
 				Oyun.git(get_tree().current_scene.scene_file_path, 0.6)
-			elif Input.is_action_just_pressed("ui_accept"):
+			elif Oyun.tus("ui_accept"):
 				Oyun.git(Oyun.MENU, 0.8)
 	queue_redraw()
 

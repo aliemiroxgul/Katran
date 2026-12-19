@@ -252,7 +252,7 @@ func _physics_process(delta: float) -> void:
 	if ascending:
 		_ascend_step(delta)
 		return
-	if Input.is_action_just_pressed("restart") and not finished and not kilitli:
+	if Oyun.tus("restart") and not finished and not kilitli:
 		respawn()
 	if in_pipe:
 		in_light = false
@@ -292,7 +292,7 @@ func _physics_process(delta: float) -> void:
 		_coyote -= delta
 		velocity.y = minf(velocity.y + gravity * delta, 1100.0)
 	_jump_buf -= delta
-	if Input.is_action_just_pressed("jump") and not finished and not kilitli:
+	if Oyun.tus("jump") and not finished and not kilitli:
 		_jump_buf = 0.12
 	if form == Form.SOLID and _jump_buf > 0.0 and _coyote > 0.0 and not finished and not kilitli and not (Pal.ters and heat > 0.8) and _don_t <= 0.0:
 		velocity.y = jump_velocity * lerpf(1.0, 0.8, heat)

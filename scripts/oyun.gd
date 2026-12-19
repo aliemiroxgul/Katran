@@ -452,7 +452,16 @@ func _oyun_yazilari(gorunsun: bool) -> void:
 	for g in ["hud", "ipucu_yazisi"]:
 		get_tree().set_group(g, "visible", gorunsun)
 
+static var _devam_ms := -1000
+
+## Oyun içi "tuşa yeni basıldı" denetimi. Duraklatma menüsü az önce bir tuşla kapandıysa
+## o basış oyuna sayılmaz (Godot, tuşun basıldığı kareyi bırakılsa da "yeni basıldı" sayar).
+static func tus(eylem: StringName) -> bool:
+	return Input.is_action_just_pressed(eylem) and Time.get_ticks_msec() - _devam_ms > 120
+
 func _kapat_duraklat() -> void:
+	# menüyü kapatan tuş (Boşluk/E/Enter) oyuna sızmasın: Katran zıplamasın, kol çekilmesin
+	_devam_ms = Time.get_ticks_msec()
 	_kart.gizle()
 	_oyun_yazilari(true)
 	_duraklat.visible = false

@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	_son_yer = _pl.global_position
 	_goster_t += delta
 	# direk söndürme
-	if hatta and not _cozuldu and Input.is_action_just_pressed("interact") and not _pl.kilitli:
+	if hatta and not _cozuldu and Oyun.tus("interact") and not _pl.kilitli:
 		for i in direkler.size():
 			if absf(lp.x - direkler[i]) < 34.0 and not _sonen[i]:
 				_bas(i)
