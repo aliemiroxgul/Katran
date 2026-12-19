@@ -1,0 +1,39 @@
+# Hikâye: renkler ve makine
+
+## Öykü
+1. **Renkli dünya.** Şehir renkliydi; ışık ılıktı, Katran'ı yakmazdı.
+2. **Ak.** Şehrin ucundaki beyaz fenerde Katran'ın renk zıttı Ak yaşar (porselen beyazı gövde, siyah gözler, alet kemeri).
+   Renklerden nefret eder ve fenerin tepesine renk söndürme makinesini kurar.
+3. **Şalter.** Ak şalteri indirir. Renkler fenerden yayılan bir dalgayla silinir (`shaders/renk_sil.gdshader`),
+   şehir oyunun gri dünyasına döner. Renk gidince ışık bembeyaz kesilir ve Katran'ı eritmeye başlar.
+4. **Damlalar.** Suya sinen renk kurtulmuştur: gri dünyadaki tek renkli şey **renk damlalarıdır**.
+   Katran yol boyu damla toplayıp fenere gider (Bölüm 1–5).
+5. **Final.** Fenerin tepesinde Ak ve makine. Katran damlaları makinenin üç cam deposuna fırlatır; depolar patlar,
+   hapsolan renkler şehre geri döner. Ak bir çiçeği, kabul ettiği ilk rengi alır.
+
+Önsöz "Yansıma" (Ak'la oynanan bölüm) menüde ayrı bölüm olarak durur; Yeni Oyun hikâyeyi Bölüm 1'den, giriş ara sahnesiyle başlatır.
+
+## Ara sahneler (`scripts/hikaye.gd`, `scripts/ara_sahne.gd`)
+- Çizgi roman sayfaları: paneller sırayla belirir, anlatı kutusu daktilo gibi akar, Ak konuşma balonuyla konuşur
+  (Katran'ın ağzı yok, konuşmaz). Boşluk/Enter/tık sıradaki, Esc ara sahneyi geçer.
+- Bir bölüme önceki bölümden ya da Yeni Oyun'dan girilirken önündeki ara sahne oynar (`Hikaye.ONCE`).
+  Aynı bölümü yeniden başlatmak, menüden Devam / Bölümler girişi oynatmaz.
+- Sahneler: `giris` (Bölüm 1 önü, 3 sayfa), `metro`, `dokum`, `firtina`, `fener` (bölüm araları), `boss` (final önü), `son`.
+- Panel sanatı `sanat/hikaye/panel/*.jpg`. İstemler `sanat/hikaye/<panel>/istem.txt`, ortak stil `STIL.txt`.
+  Karakter sheet'leri: `sheet_katran` (Codex gpt-6.3-astra), `sheet_ak` (AGY gemini-4-neon-high);
+  bütün paneller bu iki sheet'i referans alır. Üretim: `kuyruk.sh agy|codex <panel>...`, oyuna alma: `python -I panele_al.py`.
+- Hata ayıklama: `godot --path . res://scenes/ara_sahne.tscn -- --ara=giris --shot=D:/x.png --shot_at=20`.
+
+## Renk damlaları (`scripts/renk_damlasi.gd`)
+- Bölüm 1–5'te her kontrol noktasının biraz ilerisinde bir damla (toplam 35). Açılışta zemine oturur.
+- Toplanan damla kayda yazılır (`ayar.cfg [damla]`), Yeni Oyun sıfırlar. Sağ üstte sayaç (`Oyun.cephane`).
+
+## Final (`scenes/level_06.tscn`, `scripts/boss.gd`)
+- Bölüm 5'in son şalteri artık finale geçer (`lever.gd next_scene`).
+- **F** (ya da J / sol tık): elindeki damlayı en yakın sağlam depoya yay çizerek fırlatır. Yalnız katıyken.
+- Her depo 3 damlada kırılır. Kırılan her depoda mercek ışını hızlanır, tavan lambaları daha sık çakar
+  (uyarıyla kekeler: platform altına sin).
+- Damla biterse odanın köşelerinde yedek damla belirir; final hiç kilitlenmez.
+- Üç depo kırılınca makine patlar, ekranı renk dalgası kaplar, `son` ara sahnesi oynar, sonra ana menü.
+- Makine sanatı: `sanat/codex_makine` (Codex), `sanat/kare/makine_govde`, `depo`, `depo_catlak`, `depo_kirik`.
+- Testler (yerel `_inceleme/`): `test_boss.gd`, `test_hikaye.gd`, `test_damla.gd`.

@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/sewer_life.gd" id="sewerlife"]
 [ext_resource type="Script" path="res://scripts/steam_vent.gd" id="steam"]
 [ext_resource type="Script" path="res://scripts/birikinti.gd" id="birikinti"]
+[ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 3
@@ -593,6 +594,31 @@ position = Vector2(4620, 200)
 art = "kare/boru"
 width = 140.0
 shade = 0.6
+
+[node name="RenkDamla1" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(230, -10)
+renk_no = 0
+
+[node name="RenkDamla2" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(910, 470)
+renk_no = 1
+
+[node name="RenkDamla3" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(1930, 470)
+renk_no = 2
+
+[node name="RenkDamla4" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(2550, 470)
+renk_no = 3
+
+[node name="RenkDamla5" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(3800, 470)
+renk_no = 4
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

@@ -172,3 +172,6 @@ Diğer değişiklikler:
 - **Gaz:** Tek bir yumuşak bulut yerine 16 yumuşak öbekten oluşan duman. Yükselirken öbekler aşağıdan yukarı dalga gibi kabarır, üstteki tümsekler belirginleşir ve uzar. Arkasında duman kuyrukları kalır. Işıkta kenarları aydınlanır. Yoğunlaşmaya yakın küçülür ve damlalar düşürür.
 - **Yazılar:** Tabelalar, HUD, menü ve duraklatma yazıları daha parlak. Tabelaların arkasında yumuşak koyu bir zemin ve kalın siyah bir kontur var. HUD yazılarında çift kontur var.
 - `bolum_ac` aracı (geliştirme sırasında kullanıldı): bir x noktasından sonraki her şeyi sağa kaydırır; kamera sınırını, arka planları, sisi, yağmuru ve denizi genişletir.
+
+## Hikâye, ara sahneler ve final
+Çizgi roman ara sahneleri, renk damlaları ve renk makinesi finali: `HIKAYE.md`.

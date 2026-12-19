@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/martilar.gd" id="martilar"]
 [ext_resource type="Script" path="res://scripts/door.gd" id="door"]
 [ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
+[ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 3
@@ -800,6 +801,56 @@ text = "Çözücüde eri, duvarın altından sız"
 [node name="Cp5d" type="Area2D" parent="World"]
 script = ExtResource("zone")
 position = Vector2(2470, 0)
+
+[node name="RenkDamla1" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(400, -10)
+renk_no = 0
+
+[node name="RenkDamla2" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(1210, -10)
+renk_no = 1
+
+[node name="RenkDamla3" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(2620, -10)
+renk_no = 2
+
+[node name="RenkDamla4" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(3170, -10)
+renk_no = 3
+
+[node name="RenkDamla5" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(4270, -10)
+renk_no = 4
+
+[node name="RenkDamla6" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(4480, -10)
+renk_no = 5
+
+[node name="RenkDamla7" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(5150, -10)
+renk_no = 0
+
+[node name="RenkDamla8" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(5570, -530)
+renk_no = 1
+
+[node name="RenkDamla9" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(5600, -270)
+renk_no = 2
+
+[node name="RenkDamla10" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(5470, -710)
+renk_no = 3
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

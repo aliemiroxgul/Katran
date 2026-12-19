@@ -19,6 +19,7 @@
 
 [ext_resource type="Script" path="res://scripts/gozcu.gd" id="gozcu"]
 [ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
+[ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -669,6 +670,41 @@ text = "Bant ileri taşır, pres eritir"
 script = ExtResource("sign")
 position = Vector2(4400, -250)
 text = "Ocakla yüksel"
+
+[node name="RenkDamla1" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(230, -10)
+renk_no = 0
+
+[node name="RenkDamla2" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(890, -10)
+renk_no = 1
+
+[node name="RenkDamla3" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(1790, -10)
+renk_no = 2
+
+[node name="RenkDamla4" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(2400, -390)
+renk_no = 3
+
+[node name="RenkDamla5" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(3090, -390)
+renk_no = 4
+
+[node name="RenkDamla6" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(3550, -10)
+renk_no = 5
+
+[node name="RenkDamla7" type="Area2D" parent="World"]
+script = ExtResource("renk_damla")
+position = Vector2(4940, -390)
+renk_no = 0
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")

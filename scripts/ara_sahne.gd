@@ -293,8 +293,8 @@ func _resimsiz_ciz(ust: Control, v: Dictionary, t: float) -> void:
 	ust.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.03, 0.035))
 	if v.get("renk", false):
 		# damla simgesi: oyundaki renk damlası
-		var c := Vector2(sz.x * 0.1, sz.y * 0.5)
-		RenkDamlasi.ciz_damla(ust, c, 26.0, t, 1.0)
+		var c := Vector2(sz.x - 70.0, sz.y * 0.5)
+		RenkDamlasi.ciz_damla(ust, c, 20.0, t, 1.0)
 	elif v.has("img"):
 		ust.draw_string(Pal.font(400), Vector2(0, sz.y * 0.5), "[%s]" % v["img"], HORIZONTAL_ALIGNMENT_CENTER, sz.x, 16, Color(1, 1, 1, 0.25))
 

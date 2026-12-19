@@ -89,10 +89,10 @@ func _draw() -> void:
 		for k in 3:
 			var v := clampf(u * 1.3 - k * 0.15, 0.0, 1.0)
 			draw_arc(Vector2.ZERO, 6.0 + v * 60.0, 0.0, TAU, 40, Color(renk(renk_no + k), (1.0 - v) * 0.9), 2.5, true)
-		ciz_damla(self, Vector2(0, -u * 40.0), 10.0 * (1.0 - u), _t, 1.0 - u, renk_no)
+		ciz_damla(self, Vector2(0, -u * 40.0), 10.0 * (1.0 - u), _t, 1.0 - u)
 		return
 	var y := sin(_t * 2.4) * 4.0
-	ciz_damla(self, Vector2(0, y), 10.0, _t, 1.0, renk_no)
+	ciz_damla(self, Vector2(0, y), 10.0, _t + renk_no * 0.7, 1.0)   # ara sahnelerdeki gibi gökkuşağı
 
 ## Damla çizer: dışta yumuşak hale, içte dönen renk, üstte parlama. Ara sahne de kullanır.
 ## no < 0: bütün renkler içinde döner (gökkuşağı damlası).
@@ -105,7 +105,7 @@ static func ciz_damla(ci: CanvasItem, c: Vector2, r: float, t: float, a: float, 
 	var col := ana.lerp(sonraki, kar * (1.0 if no < 0 else 0.35))
 	# hale
 	for k in 4:
-		ci.draw_circle(c, r * (1.6 + k * 0.9), Color(col, 0.06 * a), true, -1.0, true)
+		ci.draw_circle(c, r * (1.4 + k * 0.6), Color(col, 0.035 * a), true, -1.0, true)
 	# damla şekli: altta yuvarlak, üstte sivri
 	var pts := PackedVector2Array()
 	for i in 28:

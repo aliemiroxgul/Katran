@@ -36,6 +36,7 @@ var _liq_a := 0.0
 var _shot_at := 2.0
 var _kontrol_a := 1.0
 var _damla_eski := -1
+var _boss := false   # finalde F ipucu ve damla sayacı hep görünür
 var _damla_nabiz := 0.0
 
 func _ready() -> void:
@@ -61,6 +62,7 @@ func _process(delta: float) -> void:
 			get_viewport().get_texture().get_image().save_png(a.substr(7))
 			get_tree().quit()
 	if _player == null:
+		_boss = get_tree().get_first_node_in_group("boss") != null
 		_player = get_tree().get_first_node_in_group("player")
 		if _player:
 			_player.finished_level.connect(func(): _done_t = 0.0)
@@ -100,7 +102,10 @@ func _draw() -> void:
 		if not Pal.ters:
 			_draw_damla(f_orta)
 	if _kontrol_a > 0.01 and not sus:
-		_yazi(f_ince, Vector2(36, sz.y - 30), "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön", 17, Pal.g(1.0, _kontrol_a))
+		var kontrol := "A D  yürü      Boşluk  zıpla      E  kullan      R  son noktaya dön"
+		if _boss:
+			kontrol += "      F  damla fırlat"
+		_yazi(f_ince, Vector2(36, sz.y - 30), kontrol, 17, Pal.g(1.0, _kontrol_a))
 
 	# uyarı şeridi
 	if _uyari != "" and _uyari_t < _uyari_sure:
@@ -190,7 +195,7 @@ func _draw_damla(f: Font) -> void:
 			_damla_nabiz = 1.0
 		_damla_eski = n
 	_damla_nabiz = move_toward(_damla_nabiz, 0.0, get_process_delta_time() * 1.8)
-	if n <= 0 and _damla_nabiz <= 0.0:
+	if n <= 0 and _damla_nabiz <= 0.0 and not _boss:
 		return
 	var sz := size
 	var c := Vector2(sz.x - 92, 40)

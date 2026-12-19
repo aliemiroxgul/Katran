@@ -36,13 +36,13 @@ const SAHNELER := {
 			{"r": [0.0, 0.0, 1.0, 0.56], "img": "g1_renkli_sehir", "sure": 4.5, "hiza": [0.5, 0.18],
 				"yazi": "Bir zamanlar her şey renkliydi."},
 			{"r": [0.0, 0.58, 0.54, 0.42], "img": "g2_katran_mutlu", "sure": 4.5, "hiza": [0.5, 0.75],
-				"yazi": "Katran gölgelerde yaşardı. Işık o zamanlar ılıktı, kimseyi yakmazdı."},
+				"yazi": "Katran gölgelerde yaşardı. Işık o zamanlar ılıktı, kimseyi yakmazdı.", "yazi_alt": true},
 			{"r": [0.56, 0.58, 0.44, 0.42], "img": "g3_ak_lab", "sure": 5.0,
 				"yazi": "Şehrin ucundaki beyaz fenerde ise Ak yaşardı.\nRenklere hiç tahammülü yoktu."},
 		]},
 		{"paneller": [
 			{"r": [0.0, 0.0, 0.38, 1.0], "img": "g4_salter", "sure": 3.6, "ses": "salter",
-				"konus": ["Ak", "Bu kadar renk\nfazla.", [0.5, 0.14], [0.62, 0.42]]},
+				"konus": ["Ak", "Bu kadar renk\nfazla.", [0.66, 0.1], [0.36, 0.2]]},
 			{"r": [0.40, 0.0, 0.60, 1.0], "img": "g1_renkli_sehir", "sure": 7.0, "ses": "yansima",
 				"efekt": "renk_sil", "odak": [0.37, 0.17], "hiza": [0.38, 0.5], "yanki": "ŞAK!",
 				"yazi": "Ak şalteri indirdi. Ve renkler söndü.", "yazi_alt": true},
@@ -53,7 +53,7 @@ const SAHNELER := {
 			{"r": [0.51, 0.0, 0.49, 0.5], "img": "g7_damla", "sure": 4.5, "ses": "damla",
 				"yazi": "Ama suya sinen renk sönmemişti."},
 			{"r": [0.0, 0.52, 1.0, 0.48], "img": "g8_yola_cik", "sure": 5.5,
-				"yazi": "Makine fenerin tepesindeydi. Katran yol boyu renk damlalarını toplayıp\noraya gidecek, makineyi kendi renkleriyle boğacaktı."},
+				"yazi": "Makine fenerin tepesindeydi.\nKatran yol boyu renk damlası toplayıp oraya gidecekti."},
 		]},
 	],
 	"metro": [{"paneller": [
@@ -73,15 +73,15 @@ const SAHNELER := {
 			"yazi": "Sonunda fener. Ak, tepedeki camın ardından onu izliyordu."},
 	]}],
 	"boss": [{"paneller": [
-		{"r": [0.0, 0.0, 1.0, 0.72], "img": "b1_boss", "sure": 5.0,
-			"konus": ["Ak", "Renkleri geri mi istiyorsun?\nGel de al!", [0.3, 0.14], [0.42, 0.34]]},
+		{"r": [0.0, 0.0, 1.0, 0.72], "img": "b1_boss", "sure": 5.0, "hiza": [0.5, 0.2],
+			"konus": ["Ak", "Renkleri geri mi istiyorsun?\nGel de al!", [0.28, 0.2], [0.53, 0.15]]},
 		{"r": [0.18, 0.75, 0.64, 0.25], "renk": true, "sure": 5.0,
 			"yazi": "Topladığın damlaları makinenin cam depolarına fırlat.\nF  fırlat   ·   ışık seni eritir, gölgede kal"},
 	]}],
 	"son": [
 		{"paneller": [
 			{"r": [0.04, 0.03, 0.92, 0.94], "img": "b2_patlama", "sure": 5.0, "ses": "catirti", "yanki": "ÇATIRT!",
-				"yazi": "Depolar çatladı. Hapsolan bütün renkler fenerden taştı."},
+				"yazi": "Depolar patladı. Hapsolan bütün renkler fenerden taştı."},
 		]},
 		{"paneller": [
 			{"r": [0.04, 0.03, 0.92, 0.94], "img": "s2_renkler_dondu", "sure": 7.0,
