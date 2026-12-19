@@ -436,7 +436,10 @@ func _sigar(boy: Vector2, maske: int, poz: Vector2) -> bool:
 	q.shape = r
 	q.transform = Transform2D(0.0, poz + Vector2(0, -boy.y * 0.5 - 1.0))
 	q.collision_mask = maske
-	q.exclude = [get_rid()]
+	var ex: Array[RID] = [get_rid()]
+	for b in get_collision_exceptions():   # içinden geçilen gövdeler (peron yolcuları) yer kaplamaz
+		ex.append(b.get_rid())
+	q.exclude = ex
 	return get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 ## Dönüşümden önce: büyüyen gövde duvara/tavana gömülmesin, en yakın boş yere kaydır.
