@@ -6,7 +6,7 @@ class_name Ses
 ##
 ## Dosya düzeni (yeni bölüm eklerken kod değişmez, dosya adı yeter):
 ##   ses/efekt/<ad>_<n>.ogg     aynı adın varyantları; cal("<ad>") birini seçer
-##   ses/muzik/<sahne>.ogg      sahne dosyası adıyla aynı (level_03.tscn -> level_03.ogg); yoksa son çalan sürer
+##   ses/muzik/<sahne>.mp3      sahne dosyası adıyla aynı (level_03.tscn -> level_03.mp3; .ogg da olur); yoksa son çalan sürer
 ##   ses/ortam/<sahne>_*.ogg    o sahnede döngüde çalan ortam sesleri
 ##   ses/dongu/<ad>.ogg         nesnelere bağlanan konumlu döngüler (trafo, buhar, cozucu, ...)
 
@@ -126,11 +126,21 @@ static func _liste(klasor: String) -> PackedStringArray:
 			r.append(f)
 	return r
 
+## müzik dosyası: önce .mp3, yoksa .ogg; ikisi de yoksa ""
+static func _muzik_yolu(ad: String) -> String:
+	for uz in ["mp3", "ogg"]:
+		var yol := "res://ses/muzik/%s.%s" % [ad, uz]
+		if ResourceLoader.exists(yol):
+			return yol
+	return ""
+
 static func _dongu_akisi(yol: String) -> AudioStream:
-	if not ResourceLoader.exists(yol):
+	if yol == "" or not ResourceLoader.exists(yol):
 		return null
 	var s: AudioStream = load(yol)
-	if s is AudioStreamOggVorbis:
+	if s is AudioStreamMP3:
+		(s as AudioStreamMP3).loop = true
+	elif s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = true
 	elif s is AudioStreamWAV:
 		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -188,11 +198,11 @@ func _bos(h: Array):
 var _muzik_tw := {}   # oynatıcı -> çalışan ses geçişi
 
 func _muzik_gec(ad: String, gecis: float) -> void:
-	if not ResourceLoader.exists("res://ses/muzik/%s.ogg" % ad):
+	if _muzik_yolu(ad) == "":
 		ad = ODUNC.get(ad, ad)
 	if ad == _muzik_ad:
 		return
-	var akis: AudioStream = _dongu_akisi("res://ses/muzik/%s.ogg" % ad) if ad != "" else null
+	var akis: AudioStream = _dongu_akisi(_muzik_yolu(ad)) if ad != "" else null
 	if ad != "" and akis == null:
 		return   # bu sahneye müzik yok: çalan sürsün
 	_muzik_ad = ad
@@ -282,7 +292,7 @@ func _kovalamaca(delta: float) -> void:
 		_alarm_t = ALARM_SON
 	else:
 		_alarm_t -= delta
-	var sahne_ad: String = _sahne_muzik if ResourceLoader.exists("res://ses/muzik/%s.ogg" % _sahne_muzik) else ODUNC.get(_sahne_muzik, _sahne_muzik)
+	var sahne_ad: String = _sahne_muzik if _muzik_yolu(_sahne_muzik) != "" else ODUNC.get(_sahne_muzik, _sahne_muzik)
 	if _muzik_ad != sahne_ad and _muzik_ad != CATISMA:
 		return   # başka bir müzik (ara sahne vb.) çalıyor: karışma
 	var istek := CATISMA if _alarm_t > 0.0 else sahne_ad

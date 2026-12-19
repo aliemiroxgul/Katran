@@ -113,7 +113,7 @@ Sıra: Bölüm 1 → 2 → 3 → 4 → 5 (her çıkış `next_scene` ile bir son
 
 ## Ses (`scripts/ses.gd`, autoload `SesSistemi`)
 Kod değişmeden yeni bölümde çalışır, dosya adı yeter:
-- `ses/muzik/<sahne>.ogg`: sahne dosyasıyla aynı ad (`level_05.tscn` -> `level_05.ogg`). Yoksa önceki müzik sürer.
+- `ses/muzik/<sahne>.mp3` (ya da `.ogg`): sahne dosyasıyla aynı ad (`level_05.tscn` -> `level_05.mp3`). Yoksa önceki müzik sürer. Müzikler `sanat/araclar/beste_korku.py` ile gerçek orkestra örneklerinden (VSCO 2 CE, CC0) üretilir; örnekler repoda yok, `python sanat/araclar/orneklem_indir.py` indirir (~21 MB).
 - `ses/ortam/<sahne>_*.ogg`: o sahnede döngüde çalan ortam sesleri (yağmur, makine...).
   Adında `yagmur` geçen varsa şimşekten sonra gök gürler.
 - Konumlu döngüler kendiliğinden bağlanır: yanan lamba vızıltısı, `fixture 5` ocak, `art` içinde `trafo` olan Decor,
