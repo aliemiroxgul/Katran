@@ -39,6 +39,8 @@ func _physics_process(delta: float) -> void:
 			elif not _ipucu:
 				_ipucu = true
 				Hud.uyar("Kilitli · anahtar kalıbında dökül", 2.4)
+		elif absf(d.x) > 200.0:
+			_ipucu = false   # uzaklaşınca ipucu yeniden gösterilebilir
 	if Rect2(global_position - Vector2(60, 60), Vector2(120, 120)).intersects(Pal.view_rect(self)):
 		queue_redraw()
 

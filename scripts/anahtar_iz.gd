@@ -50,6 +50,7 @@ func _physics_process(delta: float) -> void:
 	if sure <= 0.0 or _pl.form != Creature.Form.SOLID or sicradi:
 		_dagil = 0.0
 		Ses.cal("damla", _pl.global_position, -4.0)
+		Hud.uyar("ANAHTAR SOĞUDU · kalıba geri dön", 2.2)
 	queue_redraw()
 
 func _draw() -> void:
