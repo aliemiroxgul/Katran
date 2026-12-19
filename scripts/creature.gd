@@ -98,7 +98,8 @@ var _has_art := false
 ## onlar, yoksa ilk set (yurume, ziplama, surunme) kullanılır. Ölçekler kafa boyu eşit olsun diye ayarlı.
 const ART_SCALE := {"yurume": 0.188, "ziplama": 0.188, "erime": 0.171, "surunme": 0.25,
 	"bekleme": 0.207, "yurumeb": 0.207, "ziplamab": 0.212, "inis": 0.2, "surunmeb": 0.262,
-	"damla": 0.2, "cekme": 0.131, "irkilme": 0.127, "gaz": 0.19}
+	"damla": 0.2, "cekme": 0.131, "irkilme": 0.127, "gaz": 0.19,
+	"firlat": 0.146, "firlaty": 0.146}
 var _v2 := false          # yeni animasyon seti yüklü mü
 var _fall_v := 0.0        # son havadaki düşüş hızı (iniş sertliği için)
 var _air_t := 0.0
@@ -164,6 +165,7 @@ func _ready() -> void:
 	_fx.z_index = -1
 	add_child(_fx)
 	_fx.draw.connect(_draw_fx)
+	add_child(BoyaAtici.new())   # boya (renk damlası) fırlatma: her bölümde
 	for a in OS.get_cmdline_user_args():
 		if a == "--demo":
 			_demo = true
@@ -650,6 +652,15 @@ func _on_land() -> void:
 func play_pull() -> void:
 	if _v2:
 		_play(["cekme_0", "cekme_1", "cekme_2", "cekme_2", "cekme_3", "cekme_3"], 9.0)
+
+## Boya fırlatma animasyonu (boya.gd, boss.gd). Damlanın elden çıkacağı ana kadar geçen süreyi döndürür.
+func play_throw(yukari: bool) -> float:
+	var aile := "firlaty" if yukari and Pal.tex("kare/firlaty_0") else "firlat"
+	if Pal.tex("kare/%s_0" % aile):
+		_play([aile + "_0", aile + "_1", aile + "_2", aile + "_2", aile + "_3", aile + "_3"] as Array[String], BoyaAtici.KARE_FPS)
+		return 2.0 / BoyaAtici.KARE_FPS
+	play_pull()
+	return 0.15
 
 func _play(frames: Array[String], fps: float) -> void:
 	_seq = frames

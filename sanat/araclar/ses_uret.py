@@ -7,7 +7,7 @@ Böylece Godot'da loop açıkken dikiş duyulmaz.
     python sanat/araclar/ses_uret.py            # hepsini üret
     python sanat/araclar/ses_uret.py menu       # tek parça
 
-Çıktı: ses/muzik/*.ogg  (ffmpeg + libvorbis gerekir)
+Çıktı: ses/muzik/*.mp3 (beste_korku.py; ffmpeg + libmp3lame gerekir)
 Efektler artık sentez değil, gerçek kayıt: sanat/araclar/ses_gercek.py
 """
 import os, subprocess, sys, tempfile
@@ -361,7 +361,7 @@ def p_bolum5():
 
 
 
-def kaydet(ad, x, klasor, q=5):
+def kaydet(ad, x, klasor, q=5, bicim="ogg"):
     os.makedirs(klasor, exist_ok=True)
     x = np.atleast_2d(x)
     if x.shape[0] == 1:
@@ -369,8 +369,9 @@ def kaydet(ad, x, klasor, q=5):
     with tempfile.TemporaryDirectory() as d:
         w = os.path.join(d, "a.wav")
         wavfile.write(w, SR, (np.clip(x.T, -1, 1) * 32767).astype(np.int16))
-        hedef = os.path.join(klasor, ad + ".ogg")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w, "-c:a", "libvorbis", "-q:a", str(q), hedef], check=True)
+        hedef = os.path.join(klasor, ad + "." + bicim)
+        kod = ["-c:a", "libvorbis", "-q:a", str(q)] if bicim == "ogg" else ["-c:a", "libmp3lame", "-b:a", "128k"]
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w, *kod, hedef], check=True)
     print("yazildi", os.path.relpath(hedef, KOK), f"{x.shape[1] / SR:.1f} sn")
 
 
@@ -379,17 +380,9 @@ def kaydet(ad, x, klasor, q=5):
 
 
 def hepsi(sec=None):
-    isler = {
-        "menu": lambda: kaydet("menu", p_menu(), MUZIK),
-        "level_01": lambda: kaydet("level_01", p_bolum1(), MUZIK),
-        "level_02": lambda: kaydet("level_02", p_bolum2(), MUZIK),
-        "level_03": lambda: kaydet("level_03", p_bolum3(), MUZIK),
-        "level_04": lambda: kaydet("level_04", p_bolum4(), MUZIK),
-        "level_05": lambda: kaydet("level_05", p_bolum5(), MUZIK),
-    }
-    for ad, f in isler.items():
-        if sec is None or ad in sec:
-            f()
+    """müzikler artık orkestral korku besteleri (beste_korku.py, gerçek orkestra örnekleri, MP3).
+    Eski sentez p_bolum1..5 aşağıda kayıt için duruyor, kullanılmıyor."""
+    __import__("beste_korku").uret(sec)
 
 
 if __name__ == "__main__":

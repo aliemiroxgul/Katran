@@ -6,7 +6,7 @@ class_name Ses
 ##
 ## Dosya düzeni (yeni bölüm eklerken kod değişmez, dosya adı yeter):
 ##   ses/efekt/<ad>_<n>.ogg     aynı adın varyantları; cal("<ad>") birini seçer
-##   ses/muzik/<sahne>.ogg      sahne dosyası adıyla aynı (level_03.tscn -> level_03.ogg); yoksa son çalan sürer
+##   ses/muzik/<sahne>.mp3      sahne dosyası adıyla aynı (level_03.tscn -> level_03.mp3; .ogg da olur); yoksa son çalan sürer
 ##   ses/ortam/<sahne>_*.ogg    o sahnede döngüde çalan ortam sesleri
 ##   ses/dongu/<ad>.ogg         nesnelere bağlanan konumlu döngüler (trafo, buhar, cozucu, ...)
 
@@ -24,7 +24,7 @@ const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozu
 	"tren": -3.0, "ocak": -9.0, "bant": -17.0, "alarm": -12.0, "gozcu": -14.0, "sel": -8.0}
 
 ## Kendi müziği / ortam sesi olmayan sahneler bunları ödünç alır (aynı adda dosya eklenince o çalar).
-const ODUNC := {"level_00": "level_01", "level_06": "level_04", "ek_01": "level_02", "ek_02": "level_02", "ek_03": "level_03",
+const ODUNC := {"level_00": "level_01", "level_06": "catisma", "ek_01": "level_02", "ek_02": "level_02", "ek_03": "level_03",
 	"ek_04": "level_05", "jenerik": "menu"}
 
 static var _i: Ses
@@ -44,6 +44,12 @@ var _son_uyari := -100.0
 var _yagmurlu := false
 var _kisma: Array[AudioEffectAmplify] = []
 var _kisma_tw: Tween
+## Kovalamaca katmanı: bir düşman "alarm" grubundayken sahnenin müziği çatışma temasına geçer,
+## sakinleşince (ALARM_SON sn) geri döner.
+const CATISMA := "catisma"
+const ALARM_SON := 4.0
+var _sahne_muzik := ""
+var _alarm_t := 0.0
 
 func _ready() -> void:
 	_i = self
@@ -120,11 +126,21 @@ static func _liste(klasor: String) -> PackedStringArray:
 			r.append(f)
 	return r
 
+## müzik dosyası: önce .mp3, yoksa .ogg; ikisi de yoksa ""
+static func _muzik_yolu(ad: String) -> String:
+	for uz in ["mp3", "ogg"]:
+		var yol := "res://ses/muzik/%s.%s" % [ad, uz]
+		if ResourceLoader.exists(yol):
+			return yol
+	return ""
+
 static func _dongu_akisi(yol: String) -> AudioStream:
-	if not ResourceLoader.exists(yol):
+	if yol == "" or not ResourceLoader.exists(yol):
 		return null
 	var s: AudioStream = load(yol)
-	if s is AudioStreamOggVorbis:
+	if s is AudioStreamMP3:
+		(s as AudioStreamMP3).loop = true
+	elif s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = true
 	elif s is AudioStreamWAV:
 		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -182,11 +198,11 @@ func _bos(h: Array):
 var _muzik_tw := {}   # oynatıcı -> çalışan ses geçişi
 
 func _muzik_gec(ad: String, gecis: float) -> void:
-	if not ResourceLoader.exists("res://ses/muzik/%s.ogg" % ad):
+	if _muzik_yolu(ad) == "":
 		ad = ODUNC.get(ad, ad)
 	if ad == _muzik_ad:
 		return
-	var akis: AudioStream = _dongu_akisi("res://ses/muzik/%s.ogg" % ad) if ad != "" else null
+	var akis: AudioStream = _dongu_akisi(_muzik_yolu(ad)) if ad != "" else null
 	if ad != "" and akis == null:
 		return   # bu sahneye müzik yok: çalan sürsün
 	_muzik_ad = ad
@@ -243,12 +259,15 @@ func _process(_delta: float) -> void:
 	if s != _sahne and s != null:
 		_sahne = s
 		var ad := s.scene_file_path.get_file().get_basename()
+		_sahne_muzik = ad
+		_alarm_t = 0.0
 		_muzik_gec(ad, 2.5)
 		_ortam_gec(ad)
 		_baglilar.clear()
 		_strike_eski = City.strike_id
 		_bagla.call_deferred(s)
 	_dongu_guncelle()
+	_kovalamaca(_delta)
 	# fırtına: uyarı başlarken uzaktan gürler; uyarıdan sonra çakarsa yakına düşer, yoksa birazdan uzakta gürler
 	var simdi := Time.get_ticks_msec() / 1000.0
 	if City.warn > 0.0 and _uyari_eski <= 0.0:
@@ -265,6 +284,20 @@ func _process(_delta: float) -> void:
 		elif _yagmurlu:
 			var uzak := "yildirim" if randf() < 0.35 else "gok_gurultu"
 			get_tree().create_timer(randf_range(0.6, 2.2)).timeout.connect(func(): _cal(uzak, null, randf_range(-4.0, 0.0), 0.1))
+
+func _kovalamaca(delta: float) -> void:
+	if _sahne_muzik == "" or not _sahne_muzik.begins_with("level_") or _sahne_muzik == "level_06":
+		return
+	if get_tree().get_first_node_in_group("alarm") != null:
+		_alarm_t = ALARM_SON
+	else:
+		_alarm_t -= delta
+	var sahne_ad: String = _sahne_muzik if _muzik_yolu(_sahne_muzik) != "" else ODUNC.get(_sahne_muzik, _sahne_muzik)
+	if _muzik_ad != sahne_ad and _muzik_ad != CATISMA:
+		return   # başka bir müzik (ara sahne vb.) çalıyor: karışma
+	var istek := CATISMA if _alarm_t > 0.0 else sahne_ad
+	if istek != _muzik_ad:
+		_muzik_gec(istek, 1.2 if istek == CATISMA else 3.0)
 
 ## Yıldırım vurunca müzik ve yağmur çekilir, gürleme sönerken geri gelir.
 func _kis() -> void:

@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="renk_damla"]
 [ext_resource type="Script" path="res://scripts/takip_cephesi.gd" id="takip"]
 [ext_resource type="Script" path="res://scripts/ruzgar.gd" id="ruzgar"]
+[ext_resource type="Script" path="res://scripts/fenerci.gd" id="fenerci"]
+[ext_resource type="Script" path="res://scripts/ampul_guve.gd" id="ampul_guve"]
 [sub_resource type="Environment" id="env"]
 background_mode = 3
 glow_enabled = true
@@ -846,6 +848,15 @@ script = ExtResource("block")
 position = Vector2(8860, -140)
 size = Vector2(180, 24)
 style = 0
+[node name="Fenerci1" type="Node2D" parent="World"]
+script = ExtResource("fenerci")
+position = Vector2(780, -10)
+patrol = Vector2(-140, 140)
+yon = -1.0
+
+[node name="AmpulGuve1" type="Node2D" parent="World"]
+script = ExtResource("ampul_guve")
+position = Vector2(3420, -390)
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
