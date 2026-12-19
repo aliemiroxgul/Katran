@@ -38,13 +38,35 @@ environment = SubResource("env")
 
 [node name="SewerBack" type="Node2D" parent="."]
 script = ExtResource("sewer")
-x_from = -300
-x_to = 2800
-y_from = -600
-y_to = 460
+position = Vector2(-60, -500)
+size = Vector2(2700, 500)
+z_index = -10
+
+[node name="SewerBackKazan" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(1190, 0)
+size = Vector2(350, 240)
 z_index = -10
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="DolguSol" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-60, 60)
+size = Vector2(1200, 300)
+style = 3
+
+[node name="DolguSag" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1600, 60)
+size = Vector2(1040, 300)
+style = 3
+
+[node name="DolguAlt" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1140, 300)
+size = Vector2(460, 60)
+style = 3
 
 [node name="LeftWall" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -292,10 +314,10 @@ position = Vector2(0, -60)
 zoom = Vector2(1.22, 1.22)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
-limit_left = -180
-limit_top = -600
-limit_right = 2760
-limit_bottom = 380
+limit_left = -120
+limit_top = -560
+limit_right = 2700
+limit_bottom = 360
 
 [node name="FX" type="CanvasLayer" parent="."]
 layer = 10

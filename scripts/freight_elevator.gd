@@ -13,6 +13,8 @@ signal elevator_activated
 @export var travel_offset := Vector2(0, -240)
 @export var speed := 95.0
 @export var active := true
+## Asansör çalışınca açılan zemin kapağı (Block).
+@export var hatch_path: NodePath
 
 var _col: CollisionShape2D
 var _origin := Vector2.ZERO
@@ -39,12 +41,17 @@ func activate() -> void:
 	if active:
 		return
 	active = true
+	var kapak := get_node_or_null(hatch_path)
+	if kapak and kapak.has_method("retract"):
+		kapak.retract()
 	elevator_activated.emit()
 	Sfx.play("kapi", -10.0, 0.9, 1.0)
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not active:
 		return
+	if _creature_in_way():
+		_dir = -_dir   # altında kalan oyuncuyu zemine gömme: geri dön
 	var dist := maxf(travel_offset.length(), 1.0)
 	_progress += (_dir * speed / dist) * delta
 	if _progress >= 1.0:
@@ -54,6 +61,28 @@ func _physics_process(delta: float) -> void:
 		_progress = 0.0
 		_dir = 1.0
 	position = _origin.lerp(_origin + travel_offset, _progress)
+
+## Asansör oyuncuyu ezmek üzere mi? İnerken tabanın altında kalan, çıkarken platformun üstünde
+## dururken başı döşemeye değen oyuncu. İkisinde de platform geri döner.
+func _creature_in_way() -> bool:
+	var vy := travel_offset.y * _dir
+	if is_zero_approx(vy):
+		return false
+	var q := PhysicsShapeQueryParameters2D.new()
+	var r := RectangleShape2D.new()
+	q.shape = r
+	q.collision_mask = 4
+	if vy > 0.0:
+		r.size = Vector2(size.x - 4.0, 5.0)
+		q.transform = Transform2D(0.0, global_position + Vector2(0.0, size.y + 3.5))
+		return not get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
+	r.size = Vector2(size.x, 6.0)
+	q.transform = Transform2D(0.0, global_position + Vector2(0.0, -4.0))
+	for h in get_world_2d().direct_space_state.intersect_shape(q, 4):
+		var b: Node = h["collider"]
+		if b is Creature and b.form != Creature.Form.GAS and b.test_move(b.global_transform, Vector2(0.0, -6.0)):
+			return true
+	return false
 
 func _draw() -> void:
 	var r := Rect2(-size.x * 0.5, 0.0, size.x, size.y)

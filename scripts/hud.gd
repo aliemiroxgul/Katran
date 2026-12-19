@@ -2,9 +2,9 @@ extends Control
 ## Ekran üstü: görev kutusu (ObjectiveHUD), hal/ısı göstergesi, bilmece kartı, sahte kapı flaşı ve bölüm geçişi.
 
 const CHAPTERS := [
-	{"path": "res://scenes/level_01.tscn", "num": 1, "title": "KARANLIK SOKAK", "sub": "ışık seni eritir · ızgaradan süzül", "art": "res://sanat/konsept/ch1_alley.jpg"},
+	{"path": "res://scenes/level_01.tscn", "num": 1, "title": "KARANLIK SOKAK", "sub": "ışık seni eritir · ızgaradan süzül", "art": "res://sanat/konsept/ch1_lever.jpg"},
 	{"path": "res://scenes/level_02.tscn", "num": 2, "title": "AĞIR GÖLGE VE YER ALTI DÖNGÜSÜ", "sub": "gölge kalkanını it · yer altına sız", "art": "res://sanat/konsept/ch2_thermal.jpg"},
-	{"path": "res://scenes/level_03.tscn", "num": 3, "title": "ÜÇ KAPININ YALANI", "sub": "ritmi yakala · doğru kapıyı seç", "art": "res://sanat/konsept/ch1_lever.jpg"},
+	{"path": "res://scenes/level_03.tscn", "num": 3, "title": "ÜÇ KAPININ YALANI", "sub": "ritmi yakala · doğru kapıyı seç", "art": "res://sanat/konsept/ch4_chambers.jpg"},
 	{"path": "res://scenes/level_04.tscn", "num": 4, "title": "BUHAR KUYUSU VE ÜÇ HAL DÖNGÜSÜ", "sub": "katı · sıvı · gaz", "art": "res://sanat/konsept/ch3_gas_vent.jpg"},
 	{"path": "res://scenes/level_05.tscn", "num": 5, "title": "KATRAN'IN ZITLIK KALESİ", "sub": "üç mührü kır · zıtlığı dengele", "art": "res://sanat/konsept/ch5_puzzle.jpg"},
 ]
@@ -118,7 +118,7 @@ func _draw() -> void:
 	var ch: Dictionary = CHAPTERS[_chapter_idx]
 
 	# Sol üst: Bölüm başlığı
-	draw_string(font, Vector2(32, 24), "BÖLÜM %d / 5  ·  %s" % [ch["num"], ch["title"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.g(0.6))
+	draw_string(font, Vector2(32, 24), "BÖLÜM %d / 5  ·  %s" % [ch["num"], ch["title"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.75))
 
 	# Görev Kutusu (ObjectiveHUD)
 	if not _objective.is_empty():
@@ -139,14 +139,14 @@ func _draw() -> void:
 		elif _player.form == Creature.Form.GAS:
 			state_name = "GAZ"
 			bar_val = 1.0
-		draw_string(font, o + Vector2(0, -6), "HAL: %s" % state_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Pal.g(0.65))
+		draw_string(font, o + Vector2(0, -6), "HAL: %s" % state_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.85))
 		draw_line(o, o + Vector2(180, 0), Pal.g(0.18), 3.0, true)
 		if bar_val > 0.0:
 			draw_line(o, o + Vector2(180 * bar_val, 0), Pal.g(0.75 + bar_val * 0.9), 3.0, true)
 		if _player.form == Creature.Form.GAS:
-			draw_string(font, o + Vector2(192, 4), "W yüksel  ·  S alçal", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Pal.g(0.65))
+			draw_string(font, o + Vector2(192, 4), "W yüksel  ·  S alçal", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.8))
 		elif _player.in_light or _player.in_heater:
-			draw_string(font, o + Vector2(192, 4), "ısınıyor...", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Pal.g(0.5 + 0.4 * absf(sin(_t * 6.0))))
+			draw_string(font, o + Vector2(192, 4), "ısınıyor...", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.g(0.5 + 0.4 * absf(sin(_t * 6.0))))
 
 	var droplets := get_tree().get_nodes_in_group("tar_droplets")
 	if not droplets.is_empty():
@@ -170,20 +170,22 @@ func _draw() -> void:
 		draw_string(font, Vector2(rr.position.x + 18.0, rr.position.y + 26.0), _riddle_title, HORIZONTAL_ALIGNMENT_LEFT, rw - 36.0, 14, Pal.g(Pal.NEON))
 		draw_multiline_string(font, Vector2(rr.position.x + 18.0, rr.position.y + 50.0), _riddle_text, HORIZONTAL_ALIGNMENT_LEFT, rw - 36.0, 14, -1, Pal.g(0.92))
 
-	draw_string(font, Vector2(32, sz.y - 24), "A/D yürü  ·  W/BOŞLUK zıpla/yüksel  ·  S alçal  ·  E etkileşim  ·  R sıfırla  ·  1-5 bölüm", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.g(0.35))
+	draw_string(font, Vector2(32, sz.y - 24), "A/D yürü  ·  W/BOŞLUK zıpla/yüksel  ·  S alçal  ·  E etkileşim  ·  R sıfırla  ·  1-5 bölüm", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.g(0.6))
 
 	# Açılış konsept kartı
 	if _t < 3.5:
 		var a := clampf(1.0 - (_t - 2.0) / 1.5, 0.0, 1.0)
+		# kart oyuncunun üstüne binmesin, arkasındaki tabelalar yazıyı bozmasın
+		draw_rect(Rect2(0, sz.y * 0.12, sz.x, sz.y * 0.37), Pal.g(0.0, 0.72 * a))
 		if _art_tex:
 			var img_w := 320.0
 			var img_h := 180.0
-			var ir := Rect2((sz.x - img_w) * 0.5, sz.y * 0.16, img_w, img_h)
+			var ir := Rect2((sz.x - img_w) * 0.5, sz.y * 0.125, img_w, img_h)
 			draw_rect(ir.grow(3), Pal.g(0.0, 0.65 * a))
 			draw_texture_rect(_art_tex, ir, false, Pal.g(0.85, 0.72 * a))
 			draw_rect(ir, Pal.g(0.65, 0.5 * a), false, 1.5, true)
-		draw_string(font, Vector2(0, sz.y * 0.48), "BÖLÜM %d — %s" % [ch["num"], ch["title"]], HORIZONTAL_ALIGNMENT_CENTER, sz.x, 34, Pal.g(1.4, a))
-		draw_string(font, Vector2(0, sz.y * 0.48 + 32), ch["sub"], HORIZONTAL_ALIGNMENT_CENTER, sz.x, 15, Pal.g(0.65, a))
+		draw_string(font, Vector2(0, sz.y * 0.43), "BÖLÜM %d — %s" % [ch["num"], ch["title"]], HORIZONTAL_ALIGNMENT_CENTER, sz.x, 34, Pal.g(1.4, a))
+		draw_string(font, Vector2(0, sz.y * 0.43 + 28), ch["sub"], HORIZONTAL_ALIGNMENT_CENTER, sz.x, 15, Pal.g(0.65, a))
 
 	# Aldatıcı kapı / tehlike flaşı
 	if _flash_t > 0.0:

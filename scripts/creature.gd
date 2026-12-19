@@ -140,11 +140,15 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	if in_pipe:
 		in_light = false
+		Sfx.set_sizzle(false, 0.0)
 		_update_fx(delta)
 		queue_redraw()
 		return
-	in_light = _check_light()
-	_update_heat(delta)
+	in_light = not finished and _check_light()
+	if finished:
+		Sfx.set_sizzle(false, 0.0)   # bölüm sonu kartında erime / ses sürmesin
+	else:
+		_update_heat(delta)
 
 	var dir := 0.0 if finished else Input.get_axis("move_left", "move_right")
 	if _demo:
@@ -464,12 +468,24 @@ func respawn() -> void:
 	heat = 0.0
 	boil = 0.0
 	gas_left = 0.0
+	liquid_left = 0.0
 	_melt_vis = 0.0
+	_seq = []
+	_squash = 0.0
+	_fall_v = 0.0
+	_air_t = 0.0
+	_was_floor = true
+	_coyote = 0.0
+	_jump_buf = 0.0
 	_smoke.clear()
 	_bursts.clear()
+	_drips.clear()
+	_steam.clear()
 	Sfx.set_sizzle(false, 0.0)
 	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
+	get_tree().call_group("heavy_crates", "reset_to_start")
+	form_changed.emit(false)
 	form_state_changed.emit(form)
 
 func finish() -> void:

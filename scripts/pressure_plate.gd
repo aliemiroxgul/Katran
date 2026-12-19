@@ -20,6 +20,7 @@ var _col: CollisionShape2D
 var _press_vis := 0.0
 
 func _ready() -> void:
+	add_to_group("pressure_plates")
 	collision_layer = 0
 	collision_mask = 1 | 4  # Katman 1: HeavyCrateShadowCover, Katman 3 (bit 4): Creature
 	_col = CollisionShape2D.new()

@@ -107,7 +107,11 @@ func _draw_cone() -> void:
 	var frac := (mid - o).length() / length
 	if frac < 0.98:
 		var pool := 0.06 * intensity * eff_flick * (1.0 - frac)
-		_cone.draw_set_transform(to_local(mid), 0.0, Vector2(1.0, 0.22))
+		# havuz, ışığın o yüzeyde gerçekten aydınlattığı genişliği aşmasın (dar platformdan taşıyordu)
+		var yari := _pool_half(mid)
+		if yari < 8.0:
+			pool = 0.0   # duvar ya da çok dar kenar
+		_cone.draw_set_transform(to_local(mid), 0.0, Vector2(maxf(yari, 1.0) / 110.0, 0.22 * clampf(yari / 60.0, 0.01, 1.0)))
 		for k in 4:
 			_cone.draw_circle(Vector2.ZERO, 110.0 - k * 24.0, Pal.g(1.0, pool), true, -1.0, true)
 		_cone.draw_set_transform(Vector2.ZERO)
@@ -121,6 +125,19 @@ func _draw_cone() -> void:
 		if Geometry2D.is_point_in_polygon(p, fan):
 			_cone.draw_circle(to_local(p), 1.1, Pal.g(1.0, 0.35 * eff_flick * (1.0 - u)), true, -1.0, true)
 
+## Orta ışının değdiği yatay yüzeyde aydınlanan yarı genişlik.
+func _pool_half(mid: Vector2) -> float:
+	var m := fan.size() / 2
+	var sol := 0.0
+	var sag := 0.0
+	for yon in [-1, 1]:
+		var i := m + int(yon)
+		while i > 0 and i < fan.size() and absf(fan[i].y - mid.y) < 3.0:
+			sol = minf(sol, fan[i].x - mid.x)
+			sag = maxf(sag, fan[i].x - mid.x)
+			i += int(yon)
+	return minf(minf(-sol, sag), 110.0)
+
 ## Boyalı lamba sprite'ları. Sabitler: dokudaki ampul merkezi ve direk tabanı (piksel).
 const STREET_BULB := Vector2(103, 76)
 const STREET_BASE_Y := 293.0
@@ -128,11 +145,13 @@ const HANG_BULB := Vector2(46, 209)
 
 func _draw() -> void:
 	var eff_flick := (_flick * external_flick) if external_enabled else (external_flick if external_flick > 0.01 else 0.0)
-	var glow := Pal.g(Pal.NEON * 1.4 * eff_flick * intensity)
+	# sönükken ampulün üstüne siyah nokta basılmaz: parıltı saydamlaşır, armatür kararır
+	var glow := Pal.g(Pal.NEON * 1.4 * eff_flick * intensity, clampf(eff_flick * 3.0, 0.0, 1.0))
+	var govde := Pal.g(lerpf(0.5, 1.0, clampf(eff_flick, 0.0, 1.0)))
 	if fixture == 0 and Pal.tex("kare/lamba_sokak"):
 		var t := Pal.tex("kare/lamba_sokak")
 		var s := post_base.y / (STREET_BASE_Y - STREET_BULB.y)
-		draw_texture_rect(t, Rect2(-STREET_BULB * s, t.get_size() * s), false)
+		draw_texture_rect(t, Rect2(-STREET_BULB * s, t.get_size() * s), false, govde)
 		draw_circle(Vector2(0, 2), 5.0, glow, true, -1.0, true)
 		return
 	if fixture == 1 and Pal.tex("kare/ampul"):
@@ -140,7 +159,7 @@ func _draw() -> void:
 		var s := 0.36
 		var tilt := current_angle() - PI * 0.5
 		draw_set_transform(Vector2.ZERO, tilt, Vector2(s, s))
-		draw_texture_rect(t, Rect2(-HANG_BULB, t.get_size()), false)
+		draw_texture_rect(t, Rect2(-HANG_BULB, t.get_size()), false, govde)
 		draw_set_transform(Vector2.ZERO)
 		draw_circle(Vector2.ZERO, 4.0, glow, true, -1.0, true)
 		return

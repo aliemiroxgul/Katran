@@ -2,7 +2,7 @@
 extends Area2D
 class_name ElectricSpark
 ## Yüksek voltaj kıvılcım tuzağı.
-## Katı Katran yalıtkandır (zarar görmez), ancak SIVI veya GAZ formunda temas edilirse yok olur!
+## Katı Katran yalıtkandır (zarar görmez), GAZ üstünden süzülür; SIVI temas ederse son noktaya döner.
 
 @export var size := Vector2(76, 20):
 	set(v):
@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if not Engine.is_editor_hint():
 		for b in get_overlapping_bodies():
-			if b is Creature and b.form != Creature.Form.SOLID:
+			if b is Creature and b.form == Creature.Form.LIQUID:
 				b.trigger_electric_shock()
 	queue_redraw()
 
@@ -46,6 +46,6 @@ func _draw() -> void:
 		var f := float(i) / float(segs)
 		var px := lerpf(-hw + 6.0, hw - 6.0, f)
 		var jitter := 0.0 if (i == 0 or i == segs) else sin(_t * 36.0 + float(i) * 2.7) * (size.y * 0.45)
-		var py := -5.0 + jitter
+		var py := minf(-size.y * 0.45 + jitter, -1.0)   # ark zeminin içine girmesin
 		pts.append(Vector2(px, py))
 	draw_polyline(pts, Pal.g(Pal.NEON * 1.45), 1.8, true)

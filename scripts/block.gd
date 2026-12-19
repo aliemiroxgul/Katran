@@ -29,6 +29,14 @@ func _sync() -> void:
 		_col.position = size * 0.5
 	queue_redraw()
 
+## Zemin kapağı: sola kayarak açılır, sonra çarpışması kalkar.
+func retract(sure := 0.9) -> void:
+	var tw := create_tween()
+	tw.tween_property(self, "size:x", 2.0, sure).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func():
+		_col.set_deferred("disabled", true)
+		hide())
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var tiled := {0: "doku/beton", 1: "doku/tugla", 5: "doku/tas"}
@@ -97,7 +105,11 @@ func _draw_fence(r: Rect2) -> void:
 	var step := 12.0
 	var y := -size.x
 	while y < size.y:
-		draw_line(Vector2(0, y), Vector2(size.x, y + size.x), Pal.g(0.22), 1.0, true)
-		draw_line(Vector2(size.x, y), Vector2(0, y + size.x), Pal.g(0.22), 1.0, true)
+		# çapraz teller çitin içinde kalsın: üstten ve alttan kırp
+		var a := maxf(0.0, -y)
+		var b := minf(size.x, size.y - y)
+		if b > a:
+			draw_line(Vector2(a, y + a), Vector2(b, y + b), Pal.g(0.22), 1.0, true)
+			draw_line(Vector2(size.x - a, y + a), Vector2(size.x - b, y + b), Pal.g(0.22), 1.0, true)
 		y += step
 	draw_line(Vector2(0, 0), Vector2(size.x, 0), Pal.g(0.5), 2.0, true)

@@ -33,10 +33,10 @@ func _on_seal(idx: int) -> void:
 		if s:
 			count += 1
 	var hud := get_tree().get_first_node_in_group("hud")
-	if count == 1 and hud and hud.has_method("set_objective"):
-		hud.set_objective("GÖREV 2/4: Sağ kanattaki tahliye labirentinden geç (2/3 Mühür)")
-	elif count == 2 and hud and hud.has_method("set_objective"):
-		hud.set_objective("GÖREV 3/4: Üst bacadan buhar olup yükselerek son mührü kır (3/3 Mühür)")
+	# mühürler istenen sırayla kırılabilir: kalan ilk mührün yolunu göster
+	var yollar := ["Sol kanattaki gölge kalkanı bulmacasını çöz", "Sağ kanattaki tahliye labirentinden geç", "Üst bacadan buhar olup yüksel"]
+	if count < 3 and hud and hud.has_method("set_objective"):
+		hud.set_objective("GÖREV %d/4: %s (%d/3 mühür kırıldı)" % [count + 1, yollar[_seals.find(false)], count])
 	elif count >= 3 and not _opened:
 		_opened = true
 		if hud and hud.has_method("set_objective"):

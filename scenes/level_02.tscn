@@ -39,13 +39,35 @@ environment = SubResource("env")
 
 [node name="SewerBack" type="Node2D" parent="."]
 script = ExtResource("sewer")
-x_from = -300
-x_to = 2200
-y_from = -600
-y_to = 460
+position = Vector2(-60, -520)
+size = Vector2(1980, 520)
+z_index = -10
+
+[node name="SewerBackAlt" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(200, 60)
+size = Vector2(1300, 200)
 z_index = -10
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="DolguSol" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-60, 60)
+size = Vector2(200, 320)
+style = 3
+
+[node name="DolguSag" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1560, 60)
+size = Vector2(360, 320)
+style = 3
+
+[node name="DolguAlt" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(140, 320)
+size = Vector2(1420, 60)
+style = 3
 
 [node name="LeftWall" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
@@ -68,7 +90,19 @@ style = 1
 [node name="MainFloorLeft" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(-60, 0)
-size = Vector2(1370, 60)
+size = Vector2(278, 60)
+style = 0
+
+[node name="ElevatorHatch" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(218, 0)
+size = Vector2(124, 60)
+style = 0
+
+[node name="MainFloorMid" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(342, 0)
+size = Vector2(968, 60)
 style = 0
 
 [node name="MainFloorRight" type="StaticBody2D" parent="World"]
@@ -109,7 +143,7 @@ style = 1
 
 [node name="Crate1" type="RigidBody2D" parent="World"]
 script = ExtResource("crate")
-position = Vector2(200, 0)
+position = Vector2(160, 0)
 size = Vector2(66, 66)
 push_speed = 70.0
 
@@ -221,6 +255,7 @@ size = Vector2(120, 22)
 travel_offset = Vector2(0, -478)
 speed = 115.0
 active = false
+hatch_path = NodePath("../ElevatorHatch")
 
 [node name="SwingLamp1" type="Node2D" parent="World"]
 script = ExtResource("lamp")
@@ -315,10 +350,10 @@ position = Vector2(0, -60)
 zoom = Vector2(1.25, 1.25)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
-limit_left = -180
-limit_top = -620
-limit_right = 2040
-limit_bottom = 420
+limit_left = -120
+limit_top = -580
+limit_right = 1980
+limit_bottom = 380
 
 [node name="FX" type="CanvasLayer" parent="."]
 layer = 10

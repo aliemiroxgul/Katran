@@ -16,7 +16,8 @@ class_name HeavyCrateShadowCover
 @export_range(100.0, 1500.0, 20.0) var stop_friction := 600.0
 
 var _col: CollisionShape2D
-var _pushed_this_step := false
+var _push_left := 0.0      # son itmeden sonra hızın korunduğu kısa süre (temas kare kare kopabiliyor)
+var _start := Vector2.ZERO
 
 func _ready() -> void:
 	add_to_group("heavy_crates")
@@ -24,21 +25,24 @@ func _ready() -> void:
 	collision_mask = 1 | 2
 	lock_rotation = true
 	mass = 80.0
-	linear_damp = 4.0
+	linear_damp = 0.0
+	# Sürtünmeyi stop_friction yönetir: motorun zemin sürtünmesi itmeyi her adımda sıfırlıyordu.
 	var pm := PhysicsMaterial.new()
-	pm.friction = 0.95
-	pm.rough = true
+	pm.friction = 0.0
 	physics_material_override = pm
+	_start = global_position
 
 	_col = CollisionShape2D.new()
-	_col.shape = RectangleShape2D.new()
+	_col.shape = ConvexPolygonShape2D.new()
 	add_child(_col)
 	_sync()
 
 func _sync() -> void:
 	if _col:
-		(_col.shape as RectangleShape2D).size = size
-		_col.position = Vector2(0.0, -size.y * 0.5)
+		# alt köşeler pahlı: kasa iki zemin parçasının ek yerine takılmasın
+		var w := size.x * 0.5
+		(_col.shape as ConvexPolygonShape2D).points = PackedVector2Array([Vector2(-w, -size.y), Vector2(w, -size.y),
+			Vector2(w, -4.0), Vector2(w - 4.0, 0.0), Vector2(-w + 4.0, 0.0), Vector2(-w, -4.0)])
 	queue_redraw()
 
 ## Yalnız Creature (Form.SOLID) tarafından yatay temas sırasında çağrılır.
@@ -48,15 +52,25 @@ func try_push(dir: float, delta: float) -> void:
 	# Havada düşerken yatay itmeyi kısıtla
 	if absf(linear_velocity.y) > 40.0:
 		return
-	_pushed_this_step = true
+	_push_left = 0.12
 	linear_velocity.x = move_toward(linear_velocity.x, signf(dir) * push_speed, push_accel * delta)
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	if not _pushed_this_step:
+	_push_left -= delta
+	if _push_left <= 0.0:
 		linear_velocity.x = move_toward(linear_velocity.x, 0.0, stop_friction * delta)
-	_pushed_this_step = false
+
+## Oyuncu geri dönünce kasa da başlangıç yerine döner (köşeye sıkışan kasa bölümü kilitlemesin).
+## Plakaya oturmuş kasa yerinde kalır: çözülmüş bulmaca bozulmaz.
+func reset_to_start() -> void:
+	for pl in get_tree().get_nodes_in_group("pressure_plates"):
+		if pl.is_pressed and pl.overlaps_body(self):
+			return
+	linear_velocity = Vector2.ZERO
+	_push_left = 0.0
+	global_position = _start
 
 func _draw() -> void:
 	var r := Rect2(-size.x * 0.5, -size.y, size.x, size.y)

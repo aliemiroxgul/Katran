@@ -38,18 +38,34 @@ environment = SubResource("env")
 
 [node name="SewerBack" type="Node2D" parent="."]
 script = ExtResource("sewer")
-x_from = -300
-x_to = 3300
-y_from = -500
-y_to = 400
+position = Vector2(-80, -400)
+size = Vector2(3160, 400)
+z_index = -10
+
+[node name="SewerBackCukur" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(2360, 0)
+size = Vector2(720, 160)
 z_index = -10
 
 [node name="World" type="Node2D" parent="."]
 
+[node name="DolguSol" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-80, 80)
+size = Vector2(2440, 240)
+style = 3
+
+[node name="DolguSag" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2360, 220)
+size = Vector2(720, 100)
+style = 3
+
 [node name="LeftWall" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(-140, -460)
-size = Vector2(60, 740)
+size = Vector2(60, 780)
 style = 1
 
 [node name="Ceiling" type="StaticBody2D" parent="World"]
@@ -61,7 +77,7 @@ style = 0
 [node name="RightWall" type="StaticBody2D" parent="World"]
 script = ExtResource("block")
 position = Vector2(3080, -460)
-size = Vector2(60, 740)
+size = Vector2(60, 780)
 style = 1
 
 [node name="TunnelFloor" type="StaticBody2D" parent="World"]
@@ -181,7 +197,7 @@ style = 0
 
 [node name="Door1Sign" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(2580, -160)
+position = Vector2(2650, -215)
 text = "KAPI I: Karanlığın Ağırlığı"
 
 [node name="FakeLamp1" type="Node2D" parent="World"]
@@ -208,7 +224,7 @@ style = 0
 
 [node name="Door2Sign" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(2580, 0)
+position = Vector2(2650, -60)
 text = "KAPI II: Işığın Keskinliği"
 
 [node name="TruePortal2" type="Area2D" parent="World"]
@@ -224,7 +240,7 @@ style = 0
 
 [node name="Door3Sign" type="Node2D" parent="World"]
 script = ExtResource("sign")
-position = Vector2(2580, 160)
+position = Vector2(2650, 100)
 text = "KAPI III: Boşluğun Sessizliği"
 
 [node name="FakeLamp3" type="Node2D" parent="World"]
@@ -280,9 +296,9 @@ position = Vector2(0, -60)
 zoom = Vector2(1.25, 1.25)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
-limit_left = -200
-limit_top = -520
-limit_right = 3180
+limit_left = -140
+limit_top = -460
+limit_right = 3140
 limit_bottom = 320
 
 [node name="FX" type="CanvasLayer" parent="."]

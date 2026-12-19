@@ -17,11 +17,15 @@ signal pipe_exited(player: Creature)
 		_sync()
 @export_range(80.0, 600.0, 10.0) var travel_speed := 240.0
 @export var exit_offset_y := 20.0
+## Boru ağzını çevreleyen kapağın genişliği (zemindeki boşluk kadar). Katı beden ve kasa üstünde durur.
+@export var cap_width := 80.0
 
 var _col: CollisionShape2D
 var _t := 0.0
 var _busy := false
 var _solid_near: Creature = null
+var _riding: Creature = null
+var _tw: Tween = null
 
 func _ready() -> void:
 	collision_layer = 0
@@ -29,6 +33,18 @@ func _ready() -> void:
 	_col = CollisionShape2D.new()
 	_col.shape = RectangleShape2D.new()
 	add_child(_col)
+	if not Engine.is_editor_hint():
+		# katman 2 (ızgara): katıyı taşır, sıvıyı geçirir
+		var cap := StaticBody2D.new()
+		cap.collision_layer = 2
+		cap.collision_mask = 0
+		var cs := CollisionShape2D.new()
+		var rs := RectangleShape2D.new()
+		rs.size = Vector2(cap_width, 8.0)
+		cs.shape = rs
+		cs.position = Vector2(0.0, 4.0)
+		cap.add_child(cs)
+		add_child(cap)
 	body_entered.connect(_on_enter)
 	body_exited.connect(_on_exit)
 	_sync()
@@ -41,6 +57,12 @@ func _sync() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _busy and (not is_instance_valid(_riding) or not _riding.in_pipe):
+		# oyuncu boru içindeyken geri döndü (R): taşımayı bırak
+		if _tw:
+			_tw.kill()
+		_busy = false
+		_riding = null
 	if not Engine.is_editor_hint() and _solid_near and not _busy:
 		if _solid_near.form == Creature.Form.LIQUID:
 			var p := _solid_near
@@ -65,6 +87,7 @@ func _on_exit(b: Node) -> void:
 
 func _transport(p: Creature) -> void:
 	_busy = true
+	_riding = p
 	p.in_pipe = true
 	p.velocity = Vector2.ZERO
 	p.liquid_left = maxf(p.liquid_left, p.liquid_duration)
@@ -76,6 +99,7 @@ func _transport(p: Creature) -> void:
 	var drop_dur := maxf((exit_pos.y - entry_pos.y) / maxf(travel_speed, 40.0), 0.15)
 
 	var tw := create_tween()
+	_tw = tw
 	tw.tween_property(p, "global_position", entry_pos, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "global_position", exit_pos, drop_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.finished.connect(func():
@@ -85,10 +109,15 @@ func _transport(p: Creature) -> void:
 			Sfx.play("sivi_hareket", -12.0, 0.9, 1.05)
 			pipe_exited.emit(p)
 		_busy = false
+		_riding = null
 	)
 
 func _draw() -> void:
 	var hw := pipe_width * 0.5
+	# zemindeki boşluğu kapatan kapak ve altındaki dolgu
+	draw_rect(Rect2(-cap_width * 0.5, 0.0, cap_width, 60.0), Pal.g(0.04))
+	draw_rect(Rect2(-cap_width * 0.5, 0.0, cap_width, 8.0), Pal.g(0.17))
+	draw_line(Vector2(-cap_width * 0.5, 0.5), Vector2(cap_width * 0.5, 0.5), Pal.g(0.5), 1.5, true)
 	# İç karanlık kanal
 	draw_rect(Rect2(-hw, 0.0, pipe_width, pipe_height), Pal.g(0.02))
 	# Boru yan duvarları
