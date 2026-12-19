@@ -25,6 +25,7 @@ var _t := 0.0
 var _aktif := 0.0      # 0..1 görünen parlaklık
 var _yandi := -10.0    # etkinleştiği an (halka ve kıvılcım için)
 var _pl: Creature
+var _cikildi := false
 
 ## Kontrol noktası işareti: duvarda katran damlası. Etkin olan yavaşça nefes alır gibi parlar.
 func _process(delta: float) -> void:
@@ -45,7 +46,7 @@ func _draw() -> void:
 	var c := Vector2(0, -64)
 	# damla şekli
 	var pts := PackedVector2Array()
-	for i in 25:
+	for i in 24:
 		var a := TAU * float(i) / 24.0
 		var r := 7.0
 		var p := Vector2(sin(a) * r * (1.0 - 0.55 * maxf(0.0, -cos(a))), -cos(a) * r * 1.35)
@@ -80,12 +81,18 @@ func _on_enter(b: Node) -> void:
 			Ses.cal("kontrol", global_position)
 			_yandi = _t
 		b.respawn_point = Vector2(global_position.x, global_position.y)
+	elif b.finished or _cikildi:
+		return   # çıkış bir kez tetiklenir
 	elif next_scene == "" or not ResourceLoader.exists(next_scene):
+		_cikildi = true
 		b.finish()   # sonraki bölüm henüz yoksa bölüm sonu kartı
 	else:
+		_cikildi = true
 		var beam := get_node_or_null(beam_path)
 		if beam and beam.has_method("hold_on"):
 			beam.hold_on()
 		b.ascend(beam.global_position.x if beam else global_position.x)
-		await get_tree().create_timer(transition_time).timeout
-		get_tree().change_scene_to_file(next_scene)
+		# duraklatılınca sayaç da durur (false: duraklatmada işlemez)
+		await get_tree().create_timer(transition_time, false).timeout
+		if is_inside_tree():
+			Oyun.git(next_scene, 0.8)

@@ -161,6 +161,29 @@ static func _ensure_inputs() -> void:
 func _apply_shape(s: Vector2) -> void:
 	_shape.size = s
 	_col.position = Vector2(0, -s.y * 0.5)
+	if is_inside_tree() and not ascending:
+		_yerlestir()
+
+## Biçim değişince yeni gövde duvara/kasaya gömülebilir: en yakın boş yere (önce yatay, sonra yukarı) kaydır.
+func _yerlestir() -> void:
+	if not _carpisiyor(Vector2.ZERO):
+		return
+	for d in [2, 4, 6, 8, 11, 14, 18, 22, 27, 32]:
+		for o in [Vector2(d, 0), Vector2(-d, 0), Vector2(0, -d)]:
+			if not _carpisiyor(o):
+				global_position += o
+				reset_physics_interpolation()
+				return
+
+func _carpisiyor(ofs: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	var r := RectangleShape2D.new()
+	r.size = _shape.size - Vector2(1, 1)
+	q.shape = r
+	q.transform = Transform2D(0.0, global_position + ofs + _col.position)
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	return not get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 # ---------------------------------------------------------------- fizik
 
@@ -219,7 +242,10 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		_fall_v = maxf(_fall_v, velocity.y)
 		_air_t += delta
+	var vy_once := velocity.y
 	move_and_slide()
+	if vy_once < -20.0 and is_on_ceiling():
+		_kose_duzelt(vy_once)
 	if is_on_floor() and not _was_floor:
 		_on_land()
 		_fall_v = 0.0
@@ -242,6 +268,19 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > 1400.0:
 		respawn()
 	_update_camera(delta)
+
+## Platform oyunlarındaki "köşe düzeltmesi": yükselirken bir tavanın köşesine birkaç piksel takılınca
+## yana kayıp yola devam eder. Gaz için daha cömert (ızgaranın kenarında asılı kalmasın).
+func _kose_duzelt(vy: float) -> void:
+	var menzil := 22 if form == Form.GAS else 9
+	var yukari := Vector2(0, -6)
+	for d in range(2, menzil + 1, 2):
+		for yon in [1.0, -1.0]:
+			var o := Vector2(d * yon, 0)
+			if not _carpisiyor(o) and not _carpisiyor(o + yukari):
+				global_position += o
+				velocity.y = vy
+				return
 
 func _check_light() -> bool:
 	var p := global_position + Vector2(0, -_shape.size.y * 0.5)
@@ -283,8 +322,8 @@ func _to_gas() -> void:
 	form = Form.GAS
 	vapor = 0.0
 	gas_left = gas_duration
-	_apply_shape(GAS_SIZE)
 	collision_mask = MASK_LIQUID
+	_apply_shape(GAS_SIZE)
 	velocity.y = -60.0
 	_seq = []
 	Ses.cal("gaz", global_position)
@@ -312,8 +351,8 @@ func _condense() -> void:
 		global_position.y = y0
 		form = Form.LIQUID
 		liquid_left = liquid_duration
-		_apply_shape(LIQUID_SIZE)
 		collision_mask = MASK_LIQUID
+		_apply_shape(LIQUID_SIZE)
 		form_changed.emit(true)
 		Ses.cal("yogus", global_position)
 	for i in 10:
@@ -323,8 +362,8 @@ func _to_liquid() -> void:
 	form = Form.LIQUID
 	heat = 1.0
 	liquid_left = liquid_duration
-	_apply_shape(LIQUID_SIZE)
 	collision_mask = MASK_LIQUID
+	_apply_shape(LIQUID_SIZE)
 	_play(["erime_1", "erime_2", "erime_3", "erime_4", "erime_5"], 12.0)
 	Ses.cal("eri", global_position)
 	_sq_v += 3.0
@@ -354,8 +393,8 @@ func _try_solid() -> bool:
 		return false
 	form = Form.SOLID
 	heat = 0.4
-	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
+	_apply_shape(SOLID_SIZE)
 	_squash = 0.8
 	_sq_v -= 3.5      # yükselirken uzar, sonra yaylanıp oturur
 	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 14.0)
@@ -446,6 +485,9 @@ func _frame_v2(moving: bool) -> String:
 	return "bekleme_%d" % (int(_t * 4.0) % 6)
 
 func respawn() -> void:
+	if finished or ascending:
+		return
+	var onceki := form
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
 	_toplanma.clear()
@@ -458,9 +500,14 @@ func respawn() -> void:
 	form = Form.SOLID
 	heat = 0.0
 	vapor = 0.0
+	liquid_left = 0.0
+	gas_left = 0.0
+	_jump_buf = 0.0
+	_fall_v = 0.0
+	_was_floor = true
 	_melt_vis = 0.0
-	_apply_shape(SOLID_SIZE)
 	collision_mask = MASK_SOLID
+	_apply_shape(SOLID_SIZE)
 	_seq = []
 	_sq = 0.0
 	_sq_v = 0.0
@@ -473,6 +520,10 @@ func respawn() -> void:
 	_play(["erime_5", "erime_4", "erime_3", "erime_2", "erime_1", "erime_0"], 12.0)
 	_sq_v -= 3.0
 	reset_physics_interpolation()
+	if _cam:
+		_cam.reset_smoothing()
+	if onceki != Form.SOLID:
+		form_changed.emit(false)
 
 func finish() -> void:
 	if finished:
@@ -489,7 +540,9 @@ func ascend(beam_x: float) -> void:
 	if form != Form.SOLID:
 		form = Form.SOLID
 		heat = 0.0
+		collision_mask = MASK_SOLID
 		_apply_shape(SOLID_SIZE)
+		form_changed.emit(false)
 	_col.set_deferred("disabled", true)
 	Ses.cal("yukselis")
 	velocity = Vector2.ZERO

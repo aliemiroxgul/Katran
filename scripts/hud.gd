@@ -60,8 +60,11 @@ func _process(delta: float) -> void:
 	_kontrol_a = move_toward(_kontrol_a, 1.0 if _t < 10.0 else 0.0, delta * 0.6)
 	if _done_t >= 0.0:
 		_done_t += delta
-		if next_title == "" and Input.is_action_just_pressed("restart"):
-			get_tree().reload_current_scene()
+		if next_title == "" and _done_t > 1.0:
+			if Input.is_action_just_pressed("restart"):
+				Oyun.git(get_tree().current_scene.scene_file_path, 0.6)
+			elif Input.is_action_just_pressed("ui_accept"):
+				Oyun.git(Oyun.MENU, 0.8)
 	queue_redraw()
 
 func _yazi(font: Font, p: Vector2, s: String, boy: int, c: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0) -> void:

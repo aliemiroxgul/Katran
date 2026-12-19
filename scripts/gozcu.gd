@@ -30,6 +30,8 @@ var _hedef_aci := 90.0
 var _alarm: AudioStreamPlayer2D
 var _pervane: AudioStreamPlayer2D
 var _pl: Creature
+var _son_poz := Vector2.ZERO
+var _mola := 0.0     # oyuncu geri dönünce bir süre görmezden gelir (kontrol noktasında pusu kurmasın)
 
 func _ready() -> void:
 	super._ready()
@@ -70,6 +72,19 @@ func _physics_process(delta: float) -> void:
 		return
 	var gor := _gorunur()
 	_st += delta
+	# oyuncu son noktaya döndüyse (bir karede uzağa ışınlandı) kovalamayı bırak, biraz ara ver
+	if _pl and is_instance_valid(_pl):
+		if _pl.global_position.distance_to(_son_poz) > 150.0 and _son_poz != Vector2.ZERO:
+			_mola = 2.5
+			if _durum == KILIT or _durum == TAKIP:
+				_durum = DONUS
+				melts = false
+				if _alarm.playing:
+					_alarm.stop()
+		_son_poz = _pl.global_position
+	_mola = maxf(0.0, _mola - delta)
+	if _mola > 0.0:
+		gor = false
 	match _durum:
 		DEVRIYE, DONUS:
 			melts = false

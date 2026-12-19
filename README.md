@@ -142,3 +142,15 @@ Kod değişmeden yeni bölümde çalışır, dosya adı yeter:
 - **Kapı / kol / pres:** kapı açılırken toz ve yanıp sönen durum lambası; kol çekilince kıvılcım; pres inince metal kıvılcımı.
 - **Bölüm 4:** fırtınada takla atarak uçuşan gazete, kâğıt ve yapraklar (`ucusan.gd`).
 - **Bölüm 5:** fenerin etrafında süzülen, ışık üstlerinden geçince parlayan martılar (`martilar.gd`).
+
+## Hata düzeltmeleri (2026-12-19)
+
+Her bölüm botla parça parça baştan sona oynatıldı (17 parça); bulunan hatalar:
+
+- **Bölüm 1:** Çözücü birikintisi koşarak geçen Katran'ı eritmiyordu, kanalizasyona inilemiyordu; artık değince eritir. Havalandırma ızgarası duvardan 4 piksel taşıyordu, katı Katran pres ile duvar arasında oraya tünüp sıkışıyordu.
+- **Bütün bölümler:** Katran bir kasanın ya da duvarın dibinde eriyince yeni gövde zemine gömülüyordu; biçim değişince en yakın boş yere kayar.
+- **Bölüm 3:** Ocakta eriyip gaz olan Katran ızgaranın köşesine takılıp asılı kalıyordu; yükselirken köşeye takılınca yana kayar (köşe düzeltmesi, zıplamada da).
+- **Bölüm 5:** Deniz çizimi kamera kuleye çıkınca bozuluyordu (her karede hata). Sel çok inceyken çizimi bozuluyordu. Son kontrol noktası sallanan lambanın altındaydı; doğar doğmaz eritiyordu, merdivene taşındı. Bölüm sonunda ana menüye dönüş yoktu (Enter).
+- **Dron:** Yeniden doğunca kontrol noktasında kovalamaya devam edebiliyordu; artık bırakıp devriyeye döner.
+- **Çıkış:** Bölüm geçişi kararmadan ani oluyordu ve iki kez tetiklenebiliyordu; yükselişte Esc menüsü açılıp "son noktaya dön" Katran'ı kilitliyordu.
+- **Kontrol noktası işareti:** Damla çokgeni yinelenen nokta yüzünden bazen çizilemiyordu.

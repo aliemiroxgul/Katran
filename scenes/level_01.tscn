@@ -221,7 +221,7 @@ shaft = 28
 
 [node name="Vent" type="StaticBody2D" parent="World"]
 script = ExtResource("grate")
-position = Vector2(1596, 444)
+position = Vector2(1600, 444)
 size = Vector2(8, 36)
 style = 2
 shaft = 0

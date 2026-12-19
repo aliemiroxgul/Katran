@@ -60,6 +60,9 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_ESCAPE or e.keycode == KEY_P):
+		var p := get_tree().get_first_node_in_group("player")
+		if p and p.get("ascending"):
+			return   # çıkış yükselişinde menü açılmaz
 		if not _duraklat.visible and _oyunda():
 			_ac_duraklat()
 			get_viewport().set_input_as_handled()
@@ -198,7 +201,7 @@ func _duraklat_sec(i: int) -> void:
 		1:
 			_kapat_duraklat()
 			var p := get_tree().get_first_node_in_group("player")
-			if p and p.has_method("respawn"):
+			if p and p.has_method("respawn") and not p.finished:
 				p.respawn()
 		2:
 			git(get_tree().current_scene.scene_file_path)

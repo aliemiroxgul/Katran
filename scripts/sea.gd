@@ -63,8 +63,10 @@ func _draw() -> void:
 		pts.append(Vector2(x, surface_y + _wave(x)))
 		x += 16.0
 	var body := pts.duplicate()
-	body.append(Vector2(x1 + 16.0, view.end.y + 40.0))
-	body.append(Vector2(x0, view.end.y + 40.0))
+	# kamera denizin üstündeyken alt kenar yüzeyin üstüne çıkıp çokgeni ters çevirmesin
+	var alt := maxf(view.end.y + 40.0, surface_y + 80.0)
+	body.append(Vector2(x1 + 16.0, alt))
+	body.append(Vector2(x0, alt))
 	draw_colored_polygon(body, Pal.g(0.018))
 	# derinlikle koyulaşan şeritler
 	for k in 5:
