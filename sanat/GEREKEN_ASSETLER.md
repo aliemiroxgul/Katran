@@ -126,6 +126,9 @@ Kesme: `python -I sanat/araclar/kes.py sira sanat/codex_yolcu/yolcu.png yolcu0:6
 | `kare/yolcu3_0..5` | Paltolu fötrlü yaşlı adam, evrak çantası | tip 3 |
 | `kare/yolcu<tip>_dur` (isteğe bağlı) | Dururken (saatine bakıyor) tek kare | bekleme anı; yoksa yürüyüş karesi |
 
+Bekleme kareleri: `sanat/codex_yolcu_dur/` (referans: yürüyüş sayfası) →
+`python -I sanat/araclar/kes.py parca sanat/codex_yolcu_dur/yolcu_dur.png yolcu0_dur,yolcu1_dur,yolcu2_dur,yolcu3_dur`
+
 Oyun boyu 134 px (ayak tabanı = zemin), sağa bakar; sola giderken aynalanır. Işığı kesen çarpışma şekli değişmez.
 
 ### 2. Sıçan (Bölüm 1 tünel) — `sanat/codex_sican/`
