@@ -17,7 +17,7 @@ const VAR_DB := {   # efekt adına göre temel ses seviyesi
 	"eri": -6.0, "katilas": -8.0, "gaz": -8.0, "yogus": -10.0, "kol": -5.0, "salter": -6.0,
 	"kapi": -5.0, "kepenk": -6.0, "pres": -3.0, "kontrol": -12.0, "geri": -10.0, "kivilcim": -14.0,
 	"menu_gez": -10.0, "menu_onay": -6.0, "menu_geri": -8.0, "gok_gurultu": -12.0, "yukselis": -5.0,
-	"vardiya": -9.0, "yildirim": -3.0,
+	"vardiya": -9.0, "yildirim": -10.0, "simsek_carpma": 0.0,
 	"fark": -6.0, "kayip": -12.0, "catirti": -8.0, "cokme": -4.0, "dalga": -8.0,
 }
 const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozucu": -12.0,
@@ -42,6 +42,8 @@ var _strike_eski := 0
 var _uyari_eski := 0.0
 var _son_uyari := -100.0
 var _yagmurlu := false
+var _kisma: Array[AudioEffectAmplify] = []
+var _kisma_tw: Tween
 
 func _ready() -> void:
 	_i = self
@@ -59,6 +61,14 @@ func _ready() -> void:
 	rv.wet = 0.12
 	rv.dry = 1.0
 	AudioServer.add_bus_effect(ef, rv)
+	# yakına düşen yıldırımda müzik ve ortam bir an geri çekilir (_kis), üst üste binince patlamaz
+	for b in ["Muzik", "Ortam"]:
+		var kis := AudioEffectAmplify.new()
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(b), kis)
+		_kisma.append(kis)
+	var sinir := AudioEffectHardLimiter.new()
+	sinir.ceiling_db = -0.3
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Master"), sinir)
 	_tara()
 	for i in 2:
 		var m := AudioStreamPlayer.new()
@@ -250,9 +260,20 @@ func _process(_delta: float) -> void:
 	if City.strike_id != _strike_eski:
 		_strike_eski = City.strike_id
 		if simdi - _son_uyari < 1.0:
-			_cal("yildirim", null, 0.0, 0.08)
+			_cal("simsek_carpma", null, 0.0, 0.05)
+			_kis()
 		elif _yagmurlu:
-			get_tree().create_timer(randf_range(0.6, 2.2)).timeout.connect(func(): _cal("gok_gurultu", null, randf_range(-4.0, 0.0), 0.1))
+			var uzak := "yildirim" if randf() < 0.35 else "gok_gurultu"
+			get_tree().create_timer(randf_range(0.6, 2.2)).timeout.connect(func(): _cal(uzak, null, randf_range(-4.0, 0.0), 0.1))
+
+## Yıldırım vurunca müzik ve yağmur çekilir, gürleme sönerken geri gelir.
+func _kis() -> void:
+	if _kisma_tw and _kisma_tw.is_valid():
+		_kisma_tw.kill()
+	_kisma_tw = create_tween().set_parallel(true)
+	for k in _kisma:
+		k.volume_db = -11.0
+		_kisma_tw.tween_property(k, "volume_db", 0.0, 2.6).set_delay(0.7).set_trans(Tween.TRANS_SINE)
 
 ## Sahnedeki ses çıkaran nesnelere konumlu döngü bağlar. Kod değişmeden yeni bölümlerde de çalışır.
 func _bagla(kok: Node) -> void:

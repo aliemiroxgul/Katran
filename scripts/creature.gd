@@ -935,8 +935,11 @@ func _update_camera(delta: float) -> void:
 		look.y = clampf((velocity.y - 250.0) * 0.12, 0.0, 70.0)
 	_cam_off = _cam_off.lerp(look, 1.0 - exp(-2.2 * minf(delta, 0.1)))
 	var sh := Vector2.ZERO
+	if Pal.darbe > 0.01:
+		sh = Vector2(sin(_t * 61.0), sin(_t * 47.0 + 1.3)) * maxf(Pal.darbe - Pal.shake, 0.0)
+		Pal.darbe = move_toward(Pal.darbe, 0.0, delta * 9.0)
 	if Pal.shake > 0.01:
-		sh = Vector2(sin(_t * 61.0), sin(_t * 47.0 + 1.3)) * Pal.shake
+		sh += Vector2(sin(_t * 61.0), sin(_t * 47.0 + 1.3)) * Pal.shake
 		Pal.shake = move_toward(Pal.shake, 0.0, delta * 5.0)
 	_cam.offset = _cam_off + sh
 

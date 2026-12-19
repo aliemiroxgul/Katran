@@ -16,6 +16,7 @@ class_name WorldSign
 
 func _ready() -> void:
 	z_index = maxi(z_index, 7)   # sis, yağmur ve buharın üstünde kalsın
+	add_to_group("ipucu_yazisi")   # duraklatma menüsü açıkken gizlenir (Oyun)
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font if Engine.is_editor_hint() else Pal.font(600)
