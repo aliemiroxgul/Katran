@@ -102,6 +102,7 @@ func _squash_check(bottom_y: float) -> void:
 		var half: float = width * 0.5 + p.SOLID_SIZE.x * 0.5 - 2.0
 		if absf(lp.x) < half and bottom_y > lp.y - p.SOLID_SIZE.y and _bottom < lp.y - 4.0:
 			p.melt_now()
+			Ses.cal("ezilme", p.global_position)
 
 func _on_slam() -> void:
 	_slam = 1.0

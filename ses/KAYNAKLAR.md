@@ -24,8 +24,11 @@ Hepsi CC0 (kamu malı); isim vermek zorunlu değil, yine de teşekkür:
 | Extreme Thunder Impact, Munich (844420) | TSP-Talk | https://freesound.org/people/TSP-Talk/sounds/844420/ |
 | Close lightning strike 2018 07 07 (434359) | csengeri | https://freesound.org/people/csengeri/sounds/434359/ |
 | Thunder (253953) | Yoyodaman234 | https://freesound.org/people/Yoyodaman234/sounds/253953/ |
+| Squish sounds effects, squishsplat_impact (ezilme_1) | EZduzziteh | https://opengameart.org/content/squish-sounds-effects |
+| Splat/Squish 4 (515621, ezilme_2) | mrickey13 | https://freesound.org/s/515621/ |
+| Squish impact (500912, ezilme_3) | Bertsz | https://freesound.org/s/500912/ |
 
-`simsek_carpma_*` (yakına düşen yıldırım) son üç kaydın katmanlanmasıdır: `sanat/araclar/yildirim_ses.gd`.
+`simsek_carpma_*` (yakına düşen yıldırım) 844420, 434359 ve 253953 kayıtlarının katmanlanmasıdır: `sanat/araclar/yildirim_ses.gd`.
 
 Müzikler (`ses/muzik`) sentezdir: `python sanat/araclar/ses_uret.py`.
 Bütün efektler, döngüler ve ortam sesleri gerçek kayıttır (sentez yok):
