@@ -74,6 +74,7 @@ z_index = -15
 script = ExtResource("neon")
 position = Vector2(560, -250)
 z_index = -14
+ampul = true
 
 [node name="RainFar" type="Node2D" parent="."]
 script = ExtResource("rain")

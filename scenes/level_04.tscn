@@ -276,6 +276,7 @@ script = ExtResource("neon")
 position = Vector2(2015.0, -440.0)
 text = "OTEL"
 font_size = 40
+ampul = true
 
 [node name="BoardLamp" type="Node2D" parent="World"]
 script = ExtResource("lamp")
