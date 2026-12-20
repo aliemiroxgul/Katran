@@ -82,7 +82,7 @@ const SAHNELER := {
 		{"r": [0.0, 0.0, 0.72, 1.0], "img": "b1_boss", "sure": 5.0, "hiza": [0.4, 0.5],
 			"konus": ["Ak", "Renkleri geri mi istiyorsun?\nGel de al!", [0.24, 0.17], [0.47, 0.1]]},
 		{"r": [0.72, 0.0, 0.28, 1.0], "img": "b1_damla", "renk": true, "sure": 5.0, "yazi_alt": true,
-			"yazi": "Topladığın damlaları makinenin cam depolarına fırlat.\n\nF tuşu: fırlat\nIşık seni eritir,\ngölgede kal."},
+			"yazi": "Topladığın damlaları makinenin cam depolarına fırlat.\n\nF tuşu: fırlat.\nIşık seni eritir,\ngölgede kal."},
 	]}],
 	# --- Kayıp Damlalar (yan hikâye, ek_01..ek_04)
 	"ek_giris": [{"paneller": [

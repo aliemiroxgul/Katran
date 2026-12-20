@@ -308,17 +308,14 @@ func _kare_sec() -> String:
 			# öne eğilip bakar (fenerciye en yakın poz); dik "ileri bakış" pozu oyunda kullanılmıyor
 			return Pal.ak("fenerf", 2.0)
 		FARK:
-			# şüpheden irkilmeye ve fenerini kaldırmaya ara karelerle geç
-			if _st < 0.06:
-				return Pal.ak("fenerf", 0.5)
+			# öne eğilip görür, ara kareyle doğrulup fenerini kaldırır (fenerf_4 -> 5 -> 6)
 			if _st < 0.3:
-				return Pal.ak("fenerf", 0)
+				return Pal.ak("fenerf", 2.0)
 			return Pal.ak("fenerf", 2.5 if _st < 0.42 else 3)
 		ARAMA:
 			if _hiz == 0.0:
-				var f := fmod(_bak, 1.3) / 1.3
-				# eğilip bakar, arada feneri biraz kaldırır
-				return Pal.ak("fenerf", 2.0 if f < 0.55 else 2.5)
+				# öne eğilip bakar; sağa sola dönüşü yön değişimi verir
+				return Pal.ak("fenerf", 2.0)
 	if _hiz > 0.0:
 		return Pal.ak("fenerci", _adim)
 	return "fenerci_0"
