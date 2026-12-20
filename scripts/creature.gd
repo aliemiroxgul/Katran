@@ -103,12 +103,13 @@ var _has_art := false
 ## Codex 6.3 sheet'leri (bekleme, yurumeb, ziplamab, inis, surunmeb, damla, cekme, irkilme) varsa
 ## onlar, yoksa ilk set (yurume, ziplama, surunme) kullanılır. Ölçekler kafa boyu eşit olsun diye ayarlı.
 const ART_SCALE := {"yurume": 0.188, "ziplama": 0.188, "erime": 0.171, "surunme": 0.25,
-	"bekleme": 0.207, "yurumeb": 0.214, "ziplamab": 0.212, "inis": 0.188, "surunmeb": 0.262,
+	"bekleme": 0.207, "yurumeb": 0.214, "ziplamab": 0.25, "inis": 0.188, "surunmeb": 0.262,
 	"damla": 0.2, "cekme": 0.131, "irkilme": 0.127, "gaz": 0.19,
 	"firlat": 0.146, "firlaty": 0.146}
 var _v2 := false          # yeni animasyon seti yüklü mü
 var _fall_v := 0.0        # son havadaki düşüş hızı (iniş sertliği için)
 var _air_t := 0.0
+var _dur_t := 0.0
 var _zipladi := false     # havadaysa zıplayarak mı çıktı (kenardan düşüşte/doğuşta yumak pozu gösterilmez)
 
 # --- yumuşak animasyon durumu (yalnız görsel, render hızında güncellenir)
@@ -309,7 +310,7 @@ func _physics_process(delta: float) -> void:
 		Ses.cal("zipla", global_position)
 		_zipladi = true
 		if _v2:
-			_play(["ziplamab_1"], 22.0)   # derin çömelme (ziplamab_0) tek karede fazla basık görünüyordu
+			_play(["ziplamab_0", "ziplamab_1"], 18.0)   # çömelme -> ara kare -> fırlama; tek karelik basık çömelme yok
 		_coyote = 0.0
 		_sq_v -= 4.0      # kalkışta yukarı esneme
 		for i in 3:
@@ -652,10 +653,10 @@ func _on_land() -> void:
 			for i in 8:
 				_spawn_drip(Vector2(randf_range(-20, 20), -4), Vector2(randf_range(-160, 160), randf_range(-220, -60)), randf_range(1.2, 2.6))
 	elif _fall_v > 520.0:
-		_play(["inis_0", "inis_1", "inis_1", "inis_2", "inis_3"], 16.0)
+		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
 		_squash = 0.4
 	elif _fall_v > 250.0:
-		_play(["inis_0", "inis_3"], 14.0)
+		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 24.0)   # hafif iniş: aynı çömelme, daha hızlı
 
 ## Kol çekme animasyonu (lever.gd çağırır).
 func play_pull() -> void:
@@ -722,10 +723,11 @@ func _frame_v2(moving: bool) -> String:
 					break
 		if not _zipladi:
 			k = maxf(k, 4.0)   # zıplamadan düşerken doğrudan düşüş pozu
+		k = minf(k, 4.0)       # son kare (bacaklar aşağı uzamış) inişte tek karede dikleşme yapıyordu
 		return Pal.ak("ziplamab", k)
 	if heat > 0.5 and in_light and absf(velocity.x) < 70.0:
 		return Pal.ak("irkilme", clampf((heat - 0.5) / 0.5 * 4.0, 0.0, 3.0))
-	if moving:
+	if moving or (_dur_t < 0.3 and not _yuruyus_dik()):
 		return Pal.ak("yurumeb", _walk * 1.33)
 	return Pal.ak("bekleme", _t * 4.0)
 
@@ -829,6 +831,9 @@ func _iz_birak(p: Vector2, tur: int) -> void:
 func _spawn_drip(local_from: Vector2, vel: Vector2, r: float) -> void:
 	_drips.append({"p": global_position + local_from, "v": vel, "r": r, "life": 0.9, "floor": global_position.y, "landed": false})
 
+func _yuruyus_dik() -> bool:
+	return int(floor(_walk * 1.33 * 2.0)) % 16 in [0, 6, 7, 13, 14]
+
 static func _ease(x: float) -> float:
 	return x * x * (3.0 - 2.0 * x)
 
@@ -838,6 +843,13 @@ func _update_fx(delta: float) -> void:
 	_melt_vis = move_toward(_melt_vis, target, delta * (3.5 if form == Form.LIQUID else 2.0))
 	_seq_t += delta
 	_walk += absf(velocity.x) * delta * (0.045 if form == Form.SOLID else 0.06)
+	# durunca yürüme adımı en yakın dik kareye (0/6/14) tamamlanır; alçak kareden duruşa sıçramaz
+	if form == Form.SOLID and absf(velocity.x) <= 12.0 and is_on_floor():
+		_dur_t += delta
+		if not _yuruyus_dik():
+			_walk += delta * 0.9
+	else:
+		_dur_t = 0.0
 	_liq_vis = move_toward(_liq_vis, 1.0 if form != Form.SOLID else 0.0, delta * 3.0)
 	if form == Form.GAS and randf() < 9.0 * delta:
 		_steam.append({"p": global_position + Vector2(randf_range(-16, 16), randf_range(-26, -4)),
