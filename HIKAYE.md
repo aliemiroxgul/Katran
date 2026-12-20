@@ -14,7 +14,10 @@
 Önsöz "Yansıma" (Ak'la oynanan bölüm) menüde ayrı bölüm olarak durur; Yeni Oyun hikâyeyi Bölüm 1'den, giriş ara sahnesiyle başlatır.
 
 ## Ara sahneler (`scripts/hikaye.gd`, `scripts/ara_sahne.gd`)
-- Çizgi roman sayfaları: paneller sırayla belirir, anlatı kutusu daktilo gibi akar, Ak konuşma balonuyla konuşur
+- Stil (2026-12-20): noir foto-roman (Max Payne ara sahnelerindeki gibi boyanmış fotoğraf hissi, sert tek kaynaklı ışık,
+  derin siyahlar, hafif grain). Sayfa düz siyah, paneller ince açık çerçeveli ve vinyetli; anlatı kutusu yarı saydam
+  siyah üstüne daktilo yazısı (Courier New, yoksa oyunun yazısı) ve yazarken imleç.
+- Foto-roman sayfaları: paneller sırayla belirir, anlatı kutusu daktilo gibi akar, Ak konuşma balonuyla konuşur
   (Katran'ın ağzı yok, konuşmaz). Boşluk/Enter/tık sıradaki, Esc ara sahneyi geçer.
 - Bir bölüme önceki bölümden ya da Yeni Oyun'dan girilirken önündeki ara sahne oynar (`Hikaye.ONCE`).
   Aynı bölümü yeniden başlatmak, menüden Devam / Bölümler girişi oynatmaz.
@@ -22,9 +25,12 @@
 - Paneller 1536x1024; sayfada bundan büyük gösterme (en çok 0.802 x 1.0), kareyi 3:2'ye yakın tut, yüzü kesme.
 - Kayıp Damlalar kareleri (`e1`..`e4`) oyunun dokularından kurulur: `sanat/araclar/ek_panel.gd`.
 - Oyun bitince ana menüdeki şehir renklenir: `doku/sehir_renkli.png` (`sanat/araclar/sehir_renkli.gd` üretir).
-- Panel sanatı `sanat/hikaye/panel/*.jpg`. İstemler `sanat/hikaye/<panel>/istem.txt`, ortak stil `STIL.txt`.
-  Karakter sheet'leri: `sheet_katran` (Codex gpt-6.3-astra), `sheet_ak` (AGY gemini-4-neon-high);
-  bütün paneller bu iki sheet'i referans alır. Üretim: `kuyruk.sh agy|codex <panel>...`, oyuna alma: `python -I panele_al.py`.
+- Panel sanatı `sanat/hikaye/panel/*.jpg` (uzun kenar 1536; `b1_damla` dikey 1024x1536). Bütün paneller Codex
+  gpt-6.3-astra ile `sanat/hikaye2` altında üretildi: istemler ve ortak stil `hikaye2/hazirla.py` içinde, karakter sheet'leri
+  `sheet_katran2` ve `sheet_ak2`. Üretim: `python -I hazirla.py`, sonra `sanat/araclar/kuyruk2.sh <klasör> <ad>.png ...`;
+  oyuna alma: `python -I sanat/hikaye2/panele_al.py [ad...]`. Eski çizgi roman istemleri `sanat/hikaye` altında duruyor.
+- Panel yeniden üretilince `hikaye.gd`'deki `hiza`, `odak` (renk_sil), konuşma balonu yeri ve `yazi_alt` yeni kadraja göre
+  ayarlanmalı: yazı kutusu ve balon yüzü kapatmasın.
 - Hata ayıklama: `godot --path . res://scenes/ara_sahne.tscn -- --ara=giris --shot=D:/x.png --shot_at=20`.
 
 ## Renk damlaları (`scripts/renk_damlasi.gd`)

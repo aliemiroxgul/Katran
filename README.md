@@ -198,3 +198,9 @@ Diğer değişiklikler:
 
 ## Hikâye, ara sahneler ve final
 Çizgi roman ara sahneleri, renk damlaları ve renk makinesi finali: `HIKAYE.md`.
+
+## Animasyon ara kareleri (2026-12-20)
+Karakter ve düşman animasyonlarının ara kareleri Codex gpt-6.3-astra ile çizildi (`sanat/araclar/ara_kare.py`,
+işler `sanat/codex_ara`). Ara kareli ailelerde eski k. kare artık `2k`, `2k+1` aradaki pozdur. Kod kareleri eski
+indeksle ister: `Pal.ak(aile, k)` (kesirli k yarım adımda akar), `_play` listeleri `Pal.seri`, kare başına nokta
+tabloları `Pal.ara_px`. Aile listesi `Pal.ARA`. Yeni bir aile eklerken tabloya da yaz; dosyalar yoksa eski düzen çalışır.

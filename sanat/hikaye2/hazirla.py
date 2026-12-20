@@ -104,6 +104,10 @@ P.append(("s2_renkler_dondu", "Morning, FULL WARM COLOUR returned: the same old 
     "light, flowers, warm brick, a faint rainbow over the sea and the white lighthouse in the distance. On a bench in the lower "
     "middle sit " + KATRAN + " and " + AK + " side by side, small in the frame; Ak holds one small red flower and looks at it. "
     "Quiet, warm ending.", KA + ["g1_renkli_sehir.png"]))
+P.append(("b1_damla", GRI + " except one glowing rainbow-coloured water drop. TALL PORTRAIT close-up: " + KATRAN +
+    ". Only his long thin dripping tar hand fills the frame from below, palm up, holding one glowing rainbow drop (red, yellow, green, "
+    "blue bands) that lights his wet black fingers with colour; behind it out of focus the dark iron floor of the lighthouse lantern "
+    "room and cold white light. The drop sits in the upper-middle third. Determined, quiet moment before the throw", K))
 P.append(("e1_tahliye", GRI + " except a few small glowing rainbow-coloured drops. An old brick storm-drain tunnel under the city "
     "with two dark arches; rain water pours through an iron grate in the ceiling in a shaft of light, and with it a few coloured "
     "drops fall and slip into the dark. No characters.", []))
@@ -121,6 +125,6 @@ if __name__ == "__main__":
     for ad, b, m, r in SHEET:
         is_(ad, b, m, r)
     for ad, m, r in P:
-        is_(ad, "1536x1024 landscape story panel", "It is one story panel for the game 'Katran'. " + m + ". Compose with the main "
+        is_(ad, "1024x1536 PORTRAIT story panel" if ad == "b1_damla" else "1536x1024 landscape story panel", "It is one story panel for the game 'Katran'. " + m + ". Compose with the main "
             "subject inside the central 70% of the frame (the edges may be cropped by the layout).", r)
     print(len(SHEET), "sheet,", len(P), "panel")

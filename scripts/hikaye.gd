@@ -48,7 +48,7 @@ const SAHNELER := {
 		]},
 		{"paneller": [
 			{"r": [0.0, 0.0, 0.47, 1.0], "img": "g4_salter", "sure": 3.6, "ses": "salter", "hiza": [0.42, 0.5],
-				"konus": ["Ak", "Bu kadar renk\nfazla.", [0.76, 0.09], [0.5, 0.25]]},
+				"konus": ["Ak", "Bu kadar renk\nfazla.", [0.2, 0.1], [0.4, 0.2]]},
 			{"r": [0.47, 0.0, 0.53, 1.0], "img": "g1_renkli_sehir", "sure": 7.0, "ses": "yansima",
 				"efekt": "renk_sil", "odak": [0.25, 0.26], "hiza": [0.38, 0.5], "yanki": "ŞAK!",
 				"yazi": "Ak şalteri indirdi. Ve renkler söndü.", "yazi_alt": true},
@@ -56,7 +56,7 @@ const SAHNELER := {
 		{"paneller": [
 			{"r": [0.0, 0.0, 0.36, 0.5], "img": "g6_katran_eriyor", "sure": 4.5, "ses": "eri", "yazi_alt": true,
 				"yazi": "Renk gidince ışık bembeyaz kesildi. Artık yakıyordu."},
-			{"r": [0.0, 0.5, 0.36, 0.5], "img": "g7_damla", "sure": 4.5, "ses": "damla", "hiza": [0.5, 1.0],
+			{"r": [0.0, 0.5, 0.36, 0.5], "img": "g7_damla", "sure": 4.5, "ses": "damla", "hiza": [0.5, 1.0], "yazi_alt": true,
 				"yazi": "Ama suya sinen renk sönmemişti."},
 			{"r": [0.36, 0.0, 0.64, 1.0], "img": "g8_yola_cik", "sure": 5.5, "hiza": [0.75, 0.5],
 				"yazi": "Makine fenerin tepesindeydi.\nKatran yol boyu renk damlası toplayıp oraya gidecekti."},
@@ -80,17 +80,17 @@ const SAHNELER := {
 	]}],
 	"boss": [{"paneller": [
 		{"r": [0.0, 0.0, 0.72, 1.0], "img": "b1_boss", "sure": 5.0, "hiza": [0.4, 0.5],
-			"konus": ["Ak", "Renkleri geri mi istiyorsun?\nGel de al!", [0.25, 0.25], [0.53, 0.14]]},
-		{"r": [0.72, 0.0, 0.28, 1.0], "renk": true, "sure": 5.0,
+			"konus": ["Ak", "Renkleri geri mi istiyorsun?\nGel de al!", [0.24, 0.17], [0.47, 0.1]]},
+		{"r": [0.72, 0.0, 0.28, 1.0], "img": "b1_damla", "renk": true, "sure": 5.0, "yazi_alt": true,
 			"yazi": "Topladığın damlaları makinenin cam depolarına fırlat.\n\nF   fırlat\nIşık seni eritir,\ngölgede kal."},
 	]}],
 	# --- Kayıp Damlalar (yan hikâye, ek_01..ek_04)
 	"ek_giris": [{"paneller": [
 		{"r": [0.0, 0.0, 0.64, 1.0], "img": "e1_tahliye", "sure": 5.0, "yazi_alt": true,
 			"yazi": "Renkler söndüğü gece birkaç damla yağmura karışıp şehrin altına sızdı."},
-		{"r": [0.64, 0.0, 0.36, 0.5], "img": "a2_metro", "sure": 4.5, "ses": "damla", "hiza": [1.0, 1.0],
+		{"r": [0.64, 0.0, 0.36, 0.5], "img": "a2_metro", "sure": 4.5, "ses": "damla", "hiza": [0.5, 1.0],
 			"yazi": "Eski tahliye tünellerinde sıkışıp kaldılar."},
-		{"r": [0.64, 0.5, 0.36, 0.5], "img": "g7_damla", "sure": 6.0, "hiza": [0.5, 1.0],
+		{"r": [0.64, 0.5, 0.36, 0.5], "img": "g7_damla", "sure": 6.0, "hiza": [0.5, 1.0], "yazi_alt": true,
 			"yazi": "Katran peşlerinden indi.\nAğır kasayı it, gölgesine sığın."},
 	]}],
 	"ek_kapilar": [{"paneller": [
@@ -108,7 +108,7 @@ const SAHNELER := {
 	"ek_son": [{"paneller": [
 		{"r": [0.0, 0.0, 0.64, 1.0], "img": "g2_katran_mutlu", "sure": 5.0, "hiza": [0.3, 0.5], "ses": "yansima",
 			"yazi": "Katran ışığa teslim olmadı. Gölgesini kabul etti."},
-		{"r": [0.64, 0.0, 0.36, 0.5], "img": "g7_damla", "sure": 4.5, "ses": "damla", "hiza": [0.5, 1.0],
+		{"r": [0.64, 0.0, 0.36, 0.5], "img": "g7_damla", "sure": 4.5, "ses": "damla", "hiza": [0.5, 1.0], "yazi_alt": true,
 			"yazi": "Kayıp damlalar artık onunla."},
 		{"r": [0.64, 0.5, 0.36, 0.5], "img": "g8_yola_cik", "sure": 5.0, "hiza": [0.4, 1.0],
 			"yazi": "Yukarıda, şehirde, her birinin dönecek bir yeri vardı."},

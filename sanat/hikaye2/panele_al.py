@@ -1,4 +1,4 @@
-"""hikaye2/<ad>/<ad>.png -> hikaye/panel/<ad>.jpg (1536 genişlik, kalite 90). Eski jpg revize/panel_eski'ye yedeklenir.
+"""hikaye2/<ad>/<ad>.png -> hikaye/panel/<ad>.jpg (uzun kenar 1536, kalite 90). Eski jpg revize/panel_eski'ye yedeklenir.
 Kullanım: python -I panele_al.py [ad ...]   (ad verilmezse bitmiş hepsi)"""
 import pathlib, shutil, sys
 from PIL import Image
@@ -15,7 +15,8 @@ for ad in adlar:
     if h.exists() and not (YEDEK / h.name).exists():
         shutil.copy2(h, YEDEK / h.name)
     im = Image.open(k).convert("RGB")
-    if im.width != 1536:
-        im = im.resize((1536, round(im.height * 1536 / im.width)), Image.LANCZOS)
+    k = 1536 / max(im.size)   # uzun kenar 1536 (yatay 1536x1024, dikey 1024x1536)
+    if abs(k - 1) > 1e-3:
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     im.save(h, quality=90)
     print("panel", ad, im.size)

@@ -299,12 +299,13 @@ func _kare_sec() -> String:
 			var f := fmod(_st * 4.0, 2.0)
 			return Pal.ak("fenersil", 1.0 + (f if f < 1.5 else 0.5))
 		SUPHE:
-			return "fenerf_2" if _suphe > 0.5 else "fenerf_1"
+			return Pal.ak("fenerf", 1.0 + clampf((_suphe - 0.3) / 0.4, 0.0, 1.0))
 		FARK:
-			return "fenerf_0" if _st < 0.3 else "fenerf_3"
+			return Pal.ak("fenerf", 0 if _st < 0.3 else 3)
 		ARAMA:
 			if _hiz == 0.0:
-				return "fenerf_1" if fmod(_bak, 1.3) < 0.65 else "fenerf_2"
+				var f := fmod(_bak, 1.3) / 1.3
+				return Pal.ak("fenerf", 1.0 if f < 0.4 else (1.5 if f < 0.5 or f >= 0.9 else 2.0))
 	if _hiz > 0.0:
 		return Pal.ak("fenerci", _adim)
 	return "fenerci_0"

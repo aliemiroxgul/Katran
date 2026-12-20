@@ -31,6 +31,7 @@ AILE = {
     "firlaty": (False, "the tar creature throwing a paint drop straight upward"),
     "ziplamab": (False, "the tar creature's jump: crouch, launch stretch, rising, tucked top, falling stretch, pre-landing"),
     "fenerci": (True, "the pale white lantern keeper's slow sneaking walk cycle, holding a lantern on a stick"),
+    "fenerf": (False, "the pale lantern keeper alerted and searching: startled, peering forward, peering back, raising the lantern high"),
     "fenersil": (False, "the pale lantern keeper wiping paint off the lantern glass, then holding it out again"),
     "fenerv": (False, "the pale lantern keeper being hit by tar paint, staggering and collapsing, lantern dropped"),
     "gardiyan": (True, "the pale bulky guard's heavy walk cycle behind a round shield with a bulb"),
@@ -137,12 +138,27 @@ def olc(a):
     cx = (col * np.arange(len(col))).sum() / max(col.sum(), 1)
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, cx, al.sum()
 
+UCAN = {"guve", "ampul", "ampuld"}
+
+def bas(a):
+    """uçan böcek: sağdaki %25'lik şeridin (baş + anten) alfa ağırlık merkezi ve sağ uç."""
+    al = a[..., 3].astype(np.float32)
+    ys, xs = np.where(al > 8)
+    x0, x1 = xs.min(), xs.max() + 1
+    serit = al[:, int(x1 - (x1 - x0) * 0.25):x1]
+    row = serit.sum(1)
+    cy = (row * np.arange(len(row))).sum() / max(row.sum(), 1)
+    return x1, cy
+
 def kes(aile):
     d = ISLER / aile
     js = json.load(open(d / "is.json"))
     n, m, loop = js["n"], js["m"], js["loop"]
     cw, ch = js["hucre"]
-    orig = [np.array(Image.open(f).convert("RGBA")) for f in kareler(aile)][:n]
+    # asıl kareler: yaz() bir kez çalıştıysa sanat/kare yeni numaralıdır, yedekten oku
+    yd = [YEDEK / f"{aile}_{i}.png" for i in range(n)]
+    kaynak = yd if all(f.exists() for f in yd) else kareler(aile)[:n]
+    orig = [np.array(Image.open(f).convert("RGBA")) for f in kaynak]
     yeni = parcalar(key(d / "ara.png"), m)
     if len(yeni) != m:
         print(f"UYARI {aile}: {len(yeni)} parça, {m} bekleniyordu");
@@ -165,9 +181,12 @@ def kes(aile):
             ma, mb = olc(a), olc(b)
             taban = int(round((ma[3] + mb[3]) / 2))
             cx = (ma[4] + mb[4]) / 2
-            pm = olc(np.pad(p, ((0, 0), (0, 0), (0, 0))))
+            pm = olc(p)
             cell = np.zeros((ch, cw, 4), np.uint8)
             ox = int(round(cx - pm[4])); oy = taban - pm[3]
+            if aile in UCAN:
+                (ax, ay), (bx, by), (px, py) = bas(a), bas(b), bas(p)
+                ox = int(round((ax + bx) / 2 - px)); oy = int(round((ay + by) / 2 - py))
             # hücreye sığdır (taşarsa kırp)
             x0, y0 = max(0, ox), max(0, oy)
             x1, y1 = min(cw, ox + p.shape[1]), min(ch, oy + p.shape[0])
@@ -200,8 +219,56 @@ def yaz(aile):
         shutil.copy2(f, KARE / f.name)
     print(aile, len(fs), "kare yazıldı")
 
+def tek(aile, k):
+    """Tek ara kareyi yeniden çizdir: codex_ara/<aile>_k<k>/ (komşu iki asıl kare yan yana)."""
+    loop, tarif = AILE[aile]
+    js = json.load(open(ISLER / aile / "is.json")); n = js["n"]
+    m2 = 2 * n if loop else 2 * n - 1
+    A = Image.open(KARE / f"{aile}_{k - 1}.png").convert("RGBA"); B = Image.open(KARE / f"{aile}_{(k + 1) % m2}.png").convert("RGBA")
+    cw, ch = A.size; gap = max(40, cw // 3)
+    ref = Image.new("RGB", (2 * cw + 3 * gap, ch + 2 * gap), (0, 255, 0))
+    ref.paste(A, (gap, gap), A); ref.paste(B, (2 * gap + cw, gap), B)
+    d = ISLER / f"{aile}_k{k}"; d.mkdir(exist_ok=True); ref.save(d / "ref.png")
+    (d / "refs.txt").write_text("ref.png\n", encoding="utf-8")
+    ek = (ISLER / aile / "duzelt.txt").read_text(encoding="utf-8").strip() if (ISLER / aile / "duzelt.txt").exists() else ""
+    (d / "istem.txt").write_text(
+        f"Using your image generation tool, create one image and save it as ara.png in the current directory. "
+        f"The attached ref.png shows two consecutive key frames of a 2D game sprite ({tarif}): frame A on the left, frame B on the right. "
+        "Draw exactly ONE new figure: the in-between pose exactly halfway between A and B (classic 2D animation in-betweening, "
+        "following arcs, not a blend or ghost). It must be the very same character as A and B: identical design, proportions, "
+        "head, eyes, surface texture, drips, hair/cloth, brush style, same size and same facing direction. " + ek +
+        " One single complete figure centered with wide empty green space around it, nothing cut off. STRICTLY MONOCHROME grayscale "
+        "hand-painted 2D game art exactly like the reference; no text, no numbers, no motion blur, no ghosting. Background: one flat "
+        "uniform pure chroma green (#00FF00), no shadow, no floor line; the sprite contains no green.", encoding="utf-8")
+    json.dump({"aile": aile, "k": k, "hucre": [cw, ch]}, open(d / "is.json", "w"))
+    print("tek is", d.name)
+
+def tekkes(aile, k):
+    d = ISLER / f"{aile}_k{k}"
+    js = json.load(open(ISLER / aile / "is.json")); n = js["n"]; loop = js["loop"]
+    m2 = 2 * n if loop else 2 * n - 1
+    a = np.array(Image.open(KARE / f"{aile}_{k - 1}.png").convert("RGBA")); b = np.array(Image.open(KARE / f"{aile}_{(k + 1) % m2}.png").convert("RGBA"))
+    p = parcalar(key(d / "ara.png"), 1)[0]
+    s_ = float(np.sqrt(((olc(a)[5] + olc(b)[5]) / 2) / max(olc(p)[5], 1)))
+    p = cv2.resize(p, (max(1, int(p.shape[1] * s_)), max(1, int(p.shape[0] * s_))), interpolation=cv2.INTER_AREA)
+    ch, cw = a.shape[:2]
+    ma, mb, pm = olc(a), olc(b), olc(p)
+    ox = int(round((ma[4] + mb[4]) / 2 - pm[4])); oy = int(round((ma[3] + mb[3]) / 2)) - pm[3]
+    if aile in UCAN:
+        (ax, ay), (bx, by), (px, py) = bas(a), bas(b), bas(p)
+        ox = int(round((ax + bx) / 2 - px)); oy = int(round((ay + by) / 2 - py))
+    cell = np.zeros((ch, cw, 4), np.uint8)
+    x0, y0 = max(0, ox), max(0, oy); x1, y1 = min(cw, ox + p.shape[1]), min(ch, oy + p.shape[0])
+    cell[y0:y1, x0:x1] = p[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    Image.fromarray(cell).save(KARE / f"{aile}_{k}.png")
+    if (ISLER / aile / "cikti").exists():
+        Image.fromarray(cell).save(ISLER / aile / "cikti" / f"{aile}_{k}.png")
+    print("tekkes", aile, k, "ölçek", round(s_, 3))
+
 if __name__ == "__main__":
     c = sys.argv[1]
+    if c in ("tek", "tekkes"):
+        {"tek": tek, "tekkes": tekkes}[c](sys.argv[2], int(sys.argv[3])); sys.exit()
     ad = sys.argv[2:] or list(AILE)
     for a in ad:
         {"hazirla": hazirla, "kes": kes, "yaz": yaz}[c](a)
