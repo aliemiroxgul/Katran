@@ -37,6 +37,7 @@ var _gorme := 0.0
 var _home_x := 0.0
 var _ayak := Vector2.ZERO
 var _adim := 0.0
+var _nefes := 0.0          # dururken hafif nefes (donuk görünmesin)
 var _hiz := 0.0
 var _pl: Creature
 var _son := Vector2.ZERO
@@ -270,6 +271,10 @@ func _physics_process(delta: float) -> void:
 			hedef = 90.0
 	_ayak.x += yon * _hiz * delta
 	_adim += _hiz * delta / KARE_ADIM
+	if _hiz == 0.0 and _durum not in [BAYGIN, BLOK, DONUS]:
+		# durunca adım ortasında donmasın: yürüme hızında en yakın tam poza (ayaklar yerde) otursun
+		_adim = move_toward(_adim, ceilf(_adim - 0.001), walk_speed * delta / KARE_ADIM)
+		_nefes += delta
 	_kare = _kare_sec()
 	global_position = global_position.lerp(_ampul_hedef(), 1.0 - exp(-14.0 * delta))
 	direction_deg = rad_to_deg(lerp_angle(deg_to_rad(direction_deg), deg_to_rad(hedef), 1.0 - exp(-4.0 * delta)))
@@ -302,9 +307,7 @@ func _kare_sec() -> String:
 			return "gardv_0"
 		DONUS:
 			return "gardiyan_1"
-	if _hiz > 0.0:
-		return Pal.ak("gardiyan", _adim)
-	return "gardiyan_0"
+	return Pal.ak("gardiyan", _adim)
 
 func _process(delta: float) -> void:
 	super._process(delta)
@@ -321,7 +324,7 @@ func _draw() -> void:
 	var flas := clampf(1.0 - _vur_t / 0.12, 0.0, 1.0) if _vur_t >= 0.0 else 0.0
 	if tx:
 		var sz := tx.get_size() * SC
-		var bob := absf(sin(_adim * PI)) * -2.0 if _hiz > 0.0 else 0.0
+		var bob := absf(sin(_adim * PI)) * -2.0 if _hiz > 0.0 else sin(_nefes * 2.4) * 1.2
 		var sars := sin(_st * 40.0) * 2.0 * _geri if _durum == BLOK else 0.0
 		# dönüşte yarı yolda gövde incelir (ağır dönüş hissi)
 		var sx := yon
