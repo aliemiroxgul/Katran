@@ -31,7 +31,7 @@ AILE = {
     "firlaty": (False, "the tar creature throwing a paint drop straight upward"),
     "ziplamab": (False, "the tar creature's jump: crouch, launch stretch, rising, tucked top, falling stretch, pre-landing"),
     "fenerci": (True, "the pale white lantern keeper's slow sneaking walk cycle, holding a lantern on a stick"),
-    "fenerf": (False, "the pale lantern keeper alerted and searching: startled, peering forward, peering back, raising the lantern high"),
+    "fenerf": (False, "the pale lantern keeper alerted and searching: crouched peering forward, raising the lantern high"),
     "fenersil": (False, "the pale lantern keeper wiping paint off the lantern glass, then holding it out again"),
     "fenerv": (False, "the pale lantern keeper being hit by tar paint, staggering and collapsing, lantern dropped"),
     "gardiyan": (True, "the pale bulky guard's heavy walk cycle behind a round shield with a bulb"),

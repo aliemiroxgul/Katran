@@ -39,7 +39,7 @@ const ARA := {
 	"bekleme": [6, true], "yurumeb": [8, true], "surunmeb": [6, true], "gaz": [6, true],
 	"inis": [4, false], "damla": [4, false], "cekme": [4, false], "irkilme": [4, false], "erime": [6, false],
 	"firlat": [4, false], "firlaty": [4, false], "ziplamab": [6, false],
-	"fenerci": [4, true], "fenerf": [4, false], "fenersil": [4, false], "fenerv": [3, false], "gardiyan": [4, true], "gardv": [3, false],
+	"fenerci": [4, true], "fenerf": [2, false], "fenersil": [4, false], "fenerv": [3, false], "gardiyan": [4, true], "gardv": [3, false],
 	"guve": [6, true], "ampul": [4, true], "ampuld": [4, false], "sican": [6, true],
 	"yolcu0": [6, true], "yolcu1": [6, true], "yolcu2": [6, true], "yolcu3": [6, true],
 }

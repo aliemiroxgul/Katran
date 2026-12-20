@@ -29,7 +29,7 @@ const KARE_ADIM := 15.0
 ## Fenerin karedeki yeri (kare pikseli, ayak ortasına göre, sağa bakarken). kes_dusman.py ile ölçüldü.
 const FENER_PX := {
 	"fenerci_0": Vector2(204, -117), "fenerci_1": Vector2(198, -102), "fenerci_2": Vector2(199, -117), "fenerci_3": Vector2(208, -125),
-	"fenerf_0": Vector2(163, -270), "fenerf_1": Vector2(197, -151), "fenerf_2": Vector2(222, -212), "fenerf_3": Vector2(142, -362),
+	"fenerf_0": Vector2(222, -212), "fenerf_1": Vector2(142, -362),
 	"fenersil_0": Vector2(150, -179), "fenersil_1": Vector2(142, -151), "fenersil_2": Vector2(149, -131), "fenersil_3": Vector2(249, -165),
 	"fenerv_0": Vector2(178, -164), "fenerv_1": Vector2(131, -54), "fenerv_2": Vector2(131, -54),
 }
@@ -329,20 +329,20 @@ func _kare_sec() -> String:
 			return Pal.ak("fenersil", 1.0 + (f if f < 1.5 else 0.5))
 		SUPHE:
 			# öne eğilip bakar (fenerciye en yakın poz); dik "ileri bakış" pozu oyunda kullanılmıyor
-			return Pal.ak("fenerf", 2.0)
+			return Pal.ak("fenerf", 0.0)
 		FARK:
-			# öne eğilip görür (fenerf_4). Eski pozdan gelen fener kaldırma kareleri (fenerf_5-6) fenerci
+			# öne eğilip görür (fenerf_0). Fener kaldırma kareleri (fenerf_1-2) fenerci
 			# modelinden kopuk olduğu için kullanılmıyor; alarmı "!" işareti ve sarsıntı veriyor.
-			return Pal.ak("fenerf", 2.0)
+			return Pal.ak("fenerf", 0.0)
 		ARAMA:
 			if _hiz == 0.0:
 				# öne eğilip bakar; sağa sola dönüşü yön değişimi verir
-				return Pal.ak("fenerf", 2.0)
+				return Pal.ak("fenerf", 0.0)
 	if _hiz > 0.0:
 		return Pal.ak("fenerci", _adim)
 	# kovalarken ya da ararken durdu: yürüme karesinde (topuk havada) donmasın, öne eğilip baksın
 	if _durum in [TAKIP, ARAMA]:
-		return Pal.ak("fenerf", 2.0)
+		return Pal.ak("fenerf", 0.0)
 	return "fenerci_0"
 
 func _process(delta: float) -> void:
