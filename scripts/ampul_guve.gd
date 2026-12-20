@@ -277,15 +277,15 @@ func _draw() -> void:
 	if not Engine.is_editor_hint() and not _boyali:
 		_golge_ciz()
 	var fps := CIRPMA_FPS * (0.45 if _evre == YORGUN else 1.0)
-	var ad := "ampul_%d" % (int(_t * fps) % 4)
+	var ad := Pal.ak("ampul", _t * fps)
 	var aci := 0.0
 	if _evre == SARJ and Pal.tex("kare/ampuld_0"):
-		ad = "ampuld_%d" % (int(_et * 10.0) % 2)
+		ad = Pal.ak("ampuld", fmod(_et * 10.0, 2.0) if fmod(_et * 10.0, 2.0) < 1.5 else 0.5)
 	elif _evre == DALIS and Pal.tex("kare/ampuld_2"):
-		ad = "ampuld_2"
+		ad = Pal.ak("ampuld", 2)
 		aci = clampf(_v.angle() - PI * 0.5, -0.9, 0.9) * (1.0 if _yon > 0.0 else -1.0) * 0.5
 	elif _evre == PARLAMA and Pal.tex("kare/ampuld_3"):
-		ad = "ampuld_3"
+		ad = Pal.ak("ampuld", 3)
 	if _boyali:
 		ad = "ampulyat_0" if _yerde else "ampulv_0"
 		aci = 0.0 if _yerde else _st * 7.0 * -signf(_v.x + 0.01)

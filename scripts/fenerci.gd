@@ -81,7 +81,7 @@ func _zemine_otur() -> void:
 	_hazir = true
 
 func _fener_hedef() -> Vector2:
-	var fp: Vector2 = FENER_PX.get(_kare, FENER_PX["fenerci_0"]) * SC
+	var fp: Vector2 = Pal.ara_px(FENER_PX, _kare, FENER_PX["fenerci_0"]) * SC
 	return _ayak + Vector2(fp.x * yon, fp.y)
 
 # ------------------------------------------------------------------ boya arayüzü
@@ -290,13 +290,14 @@ func _fark() -> void:
 func _kare_sec() -> String:
 	match _durum:
 		BAYGIN:
-			return "fenerv_%d" % (0 if _st < 0.2 else (1 if _st < 0.5 else 2))
+			return Pal.ak("fenerv", clampf(_st / 0.25, 0.0, 2.0))
 		SILME:
 			if _st < 0.45:
-				return "fenersil_0"
+				return Pal.ak("fenersil", clampf(_st / 0.3, 0.0, 0.5))
 			if _st > koruma - 0.5:
-				return "fenersil_3"
-			return "fenersil_%d" % (1 + int(_st * 4.0) % 2)
+				return Pal.ak("fenersil", 3.0 - clampf((koruma - _st) / 0.5, 0.0, 0.5))
+			var f := fmod(_st * 4.0, 2.0)
+			return Pal.ak("fenersil", 1.0 + (f if f < 1.5 else 0.5))
 		SUPHE:
 			return "fenerf_2" if _suphe > 0.5 else "fenerf_1"
 		FARK:
@@ -305,7 +306,7 @@ func _kare_sec() -> String:
 			if _hiz == 0.0:
 				return "fenerf_1" if fmod(_bak, 1.3) < 0.65 else "fenerf_2"
 	if _hiz > 0.0:
-		return "fenerci_%d" % (int(_adim) % 4)
+		return Pal.ak("fenerci", _adim)
 	return "fenerci_0"
 
 func _process(delta: float) -> void:

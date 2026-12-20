@@ -1,0 +1,3 @@
+sheet_katran2.png
+sheet_ak2.png
+g1_renkli_sehir.png

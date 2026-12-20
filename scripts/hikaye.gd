@@ -50,7 +50,7 @@ const SAHNELER := {
 			{"r": [0.0, 0.0, 0.47, 1.0], "img": "g4_salter", "sure": 3.6, "ses": "salter", "hiza": [0.42, 0.5],
 				"konus": ["Ak", "Bu kadar renk\nfazla.", [0.76, 0.09], [0.5, 0.25]]},
 			{"r": [0.47, 0.0, 0.53, 1.0], "img": "g1_renkli_sehir", "sure": 7.0, "ses": "yansima",
-				"efekt": "renk_sil", "odak": [0.37, 0.17], "hiza": [0.38, 0.5], "yanki": "ŞAK!",
+				"efekt": "renk_sil", "odak": [0.25, 0.26], "hiza": [0.38, 0.5], "yanki": "ŞAK!",
 				"yazi": "Ak şalteri indirdi. Ve renkler söndü.", "yazi_alt": true},
 		]},
 		{"paneller": [

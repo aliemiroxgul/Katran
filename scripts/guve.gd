@@ -53,8 +53,7 @@ func _draw() -> void:
 		var a: float = g["a"]
 		var p := Vector2(cos(a) * g["r"] * k, sin(a * 1.7) * g["r"] * g["e"] * k + g["oy"])
 		var sag := sin(a) * signf(g["w"]) < 0.0   # yörüngede hareket yönü
-		var i := int(g["f"]) % 6
-		var t := Pal.tex("kare/guve_%d" % i)
+		var t := Pal.tex("kare/" + Pal.ak("guve", g["f"]))
 		var b: float = boy * g["s"]
 		if t:
 			var h := b * t.get_height() / t.get_width()

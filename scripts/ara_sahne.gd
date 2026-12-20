@@ -1,12 +1,14 @@
 extends Control
-## Çizgi roman ara sahnesi. Hikaye.bekleyen'deki sahneyi sayfa sayfa oynatır, bitince Hikaye.sonra'ya geçer.
+## Noir foto-roman ara sahnesi (siyah sayfa, ince çerçeveli paneller, daktilo anlatı kutusu). Hikaye.bekleyen'deki sahneyi sayfa sayfa oynatır, bitince Hikaye.sonra'ya geçer.
 ## Boşluk / Enter / tık: sıradaki panel (yazı akıyorsa önce yazıyı tamamlar).  Esc: ara sahneyi geç.
 
 const KENAR := Vector2(34, 26)       # sayfa kenar boşluğu
 const ALT := 46.0                    # alttaki ipucu satırı için
-const OLUK := 14.0                   # paneller arası boşluk (gutter)
-const KAGIT := Color(0.055, 0.052, 0.05)
-const KUTU := Color(0.95, 0.9, 0.78)  # anlatı kutusu: eski kâğıt
+const OLUK := 16.0                   # paneller arası boşluk (gutter)
+const KAGIT := Color(0.0, 0.0, 0.0)  # sayfa: düz siyah
+const KUTU := Color(0.015, 0.015, 0.017, 0.88)  # anlatı kutusu: yarı saydam siyah
+const KUTU_YAZI := Color(0.93, 0.92, 0.88)
+const CERCEVE := Color(0.82, 0.81, 0.78)
 const MUREKKEP := Color(0.04, 0.035, 0.03)
 
 var _id := ""
@@ -283,9 +285,12 @@ func _panel_ciz(pn: Dictionary) -> void:
 	var t: float = pn["t"]
 	if pn["resim"] == null:
 		_resimsiz_ciz(ust, v, t)
-	# panel çerçevesi: kalın mürekkep + içte ince kâğıt çizgisi
-	ust.draw_rect(Rect2(Vector2.ZERO, sz), MUREKKEP, false, 6.0)
-	ust.draw_rect(Rect2(Vector2(3, 3), sz - Vector2(6, 6)), Color(0.9, 0.86, 0.76, 0.85), false, 1.5)
+	# kenar kararması (vinyet): fotoğraf baskısı hissi
+	for i in 6:
+		var g := float(i + 1) * minf(sz.x, sz.y) * 0.022
+		ust.draw_rect(Rect2(Vector2(g, g) * 0.5, sz - Vector2(g, g)), Color(0, 0, 0, 0.07), false, g)
+	# panel çerçevesi: siyah sayfada ince açık çizgi
+	ust.draw_rect(Rect2(Vector2(1, 1), sz - Vector2(2, 2)), CERCEVE, false, 2.0)
 	# ses yazısı
 	if v.has("yanki"):
 		var d := t - (1.0 if v.get("efekt", "") != "" else 0.2)
@@ -347,8 +352,8 @@ func _sar(metin: String, font: Font, boy: int, gen: float) -> PackedStringArray:
 
 func _kutu_ciz(ust: Control, metin: String, oran: float, alt: bool) -> void:
 	var sz := ust.size
-	var font := Pal.font(600)
-	var boy := 19 if sz.x > 500 else 17
+	var font := Pal.daktilo(true)
+	var boy := 20 if sz.x > 500 else 17
 	var gen := minf(sz.x * (0.78 if sz.x > 500 else 1.0) - (0.0 if sz.x > 500 else 28.0), 760.0)
 	var satirlar := _sar(metin, font, boy, gen - 28)
 	var w := 0.0
@@ -358,9 +363,8 @@ func _kutu_ciz(ust: Control, metin: String, oran: float, alt: bool) -> void:
 	var kutu := Rect2(Vector2(14, 14), Vector2(w + 28, ara * satirlar.size() + 18))
 	if alt:
 		kutu.position = sz - kutu.size - Vector2(14, 14)
-	ust.draw_rect(Rect2(kutu.position + Vector2(5, 5), kutu.size), Color(0, 0, 0, 0.55))
 	ust.draw_rect(kutu, KUTU)
-	ust.draw_rect(kutu, MUREKKEP, false, 2.5)
+	ust.draw_rect(kutu, Color(CERCEVE, 0.55), false, 1.0)
 	# yazı daktilo gibi akar
 	var kalan := int(round(metin.replace("\n", " ").length() * oran))
 	var y := kutu.position.y + 9 + boy
@@ -368,8 +372,13 @@ func _kutu_ciz(ust: Control, metin: String, oran: float, alt: bool) -> void:
 		if kalan <= 0:
 			break
 		var parca := s.substr(0, kalan)
+		var yaziyor := kalan <= s.length() and oran < 1.0
 		kalan -= s.length() + 1
-		ust.draw_string(font, Vector2(kutu.position.x + 14, y), parca, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, MUREKKEP)
+		var p := Vector2(kutu.position.x + 14, y)
+		ust.draw_string(font, p, parca, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, KUTU_YAZI)
+		if yaziyor:   # daktilo imleci
+			var x := font.get_string_size(parca, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
+			ust.draw_rect(Rect2(p + Vector2(x + 2, -boy * 0.8), Vector2(boy * 0.5, boy * 0.95)), Color(KUTU_YAZI, 0.8))
 		y += ara
 
 func _balon_ciz(ust: Control, k: Array, a: float) -> void:

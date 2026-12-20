@@ -77,7 +77,7 @@ func _zemine_otur() -> void:
 	_hazir = true
 
 func _ampul_hedef() -> Vector2:
-	var fp: Vector2 = AMPUL_PX.get(_kare, AMPUL_PX["gardiyan_0"]) * SC
+	var fp: Vector2 = Pal.ara_px(AMPUL_PX, _kare, AMPUL_PX["gardiyan_0"]) * SC
 	return _ayak + Vector2(fp.x * yon, fp.y)
 
 # ------------------------------------------------------------------ boya arayüzü
@@ -297,13 +297,13 @@ func _algila(gor: bool, duydu: bool) -> void:
 func _kare_sec() -> String:
 	match _durum:
 		BAYGIN:
-			return "gardv_1" if _st < 0.35 else "gardv_2"
+			return Pal.ak("gardv", clampf(1.0 + (_st - 0.25) / 0.2, 1.0, 2.0))
 		BLOK:
 			return "gardv_0"
 		DONUS:
 			return "gardiyan_1"
 	if _hiz > 0.0:
-		return "gardiyan_%d" % (int(_adim) % 4)
+		return Pal.ak("gardiyan", _adim)
 	return "gardiyan_0"
 
 func _process(delta: float) -> void:

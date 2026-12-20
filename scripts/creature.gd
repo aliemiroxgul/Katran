@@ -670,9 +670,9 @@ func play_throw(yukari: bool) -> float:
 	return 0.15
 
 func _play(frames: Array[String], fps: float) -> void:
-	_seq = frames
+	_seq = Pal.seri(frames)   # ara kareler (Codex) varsa liste iki kat uzar, hız da iki kat
 	_seq_t = 0.0
-	_seq_fps = fps
+	_seq_fps = fps * Pal.kat(frames)
 
 func _current_frame() -> String:
 	if not _seq.is_empty():
@@ -697,27 +697,31 @@ func _current_frame() -> String:
 
 func _frame_v2(moving: bool) -> String:
 	if form == Form.GAS:
-		return "gaz_%d" % (int(_t * 7.0) % 6)
+		return Pal.ak("gaz", _t * 7.0)
 	if form == Form.LIQUID:
 		if not is_on_floor() and _air_t > 0.05:
 			if velocity.y < 250.0:
-				return "damla_0"
-			return "damla_1" if velocity.y < 600.0 else "damla_2"
-		return "surunmeb_%d" % (int(_walk * 1.1) % 6) if moving else "surunmeb_%d" % [0, 5][int(_t * 1.5) % 2]
+				return Pal.ak("damla", 0)
+			return Pal.ak("damla", clampf(1.0 + (velocity.y - 300.0) / 600.0, 1.0, 2.0))
+		return Pal.ak("surunmeb", _walk * 1.1) if moving else Pal.ak("surunmeb", [0.0, 5.5, 5.0, 5.5][int(_t * 3.0) % 4])
 	if not is_on_floor() and _air_t > 0.04:
+		# dikey hıza göre 1..5 arası kesirli kare: ara kareler varsa geçişler yarım adımda akar
 		var vy := velocity.y
-		if vy < -330.0:
-			return "ziplamab_1"
-		if vy < -90.0:
-			return "ziplamab_2"
-		if vy < 120.0:
-			return "ziplamab_3"
-		return "ziplamab_4" if vy < 420.0 else "ziplamab_5"
+		var es := [-450.0, -210.0, 15.0, 270.0, 570.0]
+		var k := 1.0
+		if vy >= es[4]:
+			k = 5.0
+		elif vy > es[0]:
+			for j in 4:
+				if vy < es[j + 1]:
+					k = 1.0 + j + (vy - es[j]) / (es[j + 1] - es[j])
+					break
+		return Pal.ak("ziplamab", k)
 	if heat > 0.5 and in_light and absf(velocity.x) < 70.0:
-		return "irkilme_%d" % clampi(int((heat - 0.5) / 0.5 * 4.0), 0, 3)
+		return Pal.ak("irkilme", clampf((heat - 0.5) / 0.5 * 4.0, 0.0, 3.0))
 	if moving:
-		return "yurumeb_%d" % (int(_walk * 1.33) % 8)
-	return "bekleme_%d" % (int(_t * 4.0) % 6)
+		return Pal.ak("yurumeb", _walk * 1.33)
+	return Pal.ak("bekleme", _t * 4.0)
 
 func respawn() -> void:
 	if finished or ascending or kilitli:

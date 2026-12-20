@@ -236,15 +236,15 @@ func _process(delta: float) -> void:
 
 ## Ak'ın karesi: boşta nefes alır (bekleme), top atarken gerilir, depo vurulunca irkilir, makine patlarken siner.
 func _ak_kare() -> void:
-	var ad := "bekleme_%d" % (int(_t * 4.0) % 6)
+	var ad := Pal.ak("bekleme", _t * 4.0)
 	if _bitti >= 0.0:
-		ad = "irkilme_3"
+		ad = Pal.ak("irkilme", 3)
 	elif _top_son < 0.35 and Pal.tex("kare/firlat_2"):
-		ad = "firlat_2" if _top_son < 0.18 else "firlat_3"
+		ad = Pal.ak("firlat", 2.0 + clampf((_top_son - 0.09) / 0.18, 0.0, 1.0))
 	elif _top_kur >= 0.0 and Pal.tex("kare/firlat_0"):
-		ad = "firlat_0" if _top_kur < TOP_KUR * 0.5 else "firlat_1"
+		ad = Pal.ak("firlat", clampf(_top_kur / TOP_KUR * 2.0 - 0.5, 0.0, 1.5))
 	elif _ak_sars > 0.12:
-		ad = "irkilme_%d" % (2 if _ak_sars > 0.7 else (3 if _ak_sars > 0.4 else 1))
+		ad = Pal.ak("irkilme", 2 if _ak_sars > 0.7 else (3 if _ak_sars > 0.4 else 1))
 	var tx := Pal.tex("kare/" + ad)
 	if tx == null or tx == _ak.texture:
 		return

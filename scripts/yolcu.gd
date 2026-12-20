@@ -68,7 +68,7 @@ func _doku() -> Texture2D:
 		var d := Pal.tex("kare/yolcu%d_dur" % tip)
 		if d:
 			return d
-	var k := Pal.tex("kare/yolcu%d_%d" % [tip, int(fposmod(_adim, 1.0) * 6.0)])
+	var k := Pal.tex("kare/" + Pal.ak("yolcu%d" % tip, fposmod(_adim, 1.0) * 6.0))
 	return k if k else Pal.tex("kare/yolcu%d" % tip)
 
 ## Konik uzuv: a'dan b'ye, kalınlık w1'den w2'ye.
