@@ -253,7 +253,14 @@ def tekkes(aile, k):
     p = cv2.resize(p, (max(1, int(p.shape[1] * s_)), max(1, int(p.shape[0] * s_))), interpolation=cv2.INTER_AREA)
     ch, cw = a.shape[:2]
     ma, mb, pm = olc(a), olc(b), olc(p)
-    ox = int(round((ma[4] + mb[4]) / 2 - pm[4])); oy = int(round((ma[3] + mb[3]) / 2)) - pm[3]
+    taban = int(round((ma[3] + mb[3]) / 2))
+    ys = np.where(p[..., 3] > 8)[0]
+    ust = taban - pm[3] + ys.min()          # çizimin tepesi hücrede nereye düşer
+    if ust < 2:                              # tepeden taşacaksa tabana göre küçült
+        k_ = (taban - 2) / (taban - ust)
+        p = cv2.resize(p, (max(1, int(p.shape[1] * k_)), max(1, int(p.shape[0] * k_))), interpolation=cv2.INTER_AREA)
+        pm = olc(p); print("  tepe taşması: ek ölçek", round(k_, 3))
+    ox = int(round((ma[4] + mb[4]) / 2 - pm[4])); oy = taban - pm[3]
     if aile in UCAN:
         (ax, ay), (bx, by), (px, py) = bas(a), bas(b), bas(p)
         ox = int(round((ax + bx) / 2 - px)); oy = int(round((ay + by) / 2 - py))

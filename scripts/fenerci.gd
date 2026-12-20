@@ -301,7 +301,12 @@ func _kare_sec() -> String:
 		SUPHE:
 			return Pal.ak("fenerf", 1.0 + clampf((_suphe - 0.3) / 0.4, 0.0, 1.0))
 		FARK:
-			return Pal.ak("fenerf", 0 if _st < 0.3 else 3)
+			# şüpheden irkilmeye ve fenerini kaldırmaya ara karelerle geç
+			if _st < 0.06:
+				return Pal.ak("fenerf", 0.5)
+			if _st < 0.3:
+				return Pal.ak("fenerf", 0)
+			return Pal.ak("fenerf", 2.5 if _st < 0.42 else 3)
 		ARAMA:
 			if _hiz == 0.0:
 				var f := fmod(_bak, 1.3) / 1.3
