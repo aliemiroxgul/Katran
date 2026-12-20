@@ -655,6 +655,9 @@ func _on_land() -> void:
 			for i in 8:
 				_spawn_drip(Vector2(randf_range(-20, 20), -4), Vector2(randf_range(-160, 160), randf_range(-220, -60)), randf_range(1.2, 2.6))
 	elif absf(velocity.x) > 12.0:
+		_seq = ["ziplamab_9", "ziplamab_10"]   # düşüş -> iniş uzanması (aynı sayfadan), sonra yürüme
+		_seq_t = 0.0
+		_seq_fps = 30.0
 		_squash = 0.25 if _fall_v > 520.0 else 0.0   # koşarak inişte inis karesi yok: basık kare tek karede yürüme boyuna fırlıyordu
 	elif _fall_v > 520.0:
 		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
@@ -836,7 +839,7 @@ func _spawn_drip(local_from: Vector2, vel: Vector2, r: float) -> void:
 	_drips.append({"p": global_position + local_from, "v": vel, "r": r, "life": 0.9, "floor": global_position.y, "landed": false})
 
 func _yuruyus_dik() -> bool:
-	return int(floor(_walk * 1.33 * 2.0)) % 16 in [0, 6, 7, 13, 14]
+	return int(floor(_walk * 1.33 * 2.0)) % 16 in [0, 8]   # duruş (bekleme_0) boyuna en yakın iki yürüme karesi
 
 static func _ease(x: float) -> float:
 	return x * x * (3.0 - 2.0 * x)
@@ -892,6 +895,8 @@ func _update_fx(delta: float) -> void:
 
 	# yön: tek karede ters dönmek yerine kısa bir dönüş
 	var bak := -facing if _bakis_t > 0.0 and _bakis_t < 0.85 else facing
+	if _bakis_t <= 0.0 and signf(_vis_facing) != signf(bak):
+		_vis_facing = bak * 0.5   # yürüyerek dönüşte yön aynı karede değişir; genişlik 0.82->1 açılır
 	_vis_facing = lerpf(_vis_facing, bak, 1.0 - exp(-(9.0 if _bakis_t > 0.0 else 16.0) * dt))
 	# yaylı basılma / esneme (az sönümlü: katran gibi titrer)
 	_sq_v += (-330.0 * _sq - 15.0 * _sq_v) * dt
