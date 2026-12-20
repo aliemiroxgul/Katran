@@ -96,6 +96,12 @@ func _bitir() -> void:
 		return
 	var hedef := Hikaye.sonra if Hikaye.sonra != "" else Oyun.MENU
 	Hikaye.bekleyen = ""
+	# Ara sahneye giriş kararması sürerken Oyun.git isteği yok sayılır: Esc/Boşluk erken basılınca
+	# sahne "bitti" sayılıp takılı kalıyordu. Geçiş bitene kadar bekle, sonra git.
+	while Oyun.gecis_var():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	Oyun.git(hedef, 1.2, false)
 
 func _gui_input(e: InputEvent) -> void:
@@ -103,7 +109,7 @@ func _gui_input(e: InputEvent) -> void:
 		_ilerle()
 		accept_event()
 
-func _unhandled_input(e: InputEvent) -> void:
+func _input(e: InputEvent) -> void:
 	if e is InputEventJoypadButton and e.pressed:   # oyun kolu: A devam, B / Start geç
 		if e.button_index == JOY_BUTTON_A:
 			_ilerle()
@@ -137,6 +143,7 @@ func _ilerle() -> void:
 			son["t0"] -= 30.0   # yazıyı hemen tamamla
 			return
 		if _efekt_suruyor(son):
+			son["t"] = 4.3   # renk efektini sona sar; bir sonraki basış ilerletir
 			return
 	Ses.cal("menu_gez", null, -6.0)
 	_sonraki()

@@ -62,9 +62,13 @@ func _cik() -> void:
 	if _cikti:
 		return
 	_cikti = true
+	while Oyun.gecis_var():   # giriş kararması sürerken istek yok sayılıyordu
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	Oyun.git(Oyun.MENU, 1.4, false)
 
-func _unhandled_input(e: InputEvent) -> void:
+func _input(e: InputEvent) -> void:
 	var esc: bool = e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE
 	var kol: bool = e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]
 	if esc or kol:
