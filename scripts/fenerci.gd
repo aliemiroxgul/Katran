@@ -54,12 +54,14 @@ var _vur_t := -1.0
 var _geri := 0.0
 var _vur_yon := 1.0
 var _kare := "fenerci_0"
-var _onceki_kare := ""     # poz ailesi değişince eski kare kısa süre sönerek kalır (sert sıçrama olmasın)
-var _gecis := 1.0
+var _gecis := 1.0          # poz ailesi değişince kısa bir ezilip toparlanma (sert sıçrama yumuşasın)
 var _onceki_yon := 1.0
+var _aile := "fenerci"     # gösterilen kare ailesi
+var _ara_t := 0.0          # yürüme <-> öne eğilme arasında fenercig_0 ara karesi süresi
+const ARA_SURE := 0.1
 var _isaret := ""           # "?"/"!" en az ISARET_EN_AZ saniye görünür, tek karelik yanıp sönme olmaz
 var _isaret_t := -10.0
-const GECIS_SURE := 0.14
+const GECIS_SURE := 0.12
 const ISARET_EN_AZ := 0.35
 var _bak := 0.0
 var _hazir := false
@@ -276,17 +278,21 @@ func _physics_process(delta: float) -> void:
 	_ayak.x += yon * _hiz * delta
 	_adim += _hiz * delta / KARE_ADIM
 	var yeni := _kare_sec()
-	if yeni.rsplit("_", true, 1)[0] != _kare.rsplit("_", true, 1)[0]:
-		_onceki_kare = _kare
-		_gecis = 0.0
+	var aile := yeni.rsplit("_", true, 1)[0]
+	if aile != _aile:
+		if (aile == "fenerf" and _aile == "fenerci") or (aile == "fenerci" and _aile == "fenerf"):
+			_ara_t = ARA_SURE   # Codex'in çizdiği yarı eğilmiş ara poz
+		else:
+			_gecis = 0.0
+		_aile = aile
 	_gecis = minf(_gecis + delta / GECIS_SURE, 1.0)
-	_kare = yeni
+	_ara_t = maxf(_ara_t - delta, 0.0)
+	_kare = "fenercig_0" if _ara_t > 0.0 else yeni
 	if yon != _onceki_yon:
-		# dönünce fener ışığı gövdenin içinden süzülmesin: yeni yerine hemen otursun
-		global_position = _fener_hedef()
+		# dönüş: gövde bir an ezilip toparlanır, fener ışığı gövdenin içinden süzülmeden hızlıca yeni yanına geçer
+		_gecis = 0.0
 		_onceki_yon = yon
-	else:
-		global_position = global_position.lerp(_fener_hedef(), 1.0 - exp(-16.0 * delta))
+	global_position = global_position.lerp(_fener_hedef(), 1.0 - exp(-(40.0 if _gecis < 1.0 else 16.0) * delta))
 	direction_deg = rad_to_deg(lerp_angle(deg_to_rad(direction_deg), deg_to_rad(hedef), 1.0 - exp(-6.0 * delta)))
 	if _durum in [SILME, BAYGIN]:
 		DusmanOrtak.damlat(_damlalar, _ayak + Vector2(0, -BOY * 0.5), BOY * 0.22, _ayak.y, delta, BoyaAtici.mat(_boya, 0.7), 3.0 if _st < 2.5 else 0.5)
@@ -357,15 +363,10 @@ func _draw() -> void:
 		var bob := absf(sin(_adim * PI)) * -1.5 if _hiz > 0.0 else 0.0
 		var mod := Color.WHITE.lerp(BoyaAtici.mat(_boya), 0.5) if _durum == BAYGIN else Color.WHITE
 		mod = mod.lerp(Color(2.5, 2.5, 2.5), flas)
-		draw_set_transform(ay + Vector2(0, bob), 0.0, Vector2(yon, 1.0))
-		var eski: Texture2D = Pal.tex("kare/" + _onceki_kare) if _gecis < 1.0 and _onceki_kare != "" else null
-		if eski:
-			var esz := eski.get_size() * SC * (FENERF_OLCEK if _onceki_kare.begins_with("fenerf") else 1.0)
-			var g := smoothstep(0.0, 1.0, _gecis)
-			draw_texture_rect(eski, Rect2(-esz.x * 0.5, -esz.y + 4.0 * SC, esz.x, esz.y), false, Color(mod, mod.a * (1.0 - g)))
-			draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y + 4.0 * SC, sz.x, sz.y), false, Color(mod, mod.a * g))
-		else:
-			draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y + 4.0 * SC, sz.x, sz.y), false, mod)
+		# poz değişimi: ayaklar yerde, gövde bir an ezilip toparlanır; dönüş: x ölçeği -1..1 arası kayar
+		var ez := sin(_gecis * PI) * 0.07
+		draw_set_transform(ay + Vector2(0, bob), 0.0, Vector2(yon * (1.0 + ez), 1.0 - ez))
+		draw_texture_rect(tx, Rect2(-sz.x * 0.5, -sz.y + 4.0 * SC, sz.x, sz.y), false, mod)
 		draw_set_transform(Vector2.ZERO)
 	if _durum == SILME:
 		# boyalı cam: silindikçe temizlenir, yanmadan hemen önce kekeler
