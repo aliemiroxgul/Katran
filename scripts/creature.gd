@@ -645,7 +645,7 @@ func _on_land() -> void:
 				_spawn_drip(Vector2(yon * randf_range(6, 14), -4), Vector2(yon * randf_range(80, 220) * (0.6 + guc), randf_range(-200, -80)), randf_range(1.2, 2.4))
 		_iz_birak(global_position, 2)
 	# düşüş hızına göre jöle gibi basılıp yaylanma
-	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0)
+	_sq_v += lerpf(1.2, 5.0, clampf((_fall_v - 120.0) / 800.0, 0.0, 1.0)) * (1.3 if form == Form.LIQUID else 1.0) * (0.5 if form == Form.SOLID and absf(velocity.x) > 12.0 else 1.0)
 	if not _v2:
 		_squash = 1.0
 		return
@@ -654,11 +654,11 @@ func _on_land() -> void:
 			_play(["damla_3", "damla_3"], 12.0)
 			for i in 8:
 				_spawn_drip(Vector2(randf_range(-20, 20), -4), Vector2(randf_range(-160, 160), randf_range(-220, -60)), randf_range(1.2, 2.6))
+	elif absf(velocity.x) > 12.0:
+		_squash = 0.25 if _fall_v > 520.0 else 0.0   # koşarak inişte inis karesi yok: basık kare tek karede yürüme boyuna fırlıyordu
 	elif _fall_v > 520.0:
-		_play(["inis_0"] if absf(velocity.x) > 12.0 else ["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
+		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
 		_squash = 0.4
-	elif absf(velocity.x) > 12.0 and _fall_v > 250.0:
-		_play(["inis_0"], 24.0)   # koşarak hafif iniş: çömelir, dik inis karelerine çıkmadan yürümeye geçer
 	elif _fall_v > 250.0:
 		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 24.0)   # hafif iniş: aynı çömelme, daha hızlı
 
