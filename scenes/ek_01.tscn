@@ -1,0 +1,436 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/block.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/grate.gd" id="grate"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/lever.gd" id="lever"]
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://scripts/dynamic_light_controller.gd" id="dlc"]
+[ext_resource type="Script" path="res://scripts/heavy_crate_shadow_cover.gd" id="crate"]
+[ext_resource type="Script" path="res://scripts/pressure_plate.gd" id="plate"]
+[ext_resource type="Script" path="res://scripts/electric_spark.gd" id="spark"]
+[ext_resource type="Script" path="res://scripts/liquid_drain_pipe.gd" id="pipe"]
+[ext_resource type="Script" path="res://scripts/freight_elevator.gd" id="elev"]
+[ext_resource type="Script" path="res://scripts/two_stage_puzzle_manager.gd" id="puzzle"]
+[ext_resource type="Script" path="res://scripts/objective_trigger.gd" id="obj"]
+[ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="droplet"]
+[ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
+[ext_resource type="Script" path="res://scripts/sign.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/fog.gd" id="fog"]
+[ext_resource type="Script" path="res://scripts/sewer_life.gd" id="life"]
+[ext_resource type="Script" path="res://scripts/sewer_back.gd" id="sewer"]
+[ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 1.15
+glow_strength = 1.05
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
+
+[sub_resource type="ShaderMaterial" id="vigmat"]
+shader = ExtResource("vig")
+
+[node name="Ek01" type="Node2D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="SewerBack" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(-60, -520)
+size = Vector2(1980, 520)
+z_index = -10
+
+[node name="SewerBackAlt" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(200, 60)
+size = Vector2(1300, 200)
+z_index = -10
+
+[node name="Pus" type="Node2D" parent="."]
+script = ExtResource("fog")
+position = Vector2(-60, -110)
+size = Vector2(1980, 112)
+density = 0.28
+value = 0.45
+z_index = 1
+
+[node name="PusAlt" type="Node2D" parent="."]
+script = ExtResource("fog")
+position = Vector2(200, 160)
+size = Vector2(1300, 102)
+density = 0.35
+value = 0.45
+z_index = 1
+
+[node name="Damlalar" type="Node2D" parent="."]
+script = ExtResource("life")
+x_from = 210.0
+x_to = 1490.0
+ceiling_y = 60.0
+floor_y = 260.0
+drip_count = 10
+avoid = PackedVector2Array(220, 345, 1320, 1380)
+water = PackedVector2Array(480, 1480)
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="DolguSol" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-60, 60)
+size = Vector2(200, 320)
+style = 3
+
+[node name="DolguSag" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1560, 60)
+size = Vector2(360, 320)
+style = 3
+
+[node name="DolguAlt" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(140, 320)
+size = Vector2(1420, 60)
+style = 3
+
+[node name="LeftWall" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-120, -580)
+size = Vector2(60, 960)
+style = 1
+
+[node name="Ceiling" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-120, -580)
+size = Vector2(2100, 60)
+style = 0
+
+[node name="RightWall" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1920, -580)
+size = Vector2(60, 960)
+style = 1
+
+[node name="MainFloorLeft" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-60, 0)
+size = Vector2(278, 60)
+style = 0
+
+[node name="ElevatorHatch" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(218, 0)
+size = Vector2(124, 60)
+style = 0
+
+[node name="MainFloorMid" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(342, 0)
+size = Vector2(968, 60)
+style = 0
+
+[node name="MainFloorRight" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1390, 0)
+size = Vector2(530, 60)
+style = 0
+
+[node name="BasementFloor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(180, 260)
+size = Vector2(1360, 60)
+style = 5
+
+[node name="BasementRightWall" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1500, 60)
+size = Vector2(60, 260)
+style = 1
+
+[node name="BasementLeftWall" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(140, 60)
+size = Vector2(60, 260)
+style = 1
+
+[node name="CatwalkFloor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(360, -240)
+size = Vector2(1560, 36)
+style = 0
+
+[node name="CatwalkLeftStop" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(360, -320)
+size = Vector2(24, 80)
+style = 1
+
+[node name="Crate1" type="RigidBody2D" parent="World"]
+script = ExtResource("crate")
+position = Vector2(160, 0)
+size = Vector2(66, 66)
+push_speed = 130.0
+
+[node name="Spot1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(420, -200)
+length = 240.0
+spread_deg = 44.0
+fixture = 1
+
+[node name="Spot2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(620, -200)
+length = 240.0
+spread_deg = 44.0
+fixture = 1
+
+[node name="Spot3" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(820, -200)
+length = 240.0
+spread_deg = 44.0
+fixture = 1
+
+[node name="Plate1" type="Area2D" parent="World"]
+script = ExtResource("plate")
+position = Vector2(1010, 0)
+size = Vector2(74, 12)
+target_door_path = NodePath("../HatchDoor")
+
+[node name="HatchDoor" type="StaticBody2D" parent="World"]
+script = ExtResource("door")
+position = Vector2(1140, -110)
+size = Vector2(56, 110)
+
+[node name="HatchHeader" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1140, -204)
+size = Vector2(56, 94)
+style = 1
+
+[node name="MeltLamp" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(1270, -190)
+length = 230.0
+spread_deg = 44.0
+fixture = 1
+
+[node name="DrainPipe" type="Area2D" parent="World"]
+script = ExtResource("pipe")
+position = Vector2(1350, 0)
+pipe_width = 36.0
+pipe_height = 240.0
+travel_speed = 240.0
+exit_offset_y = 14.0
+
+[node name="Checkpoint1" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1260, 260)
+kind = 0
+
+[node name="SparkB1" type="Area2D" parent="World"]
+script = ExtResource("spark")
+position = Vector2(1060, 260)
+size = Vector2(90, 20)
+
+[node name="BaseLamp1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(920, 70)
+length = 220.0
+spread_deg = 40.0
+fixture = 1
+
+[node name="BaseCtrl1" type="Node" parent="World/BaseLamp1"]
+script = ExtResource("dlc")
+is_blinking = true
+on_duration = 2.0
+off_duration = 2.0
+
+[node name="SparkB2" type="Area2D" parent="World"]
+script = ExtResource("spark")
+position = Vector2(760, 260)
+size = Vector2(90, 20)
+
+[node name="BaseLamp2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(620, 70)
+length = 220.0
+spread_deg = 40.0
+fixture = 1
+
+[node name="BaseCtrl2" type="Node" parent="World/BaseLamp2"]
+script = ExtResource("dlc")
+is_blinking = true
+on_duration = 2.2
+off_duration = 1.8
+
+[node name="BasementLever" type="Area2D" parent="World"]
+script = ExtResource("lever")
+position = Vector2(460, 260)
+door_path = NodePath("../FreightElevator")
+
+[node name="FreightElevator" type="AnimatableBody2D" parent="World"]
+script = ExtResource("elev")
+position = Vector2(280, 238)
+size = Vector2(120, 22)
+travel_offset = Vector2(0, -478)
+speed = 115.0
+active = false
+hatch_path = NodePath("../ElevatorHatch")
+
+[node name="SwingLamp1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(760, -500)
+length = 300.0
+spread_deg = 40.0
+fixture = 1
+
+[node name="SwingCtrl1" type="Node" parent="World/SwingLamp1"]
+script = ExtResource("dlc")
+is_swinging = false
+swing_angle = 30.0
+swing_speed = 1.6
+
+[node name="SwingLamp2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(1180, -500)
+length = 300.0
+spread_deg = 40.0
+fixture = 1
+
+[node name="SwingCtrl2" type="Node" parent="World/SwingLamp2"]
+script = ExtResource("dlc")
+is_swinging = false
+swing_angle = 32.0
+swing_speed = 1.8
+swing_phase = 1.4
+
+[node name="PuzzleManager" type="Node" parent="World"]
+script = ExtResource("puzzle")
+input_1_path = NodePath("../BasementLever")
+input_2_path = NodePath("../Plate1")
+target_door_path = NodePath("../ExitDoor")
+require_simultaneous = false
+controllers_to_swing = Array[NodePath]([NodePath("../SwingLamp1/SwingCtrl1"), NodePath("../SwingLamp2/SwingCtrl2")])
+
+[node name="ExitDoor" type="StaticBody2D" parent="World"]
+script = ExtResource("door")
+position = Vector2(1580, -350)
+size = Vector2(64, 110)
+
+[node name="ExitHeader" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1580, -520)
+size = Vector2(64, 170)
+style = 1
+
+[node name="ExitZone" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1780, -240)
+kind = 1
+next_scene = "res://scenes/ek_02.tscn"
+yukselerek = false
+
+[node name="S1" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(170, -120)
+konu = "kasa"
+text = "Kasayı it
+gölgesinde yürü"
+
+[node name="S2" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(1440, -130)
+konu = "boru"
+text = "Işıkta eri
+borudan sız"
+
+[node name="S3" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(1180, 130)
+konu = "elektrik"
+text = "Sıvıyken elektrik çarpar
+karanlıkta katılaş"
+
+[node name="Obj1" type="Area2D" parent="World"]
+script = ExtResource("obj")
+objective_text = "Ağır kasayı ışık koridorundan geçir, basınç plakasına oturt"
+set_on_ready = true
+
+[node name="Obj2" type="Area2D" parent="World"]
+script = ExtResource("obj")
+position = Vector2(1010, 0)
+objective_text = "Işıkta eriyip borudan alt kata sız, ana kolu çek"
+listen_node_path = NodePath("../Plate1")
+
+[node name="Obj3" type="Area2D" parent="World"]
+script = ExtResource("obj")
+position = Vector2(460, 260)
+objective_text = "Asansörle yukarı çık, sallanan ışıkların arasından geç"
+listen_node_path = NodePath("../BasementLever")
+
+[node name="Droplet1" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+zemine_otur = false
+position = Vector2(1500, -24)
+
+[node name="Droplet2" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+zemine_otur = false
+position = Vector2(1430, 232)
+
+[node name="Droplet3" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+zemine_otur = false
+position = Vector2(960, -270)
+
+[node name="Katran" type="CharacterBody2D" parent="World"]
+script = ExtResource("creature")
+gaz_kontrol = true
+gas_duration = 4.5
+speed_gas = 190.0
+gas_rise = 135.0
+position = Vector2(60, 0)
+z_index = 2
+
+[node name="Camera2D" type="Camera2D" parent="World/Katran"]
+position = Vector2(0, -60)
+zoom = Vector2(1.25, 1.25)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+limit_left = -120
+limit_top = -580
+limit_right = 1980
+limit_bottom = 380
+
+[node name="FX" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Vignette" type="ColorRect" parent="FX"]
+material = SubResource("vigmat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="FX"]
+script = ExtResource("hud")
+title = "KAYIP DAMLALAR"
+subtitle = "1  ·  Ağır Gölge"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -1,0 +1,11 @@
+# Çalışma klasörleri: yalnız istem.txt / refs.txt / kim.txt ve karakter sheet'leri repoda.
+# Panellerin oyundaki hali panel/*.jpg.
+*/*.png
+*/*.jpg
+!sheet_katran/sheet_katran.png
+!sheet_ak/sheet_ak.png
+!panel/*.jpg
+*/agy.json
+*/agy.err
+*/log.txt
+*.log

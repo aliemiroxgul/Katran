@@ -1,0 +1,370 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/block.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://scripts/dynamic_light_controller.gd" id="dlc"]
+[ext_resource type="Script" path="res://scripts/heavy_crate_shadow_cover.gd" id="crate"]
+[ext_resource type="Script" path="res://scripts/electric_spark.gd" id="spark"]
+[ext_resource type="Script" path="res://scripts/pressure_plate.gd" id="plate"]
+[ext_resource type="Script" path="res://scripts/two_stage_puzzle_manager.gd" id="puzzle"]
+[ext_resource type="Script" path="res://scripts/riddle_terminal.gd" id="riddle"]
+[ext_resource type="Script" path="res://scripts/deceptive_door_controller.gd" id="deceptive"]
+[ext_resource type="Script" path="res://scripts/sign.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/objective_trigger.gd" id="obj"]
+[ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="droplet"]
+[ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
+[ext_resource type="Script" path="res://scripts/fog.gd" id="fog"]
+[ext_resource type="Script" path="res://scripts/sewer_life.gd" id="life"]
+[ext_resource type="Script" path="res://scripts/sewer_back.gd" id="sewer"]
+[ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 1.15
+glow_strength = 1.05
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
+
+[sub_resource type="ShaderMaterial" id="vigmat"]
+shader = ExtResource("vig")
+
+[node name="Ek02" type="Node2D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="SewerBack" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(-80, -400)
+size = Vector2(3160, 400)
+z_index = -10
+
+[node name="SewerBackCukur" type="Node2D" parent="."]
+script = ExtResource("sewer")
+position = Vector2(2360, 0)
+size = Vector2(720, 160)
+z_index = -10
+
+[node name="Pus" type="Node2D" parent="."]
+script = ExtResource("fog")
+position = Vector2(-80, -120)
+size = Vector2(3160, 122)
+density = 0.3
+value = 0.45
+z_index = 1
+
+[node name="Damlalar" type="Node2D" parent="."]
+script = ExtResource("life")
+x_from = -60.0
+x_to = 2340.0
+ceiling_y = -400.0
+floor_y = 0.0
+drip_count = 14
+avoid = PackedVector2Array(550, 690, 1130, 1270, 2030, 2110)
+water = PackedVector2Array(-60, 560, 680, 1140, 1260, 1560)
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="DolguSol" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-80, 80)
+size = Vector2(2440, 240)
+style = 3
+
+[node name="DolguSag" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2360, 220)
+size = Vector2(720, 100)
+style = 3
+
+[node name="LeftWall" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-140, -460)
+size = Vector2(60, 780)
+style = 1
+
+[node name="Ceiling" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-140, -460)
+size = Vector2(3280, 60)
+style = 0
+
+[node name="RightWall" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3080, -460)
+size = Vector2(60, 780)
+style = 1
+
+[node name="TunnelFloor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-80, 0)
+size = Vector2(2520, 80)
+style = 0
+
+[node name="LowBarrier1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(560, -340)
+size = Vector2(120, 316)
+style = 4
+
+[node name="LowBarrier2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1140, -340)
+size = Vector2(120, 316)
+style = 4
+
+[node name="Spark1" type="Area2D" parent="World"]
+script = ExtResource("spark")
+position = Vector2(300, 0)
+size = Vector2(84, 20)
+
+[node name="MeltLamp1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(460, -240)
+length = 280.0
+spread_deg = 42.0
+fixture = 1
+
+[node name="SwingLamp1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(860, -280)
+length = 320.0
+spread_deg = 40.0
+fixture = 1
+
+[node name="Ctrl1" type="Node" parent="World/SwingLamp1"]
+script = ExtResource("dlc")
+is_swinging = true
+swing_angle = 30.0
+swing_speed = 1.6
+
+[node name="Spark2" type="Area2D" parent="World"]
+script = ExtResource("spark")
+position = Vector2(860, 0)
+size = Vector2(84, 20)
+
+[node name="MeltLamp2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(1050, -240)
+length = 280.0
+spread_deg = 44.0
+fixture = 1
+
+[node name="Checkpoint1" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1420, 0)
+kind = 0
+
+[node name="CrateTwin" type="RigidBody2D" parent="World"]
+script = ExtResource("crate")
+position = Vector2(1600, 0)
+size = Vector2(64, 64)
+push_speed = 80.0
+
+[node name="PlateA" type="Area2D" parent="World"]
+script = ExtResource("plate")
+position = Vector2(1740, 0)
+size = Vector2(68, 12)
+
+[node name="PlateB" type="Area2D" parent="World"]
+script = ExtResource("plate")
+position = Vector2(1900, 0)
+size = Vector2(68, 12)
+
+[node name="RiddleGateHeader" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2040, -400)
+size = Vector2(64, 290)
+style = 1
+
+[node name="RiddleGate" type="StaticBody2D" parent="World"]
+script = ExtResource("door")
+position = Vector2(2040, -110)
+size = Vector2(64, 110)
+
+[node name="TwinPuzzle" type="Node" parent="World"]
+script = ExtResource("puzzle")
+input_1_path = NodePath("../PlateA")
+input_2_path = NodePath("../PlateB")
+target_door_path = NodePath("../RiddleGate")
+require_simultaneous = true
+
+[node name="ReturnPoint" type="Node2D" parent="World"]
+position = Vector2(2260, 0)
+
+[node name="RiddleTerminal" type="Area2D" parent="World"]
+script = ExtResource("riddle")
+position = Vector2(2260, 0)
+title = "TAŞ YAZIT"
+riddle_text = "Işıkta erir iz bırakmam, karanlıkta ağırlaşır yol açarım, sıcakta yükselir tavana kaçarım. Beni durduran tek zıtlık nedir?"
+
+[node name="StepPlatform" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2360, -80)
+size = Vector2(110, 22)
+style = 0
+
+[node name="Door1Floor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2520, -160)
+size = Vector2(560, 32)
+style = 0
+
+[node name="Door1Sign" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(2650, -215)
+text = "KAPI I: Karanlığın Ağırlığı"
+
+[node name="FakeLamp1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(2800, -340)
+length = 200.0
+spread_deg = 36.0
+melts = false
+flicker = true
+fixture = 1
+
+[node name="FakePortal1" type="Area2D" parent="World"]
+script = ExtResource("deceptive")
+position = Vector2(3010, -160)
+is_correct = false
+return_target_path = NodePath("../ReturnPoint")
+flash_message = "YANLIŞ KAPI  ·  GÖLGE SENİ GERİ ÇEKTİ"
+
+[node name="Door2Floor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2520, 0)
+size = Vector2(560, 32)
+style = 0
+
+[node name="Door2Sign" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(2650, -60)
+text = "KAPI II: Işığın Keskinliği"
+
+[node name="TruePortal2" type="Area2D" parent="World"]
+script = ExtResource("deceptive")
+position = Vector2(3010, 0)
+is_correct = true
+next_scene = "res://scenes/ek_03.tscn"
+
+[node name="LowerPitFloor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2360, 160)
+size = Vector2(720, 60)
+style = 0
+
+[node name="Door3Sign" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(2650, 100)
+text = "KAPI III: Boşluğun Sessizliği"
+
+[node name="FakeLamp3" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(2800, 40)
+length = 160.0
+spread_deg = 36.0
+melts = false
+flicker = true
+fixture = 1
+
+[node name="FakePortal3" type="Area2D" parent="World"]
+script = ExtResource("deceptive")
+position = Vector2(3010, 160)
+is_correct = false
+return_target_path = NodePath("../ReturnPoint")
+flash_message = "YANLIŞ KAPI  ·  GÖLGE SENİ GERİ ÇEKTİ"
+
+[node name="S1" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(440, -110)
+konu = "sizma"
+text = "Işıkta eri
+duvarın altından sız"
+
+[node name="S2" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(1820, -130)
+konu = "plaka"
+text = "İki plaka, tek ağırlık yetmez
+biri sen ol"
+
+[node name="Obj1" type="Area2D" parent="World"]
+script = ExtResource("obj")
+objective_text = "Sallanan ışıkları ve kıvılcımları aş"
+set_on_ready = true
+
+[node name="Obj2" type="Area2D" parent="World"]
+script = ExtResource("obj")
+position = Vector2(1500, 0)
+objective_text = "İki basınç plakasına aynı anda bas"
+
+[node name="Obj3" type="Area2D" parent="World"]
+script = ExtResource("obj")
+position = Vector2(2140, 0)
+objective_text = "Taş yazıtı oku, doğru kapıyı seç"
+
+[node name="Droplet1" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+zemine_otur = false
+position = Vector2(760, -140)
+
+[node name="Droplet2" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+zemine_otur = false
+position = Vector2(1980, -24)
+
+[node name="Droplet3" type="Area2D" parent="World"]
+script = ExtResource("droplet")
+zemine_otur = false
+position = Vector2(2420, 132)
+
+[node name="Katran" type="CharacterBody2D" parent="World"]
+script = ExtResource("creature")
+gaz_kontrol = true
+gas_duration = 4.5
+speed_gas = 190.0
+gas_rise = 135.0
+position = Vector2(60, 0)
+z_index = 2
+
+[node name="Camera2D" type="Camera2D" parent="World/Katran"]
+position = Vector2(0, -60)
+zoom = Vector2(1.25, 1.25)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+limit_left = -140
+limit_top = -460
+limit_right = 3140
+limit_bottom = 320
+
+[node name="FX" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Vignette" type="ColorRect" parent="FX"]
+material = SubResource("vigmat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="FX"]
+script = ExtResource("hud")
+title = "KAYIP DAMLALAR"
+subtitle = "2  ·  Üç Kapının Yalanı"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -43,5 +43,5 @@ func _draw() -> void:
 		var a := strength * 0.09 * sin(PI * minf(k * 1.4, 1.0)) * (1.0 - k)
 		var lit := lx
 		var c := Pal.g(0.55 + lit * 0.8, a * (1.0 + lit * 1.5))
-		draw_circle(p["p"], rad, c, true, -1.0, false)
-		draw_circle(p["p"] + Vector2(rad * 0.35, -rad * 0.2), rad * 0.6, c, true, -1.0, false)
+		Ciz.daire(self, p["p"], rad, c)
+		Ciz.daire(self, p["p"] + Vector2(rad * 0.35, -rad * 0.2), rad * 0.6, c)

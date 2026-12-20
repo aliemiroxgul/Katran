@@ -70,12 +70,12 @@ func _draw() -> void:
 			draw_rect(r, Pal.g(0.16))
 			var x := 9.0
 			while x < size.x - 4.0:
-				draw_circle(Vector2(x, size.y * 0.5), 2.2, Pal.g(0.02), true, -1.0, true)
+				Ciz.daire(self, Vector2(x, size.y * 0.5), 2.2, Pal.g(0.02))
 				x += 10.0
 		2:
 			var y := 4.0
 			while y < size.y - 3.0:
 				draw_line(Vector2(3, y), Vector2(size.x - 3, y), Pal.g(Pal.METAL_HI), 2.5, true)
 				y += 7.0
-	draw_rect(r, Pal.g(0.42), false, 2.0, true)
+	Ciz.cerceve(self, r, Pal.g(0.42), 2.0)
 	draw_line(Vector2(0, 0.5), Vector2(size.x, 0.5), Pal.g(pulse * 1.4), 1.5, true)

@@ -11,21 +11,44 @@ class_name City
 @export_range(0.0, 0.3) var shade := 0.08
 @export_range(0.0, 1.0) var lit_chance := 0.12
 @export var windows := true
+## Pencerelerin inebileceği en alt y (altı görünen sahnelerde yukarı çek: iskele).
+@export var window_bottom := -40.0
 @export var sky := false
 @export var moon := Vector2.ZERO
 ## Boyalı şehir dokusu kullanılsın mı (yoksa prosedürel kutular çizilir).
 @export var painted := false
+## Boyalı şehrin dokusu (ana menü, oyun bitince renkli olanını takar).
+@export var doku := "doku/sehir"
 @export var painted_height := 620.0
 @export_range(0.0, 1.0) var painted_shade := 1.0
+## Boyalı şehrin alt kısmının bu oranı karanlığa karışır (altı görünen sahneler: çatılar).
+@export_range(0.0, 1.0) var painted_fade := 0.0
 ## Bu katman şimşeği üretir (sahnede tek bir City'de açık olmalı).
 @export var lightning := false
 ## Şimşek çakınca bu katman aydınlansın mı.
 @export var react_to_lightning := false
+## Şimşek aralığı (sn) ve ilk çakma. Fırtına bölümünde sık, sokakta seyrek.
+@export var strike_min := 10.0
+@export var strike_max := 24.0
+@export var first_strike := 6.0
+## Çakmadan önce uzakta gürleyen uyarı süresi (sn): gök hafifçe kıpırdar, yer titrer.
+@export var warn_time := 0.0
 ## Çatılardaki uçak ikaz lambaları yavaşça yanıp söner.
 @export var beacons := false
 
 ## 0..1: o anki şimşek parlaklığı. Yağmur, sis, su birikintileri okur.
 static var flash := 0.0
+## Ayarlar: ışık çakmaları azaltılsın mı (ışığa duyarlı oyuncular için). Yalnız görüntüyü etkiler.
+static var az_cakma := false
+
+## Çizimde kullanılacak şimşek parlaklığı (oyun mantığı `flash`ı okur).
+static func parlak() -> float:
+	return flash * (0.18 if az_cakma else 1.0)
+
+## 0..1: yaklaşan şimşeğin uyarısı (warn_time > 0 ise). Storm ve HUD okur.
+static var warn := 0.0
+## Her çakmada bir artar: fırtına bir çakmayı bir kez uygular.
+static var strike_id := 0
 
 var _t := 0.0
 var _next_strike := 6.0
@@ -41,6 +64,8 @@ func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	if lightning and not Engine.is_editor_hint():
 		flash = 0.0
+		warn = 0.0
+		_next_strike = first_strike
 	if sky or moon != Vector2.ZERO:
 		_sky_node = Node2D.new()
 		_sky_node.z_index = -1
@@ -57,8 +82,19 @@ func _process(delta: float) -> void:
 	_t += delta
 	if lightning:
 		_next_strike -= delta
+		warn = 0.0
+		var rumble := 0.0
+		if warn_time > 0.0 and _next_strike < warn_time:
+			warn = 1.0 - _next_strike / warn_time
+			Pal.add_shake(0.4 + 0.8 * warn)
+			# bulutların içinde uzak, sönük çakmalar
+			if randf() < delta * 7.0:
+				rumble = randf_range(0.06, 0.16) * warn
 		if _next_strike <= 0.0:
-			_next_strike = randf_range(10.0, 24.0)
+			_next_strike = randf_range(strike_min, strike_max)
+			strike_id += 1
+			warn = 0.0
+			Pal.add_shake(2.6)
 			_pulses.clear()
 			var t0 := _t
 			for i in randi_range(2, 4):
@@ -68,6 +104,8 @@ func _process(delta: float) -> void:
 		for p in _pulses:
 			if _t >= p.x:
 				f = maxf(f, p.y * exp(-(_t - p.x) * 8.0))
+		if rumble > 0.0:
+			_pulses.append(Vector2(_t, rumble))
 		flash = f
 	if _beacon_node:
 		_beacon_node.queue_redraw()
@@ -77,7 +115,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw_sky() -> void:
-	var fl := flash if not Engine.is_editor_hint() else 0.0
+	var fl := parlak() if not Engine.is_editor_hint() else 0.0
 	_sky_flash = fl
 	if sky:
 		var r := Rect2(x_from, -1400, x_to - x_from, 1400)
@@ -85,27 +123,32 @@ func _draw_sky() -> void:
 			PackedColorArray([Pal.g(fl * 0.12), Pal.g(fl * 0.12), Pal.g(0.065 + fl * 0.3), Pal.g(0.065 + fl * 0.3)]))
 	if moon != Vector2.ZERO:
 		for k in 5:
-			_sky_node.draw_circle(moon, 90.0 - k * 16.0, Pal.g(1.0, 0.025), true, -1.0, true)
+			Ciz.daire(_sky_node, moon, 90.0 - k * 16.0, Pal.g(1.0, 0.025))
 		var mt := Pal.tex("kare/ay")
 		if mt:
 			_sky_node.draw_texture_rect(mt, Rect2(moon - mt.get_size() * 0.9, mt.get_size() * 1.8), false, Pal.g(1.4))
 		else:
-			_sky_node.draw_circle(moon, 26.0, Pal.g(1.25), true, -1.0, true)
+			Ciz.daire(_sky_node, moon, 26.0, Pal.g(1.25))
 
 func _draw_beacons() -> void:
 	for p in _beacon_pts:
 		var b := 0.5 + 0.5 * sin(_t * 1.6 + p.x * 0.13)
-		_beacon_node.draw_circle(p, 2.0, Pal.g(0.3 + 1.2 * b * b), true, -1.0, true)
+		Ciz.daire(_beacon_node, p, 2.0, Pal.g(0.3 + 1.2 * b * b))
 
 func _draw() -> void:
-	if painted and Pal.tex("doku/sehir"):
-		var t := Pal.tex("doku/sehir")
+	if painted and Pal.tex(doku):
+		var t := Pal.tex(doku)
 		var sc := painted_height / t.get_height()
 		draw_set_transform(Vector2(x_from, -painted_height * 0.9), 0.0, Vector2(sc, sc))
-		var fl := flash if react_to_lightning else 0.0
+		var fl := parlak() if react_to_lightning else 0.0
 		_drawn_flash = fl
 		draw_texture_rect(t, Rect2(0, 0, (x_to - x_from) / sc, t.get_height()), true, Pal.g(painted_shade * (1.0 + fl * 1.6)))
 		draw_set_transform(Vector2.ZERO)
+		if painted_fade > 0.0:
+			var alt := painted_height * 0.1 + 2.0
+			var ust := alt - painted_height * painted_fade
+			draw_polygon(PackedVector2Array([Vector2(x_from, ust), Vector2(x_to, ust), Vector2(x_to, alt), Vector2(x_from, alt)]),
+				PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color.BLACK, Color.BLACK]))
 		return
 	_beacon_pts.clear()
 	var rng := RandomNumberGenerator.new()
@@ -130,7 +173,7 @@ func _draw() -> void:
 			draw_line(Vector2(tx + 26, top - 8), Vector2(tx + 28, top), Pal.g(s + 0.02), 2.0)
 		if windows:
 			var wy := top + 24.0
-			while wy < -40.0:
+			while wy < window_bottom:
 				var wx := x + 18.0
 				while wx < x + bw - 24.0:
 					var roll := rng.randf()

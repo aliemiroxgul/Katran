@@ -1,0 +1,3 @@
+kapi.png
+menfez.png
+trafo.png

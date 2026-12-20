@@ -2,3 +2,16 @@
 *.tmp
 sanat/**/log.txt
 sanat/**/kosu.txt
+
+# SF Pro Display: Apple lisansı dağıtıma izin vermez, herkes kendi kopyasını koyar
+sanat/font/SF-Pro-*
+
+# görsel revize çalışma dosyaları (ara kare hattı, panel üretimi)
+sanat/revize/
+sanat/codex_ara/*/cikti/
+sanat/codex_ara/*/ref.png
+sanat/codex_ara/*.log
+sanat/hikaye2/*.log
+sanat/hikaye2/*/*.png
+!sanat/hikaye2/sheet_*/sheet_*2.png
+__pycache__/

@@ -25,9 +25,6 @@ class_name Crusher
 @export var phase := 0.0
 
 const HEAD_H := 34.0
-## Sesler (sanat/ses/). Dosya yoksa sessiz geçer.
-const SFX_SLAM := ["res://sanat/ses/pres_carpma_0.ogg"]
-const SFX_SQUISH := ["res://sanat/ses/ezilme_0.ogg", "res://sanat/ses/ezilme_1.ogg", "res://sanat/ses/ezilme_2.ogg"]
 
 var _head: AnimatableBody2D
 var _col: CollisionShape2D
@@ -35,8 +32,6 @@ var _bottom := 0.0
 var _t := 0.0
 var _slam := 0.0
 var _dust: Array[Dictionary] = []
-var _slam_sfx: AudioStreamPlayer2D
-var _squish_sfx: AudioStreamPlayer2D
 
 func _ready() -> void:
 	_head = AnimatableBody2D.new()
@@ -50,31 +45,6 @@ func _ready() -> void:
 	_bottom = rest_bottom
 	_t = phase
 	_sync()
-	if not Engine.is_editor_hint():
-		_slam_sfx = _make_player(SFX_SLAM, -4.0)
-		_squish_sfx = _make_player(SFX_SQUISH, 0.0)
-
-func _make_player(paths: Array, db: float) -> AudioStreamPlayer2D:
-	var rnd := AudioStreamRandomizer.new()
-	rnd.random_pitch = 1.08
-	rnd.random_volume_offset_db = 1.5
-	for path in paths:
-		if ResourceLoader.exists(path):
-			rnd.add_stream(-1, load(path))
-	if rnd.streams_count == 0:
-		return null
-	var a := AudioStreamPlayer2D.new()
-	a.stream = rnd
-	a.volume_db = db
-	a.max_distance = 1400.0
-	a.max_polyphony = 2
-	add_child(a)
-	return a
-
-func _sfx(a: AudioStreamPlayer2D, at_local: Vector2) -> void:
-	if a:
-		a.position = at_local
-		a.play()
 
 func _sync() -> void:
 	if _col:
@@ -114,6 +84,10 @@ func _physics_process(delta: float) -> void:
 	_slam = maxf(0.0, _slam - delta * 3.0)
 	for d in _dust:
 		d["p"] = d["p"] + d["v"] * delta
+		if d.has("spark"):
+			d["v"] = d["v"] + Vector2(0, 900.0 * delta)
+			d["life"] = d["life"] - delta * 1.8
+			continue
 		d["v"] = d["v"] * (1.0 - 3.0 * delta)
 		d["life"] = d["life"] - delta * 1.4
 	_dust = _dust.filter(func(d): return d["life"] > 0.0)
@@ -128,14 +102,20 @@ func _squash_check(bottom_y: float) -> void:
 		var half: float = width * 0.5 + p.SOLID_SIZE.x * 0.5 - 2.0
 		if absf(lp.x) < half and bottom_y > lp.y - p.SOLID_SIZE.y and _bottom < lp.y - 4.0:
 			p.melt_now()
-			_sfx(_squish_sfx, lp)
+			Ses.cal("ezilme", p.global_position)
 
 func _on_slam() -> void:
 	_slam = 1.0
-	_sfx(_slam_sfx, Vector2(0, low_bottom))
+	Ses.cal("pres", global_position + Vector2(0, low_bottom))
+	if Rect2(global_position + Vector2(-width, 0), Vector2(width * 2.0, low_bottom + 40.0)).intersects(Pal.view_rect(self)):
+		Pal.add_shake(1.6)
 	for i in 14:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		_dust.append({"p": Vector2(side * width * 0.5, low_bottom + 12.0), "v": Vector2(side * randf_range(40, 150), randf_range(-60, -10)), "life": 1.0, "r": randf_range(2, 5)})
+	# metal metale: kenarlardan kısa, parlak kıvılcımlar
+	for i in 10:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_dust.append({"p": Vector2(side * width * 0.45, low_bottom + 8.0), "v": Vector2(side * randf_range(120, 320), randf_range(-260, -60)), "life": 0.7, "r": 0.0, "spark": true})
 
 func _draw() -> void:
 	var b := _bottom
@@ -175,6 +155,9 @@ func _draw() -> void:
 		draw_line(Vector2(-width * 0.45, b + 1.0), Vector2(width * 0.45, b + 1.0), Pal.g(Pal.NEON, 0.35 + 0.5 * blink), 1.5)
 	# toz ve sıçrayan katran
 	for d in _dust:
-		draw_circle(d["p"], d["r"] * (1.6 - d["life"] * 0.6), Pal.g(0.55, 0.12 * d["life"]), true, -1.0, true)
+		if d.has("spark"):
+			draw_line(d["p"], d["p"] - (d["v"] as Vector2) * 0.02, Pal.g(2.6, d["life"]), 1.2, true)
+			continue
+		Ciz.daire(self, d["p"], d["r"] * (1.6 - d["life"] * 0.6), Pal.g(0.55, 0.12 * d["life"]))
 	if _slam > 0.0:
 		draw_line(Vector2(-width * 0.6, low_bottom + 15.0), Vector2(width * 0.6, low_bottom + 15.0), Pal.g(0.9, 0.3 * _slam), 2.0)

@@ -73,7 +73,7 @@ func _sync() -> void:
 
 func _process(_delta: float) -> void:
 	if react_to_lightning and _mat and not Engine.is_editor_hint():
-		_mat.set_shader_parameter("flash", City.flash)
+		_mat.set_shader_parameter("flash", City.parlak())
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)

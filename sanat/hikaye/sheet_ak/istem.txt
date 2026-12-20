@@ -1,0 +1,12 @@
+Generate one image (1536x1024 landscape) and save it as sheet_ak.png in this folder. Do not write any other file.
+It is a CHARACTER MODEL SHEET of 'Ak', the villain: the exact colour-opposite twin of the creature in ref_katran.png. Same species and same anatomy (big bulbous head merging into a pear-shaped body, no neck, short stumpy legs, long thin arms, no mouth, no nose), but:
+- body is bright porcelain / chalk WHITE with cool pale-gray shading and a thin dark ink outline,
+- the two eyes are small round pits of pure BLACK (the negative of Katran's glowing white eyes),
+- instead of tar drips he has tiny sharp white frost-like flakes at the elbows and chin,
+- posture is the opposite too: tall, upright, chest out, arrogant and cold, long fingers steepled or pointing,
+- one accessory only: a thin dark leather tool belt with a small brass wrench, because he is an inventor.
+Layout, all the same scale, evenly spaced, nothing overlapping or cut by the border:
+Top row: full-body turnaround - side view facing LEFT, front view, three-quarter view, back view.
+Bottom row: five small upper-body expression studies shown through eye shape and pose: smug, scheming with fingers steepled, angry, shocked, and one pose gripping a big lever handle with both hands, pulling it down.
+Background: plain flat medium-dark warm gray (#5E5A55) paper, no shadows, no floor line.
+COMIC STYLE: graphic-novel comic art, European bande-dessinee feel, bold confident hand-inked linework with varied line weight, ink hatching, gouache shading with subtle halftone dot texture. NOT pixel art, NOT 3D render, NOT anime. Absolutely no text, no letters, no labels, no arrows, no logos, no watermark.
