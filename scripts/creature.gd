@@ -310,7 +310,9 @@ func _physics_process(delta: float) -> void:
 		Ses.cal("zipla", global_position)
 		_zipladi = true
 		if _v2:
-			_play(["ziplamab_0", "ziplamab_1"], 18.0)   # çömelme -> ara kare -> fırlama; tek karelik basık çömelme yok
+			_seq = ["ziplamab_0", "ziplamab_1"]   # çömelme -> ara kare; sonra havada k>=1.5 (kolları başın üstündeki ince kare atlanır)
+			_seq_t = 0.0
+			_seq_fps = 30.0
 		_coyote = 0.0
 		_sq_v -= 4.0      # kalkışta yukarı esneme
 		for i in 3:
@@ -653,10 +655,10 @@ func _on_land() -> void:
 			for i in 8:
 				_spawn_drip(Vector2(randf_range(-20, 20), -4), Vector2(randf_range(-160, 160), randf_range(-220, -60)), randf_range(1.2, 2.6))
 	elif _fall_v > 520.0:
-		_play(["inis_0", "inis_1", "inis_1"] if absf(velocity.x) > 12.0 else ["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
+		_play(["inis_0"] if absf(velocity.x) > 12.0 else ["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
 		_squash = 0.4
 	elif absf(velocity.x) > 12.0 and _fall_v > 250.0:
-		_play(["inis_0", "inis_1"], 24.0)   # koşarak hafif iniş: çömelir, dik inis karelerine çıkmadan yürümeye geçer
+		_play(["inis_0"], 24.0)   # koşarak hafif iniş: çömelir, dik inis karelerine çıkmadan yürümeye geçer
 	elif _fall_v > 250.0:
 		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 24.0)   # hafif iniş: aynı çömelme, daha hızlı
 
@@ -715,7 +717,7 @@ func _frame_v2(moving: bool) -> String:
 		# dikey hıza göre 1..5 arası kesirli kare: ara kareler varsa geçişler yarım adımda akar
 		var vy := velocity.y
 		var es := [-450.0, -210.0, 15.0, 270.0, 570.0]
-		var k := 1.0
+		var k := 1.5
 		if vy >= es[4]:
 			k = 5.0
 		elif vy > es[0]:
@@ -725,11 +727,11 @@ func _frame_v2(moving: bool) -> String:
 					break
 		if not _zipladi:
 			k = maxf(k, 4.0)   # zıplamadan düşerken doğrudan düşüş pozu
-		k = minf(k, 4.0)       # son kare (bacaklar aşağı uzamış) inişte tek karede dikleşme yapıyordu
+		k = clampf(k, 1.5, 4.0)       # son kare (bacaklar aşağı uzamış) inişte tek karede dikleşme yapıyordu
 		return Pal.ak("ziplamab", k)
 	if heat > 0.5 and in_light and absf(velocity.x) < 70.0:
 		return Pal.ak("irkilme", clampf((heat - 0.5) / 0.5 * 4.0, 0.0, 3.0))
-	if moving or (_dur_t < 0.3 and not _yuruyus_dik()):
+	if moving or (_dur_t < 0.2 and not _yuruyus_dik()):
 		return Pal.ak("yurumeb", _walk * 1.33)
 	return Pal.ak("bekleme", _t * 4.0)
 
@@ -849,7 +851,7 @@ func _update_fx(delta: float) -> void:
 	if form == Form.SOLID and absf(velocity.x) <= 12.0 and is_on_floor():
 		_dur_t += delta
 		if not _yuruyus_dik():
-			_walk += delta * 0.9
+			_walk += delta * 3.0
 	else:
 		_dur_t = 0.0
 	_liq_vis = move_toward(_liq_vis, 1.0 if form != Form.SOLID else 0.0, delta * 3.0)
