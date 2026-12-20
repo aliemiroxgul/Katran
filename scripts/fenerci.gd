@@ -80,8 +80,14 @@ func _zemine_otur() -> void:
 	global_position = _fener_hedef()
 	_hazir = true
 
+## fenerf kareleri eski çizimden geldiği için fenerciden ~%10 küçük çizilmiş; aynı boyda görünsün.
+const FENERF_OLCEK := 1.1
+
+func _kare_olcek() -> float:
+	return FENERF_OLCEK if _kare.begins_with("fenerf") else 1.0
+
 func _fener_hedef() -> Vector2:
-	var fp: Vector2 = Pal.ara_px(FENER_PX, _kare, FENER_PX["fenerci_0"]) * SC
+	var fp: Vector2 = Pal.ara_px(FENER_PX, _kare, FENER_PX["fenerci_0"]) * SC * _kare_olcek()
 	return _ayak + Vector2(fp.x * yon, fp.y)
 
 # ------------------------------------------------------------------ boya arayüzü
@@ -329,7 +335,7 @@ func _draw() -> void:
 	var tx := Pal.tex("kare/" + _kare)
 	var flas := clampf(1.0 - _vur_t / 0.12, 0.0, 1.0) if _vur_t >= 0.0 else 0.0
 	if tx:
-		var sz := tx.get_size() * SC
+		var sz := tx.get_size() * SC * _kare_olcek()
 		var bob := absf(sin(_adim * PI)) * -1.5 if _hiz > 0.0 else 0.0
 		var mod := Color.WHITE.lerp(BoyaAtici.mat(_boya), 0.5) if _durum == BAYGIN else Color.WHITE
 		mod = mod.lerp(Color(2.5, 2.5, 2.5), flas)
