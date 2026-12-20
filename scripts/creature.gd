@@ -653,8 +653,10 @@ func _on_land() -> void:
 			for i in 8:
 				_spawn_drip(Vector2(randf_range(-20, 20), -4), Vector2(randf_range(-160, 160), randf_range(-220, -60)), randf_range(1.2, 2.6))
 	elif _fall_v > 520.0:
-		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
+		_play(["inis_0", "inis_1", "inis_1"] if absf(velocity.x) > 12.0 else ["inis_0", "inis_1", "inis_2", "inis_3"], 16.0)   # asıl kare adları; Pal.seri ara kareleri ekler
 		_squash = 0.4
+	elif absf(velocity.x) > 12.0 and _fall_v > 250.0:
+		_play(["inis_0", "inis_1"], 24.0)   # koşarak hafif iniş: çömelir, dik inis karelerine çıkmadan yürümeye geçer
 	elif _fall_v > 250.0:
 		_play(["inis_0", "inis_1", "inis_2", "inis_3"], 24.0)   # hafif iniş: aynı çömelme, daha hızlı
 
