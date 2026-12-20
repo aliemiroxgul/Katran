@@ -69,7 +69,8 @@ P.append(("g3_ak_lab", "Inside the lantern room at the top of the white lighthou
     "Cold white light from the room against the warm sunset outside.", A))
 P.append(("g4_salter", "Extreme dramatic close-up, low angle. " + AK + ". His white porcelain hands grip a heavy iron lever handle "
     "and pull it down hard; sparks burst from the switch box, hard white light rakes across his face. His black eyes narrowed with "
-    "contempt. The head is in the upper middle of the frame.", A))
+    "contempt. The head is in the upper middle of the frame. His face is a perfectly smooth round porcelain surface with NO mouth, "
+    "no beak, no chin spike and no thorns; his arms and shoulders are smooth with no spikes or protrusions.", A))
 P.append(("g6_katran_eriyor", GRI + ". A dark night street. " + KATRAN + ". He stands under a street lamp whose light has turned "
     "harsh, blinding white; where the light touches him he is melting, his raised arm dripping away in long strands, puddles of tar "
     "at his feet. He recoils in pain. Horror noir lighting.", K))

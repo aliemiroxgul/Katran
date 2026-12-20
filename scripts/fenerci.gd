@@ -305,7 +305,8 @@ func _kare_sec() -> String:
 			var f := fmod(_st * 4.0, 2.0)
 			return Pal.ak("fenersil", 1.0 + (f if f < 1.5 else 0.5))
 		SUPHE:
-			return Pal.ak("fenerf", 1.0 + clampf((_suphe - 0.3) / 0.4, 0.0, 1.0))
+			# öne eğilip bakar (fenerciye en yakın poz); dik "ileri bakış" pozu oyunda kullanılmıyor
+			return Pal.ak("fenerf", 2.0)
 		FARK:
 			# şüpheden irkilmeye ve fenerini kaldırmaya ara karelerle geç
 			if _st < 0.06:
@@ -316,7 +317,8 @@ func _kare_sec() -> String:
 		ARAMA:
 			if _hiz == 0.0:
 				var f := fmod(_bak, 1.3) / 1.3
-				return Pal.ak("fenerf", 1.0 if f < 0.4 else (1.5 if f < 0.5 or f >= 0.9 else 2.0))
+				# eğilip bakar, arada feneri biraz kaldırır
+				return Pal.ak("fenerf", 2.0 if f < 0.55 else 2.5)
 	if _hiz > 0.0:
 		return Pal.ak("fenerci", _adim)
 	return "fenerci_0"

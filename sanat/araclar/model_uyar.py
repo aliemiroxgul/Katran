@@ -16,9 +16,20 @@ from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ara_kare as ak
 
-def hazirla(aile, modeller):
+TARIF = {
+    "ampuld": ("model.png shows the correct design of a 2D game enemy: a grey patterned moth whose abdomen ends in a glass light bulb "
+               "screwed onto the REAR END of its body (the bulb continues the body line behind the moth, it does not hang). "
+               "poz.png shows an older drawing of the same moth in a specific pose where the bulb wrongly hangs straight down "
+               "under the chest. Redraw the pose of poz.png EXACTLY (same wing positions and angles, same body angle, same facing "
+               "direction, same size) but with the bulb attached at the rear end of the body like in model.png, and the "
+               "design, texture and brush style of model.png. "),
+}
+
+def hazirla(aile, modeller, secili=None):
     n = len([p for p in ak.YEDEK.glob(f"{aile}_*.png") if p.stem.rsplit("_", 1)[1].isdigit()])
     for k in range(n):
+        if secili is not None and k not in secili:
+            continue
         d = ak.ISLER / f"uyar_{aile}_{k}"; d.mkdir(exist_ok=True)
         eski = ak.YEDEK / f"{aile}_{k}_eskimodel.png"
         poz = Image.open(eski if eski.exists() else ak.YEDEK / f"{aile}_{k}.png").convert("RGBA")
@@ -29,6 +40,13 @@ def hazirla(aile, modeller):
         for m in ms: mp.paste(m, (x, 40), m); x += m.width + 40
         mp.save(d / "model.png")
         (d / "refs.txt").write_text("model.png\nposz.png\n".replace("posz", "poz"), encoding="utf-8")
+        if aile in TARIF:
+            (d / "istem.txt").write_text(
+                "Using your image generation tool, create one image and save it as ara.png in the current directory. "
+                + TARIF[aile] + "One single complete figure centered with wide empty green space around it, nothing cut off. "
+                "STRICTLY MONOCHROME grayscale hand-painted 2D game art like model.png; no text, no numbers. Background: one flat "
+                "uniform pure chroma green (#00FF00), no shadow; the sprite contains no green.", encoding="utf-8")
+            print("is", d.name); continue
         (d / "istem.txt").write_text(
             "Using your image generation tool, create one image and save it as ara.png in the current directory. "
             "model.png shows the correct character design of a 2D game enemy: a hunched pale wax-like lantern keeper with a BIG "
@@ -38,7 +56,7 @@ def hazirla(aile, modeller):
             "specific pose that is missing the wax cloak on the back. "
             "Redraw the pose of poz.png EXACTLY (same body posture, same arm positions, same lantern position and stick angle, "
             "same facing direction, same head size and overall proportions of the silhouette) but with the design, surface "
-            "texture, back wax strands and brush style of model.png. The head stays big, bald and smooth like in model.png. "
+            "texture, back wax strands and brush style of model.png. The head stays big, bald and smooth like in model.png, seen in side profile; NO wax strands around the face, forehead or cheeks: the strands start only at the back of the skull. "
             "One single complete figure centered with wide empty green space around it, nothing "
             "cut off. STRICTLY MONOCHROME grayscale hand-painted 2D game art like model.png; no text, no numbers. Background: one "
             "flat uniform pure chroma green (#00FF00), no shadow, no floor line; the sprite contains no green.", encoding="utf-8")
@@ -50,9 +68,10 @@ def bbox(a):
 
 def kes(aile):
     ak.YEDEK
-    k = 0
-    while (ak.ISLER / f"uyar_{aile}_{k}").exists():
+    for k in range(64):
         d = ak.ISLER / f"uyar_{aile}_{k}"
+        if not d.exists() or not (d / "ara.png").exists():
+            continue
         eski = ak.YEDEK / f"{aile}_{k}_eskimodel.png"
         o = np.array(Image.open(eski if eski.exists() else ak.YEDEK / f"{aile}_{k}.png").convert("RGBA"))
         p = ak.parcalar(ak.key(d / "ara.png"), 1)[0]
@@ -68,7 +87,7 @@ def kes(aile):
         if not (ak.YEDEK / f"{aile}_{k}_eskimodel.png").exists():
             Image.fromarray(o).save(ak.YEDEK / f"{aile}_{k}_eskimodel.png")
         Image.fromarray(cell).save(ak.YEDEK / f"{aile}_{k}.png")
-        print("uyar", aile, k, "olcek", round(s, 3)); k += 1
+        print("uyar", aile, k, "olcek", round(s, 3))
 
 if __name__ == "__main__":
-    {"hazirla": lambda: hazirla(sys.argv[2], sys.argv[3].split(",")), "kes": lambda: kes(sys.argv[2])}[sys.argv[1]]()
+    {"hazirla": lambda: hazirla(sys.argv[2], sys.argv[3].split(","), [int(x) for x in sys.argv[4].split(",")] if len(sys.argv) > 4 else None), "kes": lambda: kes(sys.argv[2])}[sys.argv[1]]()

@@ -140,6 +140,25 @@ def olc(a):
 
 UCAN = {"guve", "ampul", "ampuld"}
 
+def yerlestir(p, axp, ayp, tx, ty, cw, ch, pay=2):
+    """p çizimini, içindeki (axp, ayp) noktası hücrede (tx, ty)'ye gelecek şekilde koyar.
+    Hücreden taşacaksa kırpmak yerine o noktanın çevresinde sığacak kadar küçültür."""
+    ys, xs = np.where(p[..., 3] > 8)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    f = 1.0
+    for ihtiyac, yer in ((axp - x0, tx - pay), (x1 - axp, cw - pay - tx), (ayp - y0, ty - pay), (y1 - ayp, ch - pay - ty)):
+        if ihtiyac > 0 and yer < ihtiyac:
+            f = min(f, max(yer, 1) / ihtiyac)
+    if f < 1.0:
+        p = cv2.resize(p, (max(1, int(round(p.shape[1] * f))), max(1, int(round(p.shape[0] * f)))), interpolation=cv2.INTER_AREA)
+        axp, ayp = axp * f, ayp * f
+    ox, oy = int(round(tx - axp)), int(round(ty - ayp))
+    cell = np.zeros((ch, cw, 4), np.uint8)
+    a0, b0 = max(0, ox), max(0, oy); a1, b1 = min(cw, ox + p.shape[1]), min(ch, oy + p.shape[0])
+    if a1 > a0 and b1 > b0:
+        cell[b0:b1, a0:a1] = p[b0 - oy:b1 - oy, a0 - ox:a1 - ox]
+    return cell, f
+
 def bas(a):
     """uçan böcek: sağdaki %25'lik şeridin (baş + anten) alfa ağırlık merkezi ve sağ uç."""
     al = a[..., 3].astype(np.float32)
@@ -182,18 +201,12 @@ def kes(aile):
             taban = int(round((ma[3] + mb[3]) / 2))
             cx = (ma[4] + mb[4]) / 2
             pm = olc(p)
-            cell = np.zeros((ch, cw, 4), np.uint8)
-            ox = int(round(cx - pm[4])); oy = taban - pm[3]
+            axp, ayp, tx, ty = pm[4], pm[3], cx, taban
             if aile in UCAN:
                 (ax, ay), (bx, by), (px, py) = bas(a), bas(b), bas(p)
-                ox = int(round((ax + bx) / 2 - px)); oy = int(round((ay + by) / 2 - py))
-            # hücreye sığdır (taşarsa kırp)
-            x0, y0 = max(0, ox), max(0, oy)
-            x1, y1 = min(cw, ox + p.shape[1]), min(ch, oy + p.shape[0])
-            if x1 > x0 and y1 > y0:
-                cell[y0:y1, x0:x1] = p[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
-            tas = (ox < 0) or (oy < 0) or (ox + p.shape[1] > cw) or (oy + p.shape[0] > ch)
-            if tas: print(f"  not: ara {k} hücreden taşıyor, kırpıldı")
+                axp, ayp, tx, ty = px, py, (ax + bx) / 2, (ay + by) / 2
+            cell, f = yerlestir(p, axp, ayp, tx, ty, cw, ch)
+            if f < 1.0: print(f"  not: ara {k} hücreye sığsın diye {f:.3f} küçültüldü")
             seq.append(cell)
     for i, c in enumerate(seq):
         Image.fromarray(c).save(out / f"{aile}_{i}.png")
@@ -254,19 +267,12 @@ def tekkes(aile, k):
     ch, cw = a.shape[:2]
     ma, mb, pm = olc(a), olc(b), olc(p)
     taban = int(round((ma[3] + mb[3]) / 2))
-    ys = np.where(p[..., 3] > 8)[0]
-    ust = taban - pm[3] + ys.min()          # çizimin tepesi hücrede nereye düşer
-    if ust < 2:                              # tepeden taşacaksa tabana göre küçült
-        k_ = (taban - 2) / (taban - ust)
-        p = cv2.resize(p, (max(1, int(p.shape[1] * k_)), max(1, int(p.shape[0] * k_))), interpolation=cv2.INTER_AREA)
-        pm = olc(p); print("  tepe taşması: ek ölçek", round(k_, 3))
-    ox = int(round((ma[4] + mb[4]) / 2 - pm[4])); oy = taban - pm[3]
+    axp, ayp, tx, ty = pm[4], pm[3], (ma[4] + mb[4]) / 2, taban
     if aile in UCAN:
         (ax, ay), (bx, by), (px, py) = bas(a), bas(b), bas(p)
-        ox = int(round((ax + bx) / 2 - px)); oy = int(round((ay + by) / 2 - py))
-    cell = np.zeros((ch, cw, 4), np.uint8)
-    x0, y0 = max(0, ox), max(0, oy); x1, y1 = min(cw, ox + p.shape[1]), min(ch, oy + p.shape[0])
-    cell[y0:y1, x0:x1] = p[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+        axp, ayp, tx, ty = px, py, (ax + bx) / 2, (ay + by) / 2
+    cell, f = yerlestir(p, axp, ayp, tx, ty, cw, ch)
+    if f < 1.0: print("  hücreye sığsın diye ek ölçek", round(f, 3))
     Image.fromarray(cell).save(KARE / f"{aile}_{k}.png")
     if (ISLER / aile / "cikti").exists():
         Image.fromarray(cell).save(ISLER / aile / "cikti" / f"{aile}_{k}.png")
