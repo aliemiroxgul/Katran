@@ -14,3 +14,4 @@ sanat/codex_ara/*.log
 sanat/hikaye2/*.log
 sanat/hikaye2/*/*.png
 !sanat/hikaye2/sheet_*/sheet_*2.png
+__pycache__/
