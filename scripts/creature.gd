@@ -103,17 +103,18 @@ var _has_art := false
 ## Codex 6.3 sheet'leri (bekleme, yurumeb, ziplamab, inis, surunmeb, damla, cekme, irkilme) varsa
 ## onlar, yoksa ilk set (yurume, ziplama, surunme) kullanılır. Ölçekler kafa boyu eşit olsun diye ayarlı.
 const ART_SCALE := {"yurume": 0.188, "ziplama": 0.188, "erime": 0.171, "surunme": 0.25,
-	"bekleme": 0.207, "yurumeb": 0.207, "ziplamab": 0.212, "inis": 0.2, "surunmeb": 0.262,
+	"bekleme": 0.207, "yurumeb": 0.214, "ziplamab": 0.212, "inis": 0.188, "surunmeb": 0.262,
 	"damla": 0.2, "cekme": 0.131, "irkilme": 0.127, "gaz": 0.19,
 	"firlat": 0.146, "firlaty": 0.146}
 var _v2 := false          # yeni animasyon seti yüklü mü
 var _fall_v := 0.0        # son havadaki düşüş hızı (iniş sertliği için)
 var _air_t := 0.0
+var _zipladi := false     # havadaysa zıplayarak mı çıktı (kenardan düşüşte/doğuşta yumak pozu gösterilmez)
 
 # --- yumuşak animasyon durumu (yalnız görsel, render hızında güncellenir)
 ## Kareler arası çapraz geçiş süreleri (sn): aynı aile içinde / aileler arasında.
-const XFADE_SAME := 0.07
-const XFADE_SWITCH := 0.12
+const XFADE_SAME := 0.001   # ara kareler var; çapraz geçiş çift silüet veriyordu
+const XFADE_SWITCH := 0.001   # farklı poz ailesine geçişte çapraz geçiş çift silüet veriyordu; ara kareler yeterli
 var _cur_frame := ""
 var _prev_frame := ""
 var _xfade := 1.0         # 0 -> 1: önceki kare sönüyor
@@ -306,8 +307,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity * lerpf(1.0, 0.8, heat)
 		_jump_buf = 0.0
 		Ses.cal("zipla", global_position)
+		_zipladi = true
 		if _v2:
-			_play(["ziplamab_0"], 22.0)
+			_play(["ziplamab_1"], 22.0)   # derin çömelme (ziplamab_0) tek karede fazla basık görünüyordu
 		_coyote = 0.0
 		_sq_v -= 4.0      # kalkışta yukarı esneme
 		for i in 3:
@@ -704,7 +706,9 @@ func _frame_v2(moving: bool) -> String:
 				return Pal.ak("damla", 0)
 			return Pal.ak("damla", clampf(1.0 + (velocity.y - 300.0) / 600.0, 1.0, 2.0))
 		return Pal.ak("surunmeb", _walk * 1.1) if moving else Pal.ak("surunmeb", [0.0, 5.5, 5.0, 5.5][int(_t * 3.0) % 4])
-	if not is_on_floor() and _air_t > 0.04:
+	if is_on_floor():
+		_zipladi = false
+	if not is_on_floor() and _air_t > (0.04 if _zipladi else 0.12):
 		# dikey hıza göre 1..5 arası kesirli kare: ara kareler varsa geçişler yarım adımda akar
 		var vy := velocity.y
 		var es := [-450.0, -210.0, 15.0, 270.0, 570.0]
@@ -716,6 +720,8 @@ func _frame_v2(moving: bool) -> String:
 				if vy < es[j + 1]:
 					k = 1.0 + j + (vy - es[j]) / (es[j + 1] - es[j])
 					break
+		if not _zipladi:
+			k = maxf(k, 4.0)   # zıplamadan düşerken doğrudan düşüş pozu
 		return Pal.ak("ziplamab", k)
 	if heat > 0.5 and in_light and absf(velocity.x) < 70.0:
 		return Pal.ak("irkilme", clampf((heat - 0.5) / 0.5 * 4.0, 0.0, 3.0))
@@ -1209,7 +1215,7 @@ func _draw_art() -> void:
 		breath = sin(_t * 2.2) * 0.012
 	var sq := Vector2(1.0 + _sq * 0.22 - _air_stretch * 0.55, 1.0 - _sq * 0.26 + _air_stretch + breath)
 	var fs := signf(_vis_facing) if absf(_vis_facing) > 0.001 else facing
-	var fx := fs * lerpf(0.3, 1.0, absf(_vis_facing))
+	var fx := fs * lerpf(0.82, 1.0, absf(_vis_facing))
 	var titre := Vector2.ZERO
 	if Pal.ters and heat > 0.5:
 		var k := (heat - 0.5) * 2.0 * (1.6 if _don_t > 0.0 else 1.0)
@@ -1225,7 +1231,7 @@ func yansima_ciz(ci: CanvasItem, koken: Vector2, alpha: float, basik := 1.0) -> 
 	if not _has_art or _cur_frame == "":
 		return
 	var fs := signf(_vis_facing) if absf(_vis_facing) > 0.001 else facing
-	var fx := fs * lerpf(0.3, 1.0, absf(_vis_facing))
+	var fx := fs * lerpf(0.82, 1.0, absf(_vis_facing))
 	var sq := Vector2(1.0 + _sq * 0.22 - _air_stretch * 0.55, 1.0 - _sq * 0.26 + _air_stretch)
 	ci.draw_set_transform(koken, -_tilt, Vector2(fx * sq.x, -sq.y * basik))
 	var t := Pal.tex("kare/" + _cur_frame)
