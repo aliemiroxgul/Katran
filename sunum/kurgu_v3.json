@@ -1,0 +1,384 @@
+{
+ "toplam": 65.2,
+ "son_kararma": 1.4,
+ "cekimler": [
+  {
+   "t": 0.0,
+   "klip": "ara_giris",
+   "bas": 0.3,
+   "kirp": [
+    47,
+    210,
+    1159,
+    652
+   ],
+   "zoom": [
+    1.0,
+    1.07
+   ],
+   "odak": [
+    0.5,
+    0.55
+   ],
+   "giris": "karar",
+   "gecis_sn": 0.6,
+   "oyun_sesi_db": -30
+  },
+  {
+   "t": 3.7,
+   "klip": "ara_giris",
+   "bas": 12.4,
+   "kirp": [
+    52,
+    56,
+    1150,
+    647
+   ],
+   "zoom": [
+    1.0,
+    1.04
+   ],
+   "odak": [
+    0.15,
+    0.1
+   ],
+   "oyun_sesi_db": -30
+  },
+  {
+   "t": 4.98,
+   "klip": "ara_giris",
+   "bas": 13.68,
+   "kirp": [
+    1240,
+    168,
+    608,
+    342
+   ],
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "oyun_sesi_db": -30
+  },
+  {
+   "t": 5.58,
+   "klip": "ara_giris",
+   "bas": 14.28,
+   "kirp": [
+    1236,
+    542,
+    608,
+    342
+   ],
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "odak": [
+    0.4,
+    0.5
+   ],
+   "oyun_sesi_db": -30
+  },
+  {
+   "t": 6.2,
+   "klip": "ara_giris",
+   "bas": 16.4,
+   "kirp": [
+    47,
+    60,
+    844,
+    475
+   ],
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "odak": [
+    0.5,
+    0.4
+   ],
+   "oyun_sesi_db": -30
+  },
+  {
+   "t": 7.45,
+   "klip": "ara_giris",
+   "bas": 20.36,
+   "hiz": 2.0,
+   "kirp": [
+    918,
+    190,
+    955,
+    537
+   ],
+   "oyun_sesi_db": -6
+  },
+  {
+   "t": 9.38,
+   "klip": "onsoz_a",
+   "bas": 1.0,
+   "oyun_sesi_db": -14
+  },
+  {
+   "t": 11.93,
+   "klip": "y_ak",
+   "bas": 3.0,
+   "oyun_sesi_db": -14
+  },
+  {
+   "t": 14.21,
+   "klip": "onsoz_donusum",
+   "bas": 4.04,
+   "cikis": "beyaz",
+   "oyun_sesi_db": -12
+  },
+  {
+   "t": 18.07,
+   "klip": "onsoz_donusum",
+   "bas": 7.9,
+   "oyun_sesi_db": -2
+  },
+  {
+   "t": 20.18,
+   "klip": "onsoz_donusum",
+   "bas": 10.01,
+   "hiz": 1.25,
+   "oyun_sesi_db": -10
+  },
+  {
+   "t": 22.07,
+   "klip": "y_erime",
+   "bas": 0.5,
+   "oyun_sesi_db": 6,
+   "ses_cikis": 0.3
+  },
+  {
+   "t": 24.3,
+   "klip": "y_sivi",
+   "bas": 1.15,
+   "oyun_sesi_db": -6,
+   "kirp": [
+    420,
+    260,
+    1280,
+    720
+   ]
+  },
+  {
+   "t": 25.77,
+   "klip": "z_l4_simsek",
+   "bas": 6.87,
+   "kirp": [
+    160,
+    180,
+    1600,
+    900
+   ],
+   "oyun_sesi_db": -2
+  },
+  {
+   "t": 27.52,
+   "klip": "y_peron",
+   "bas": 0.3,
+   "oyun_sesi_db": -12
+  },
+  {
+   "t": 29.8,
+   "klip": "z_dron",
+   "bas": 0.35,
+   "oyun_sesi_db": -9
+  },
+  {
+   "t": 31.35,
+   "klip": "y_fenerci",
+   "bas": 1.4,
+   "oyun_sesi_db": -6
+  },
+  {
+   "t": 34.85,
+   "klip": "y_gardiyan",
+   "bas": 0.3,
+   "oyun_sesi_db": -8
+  },
+  {
+   "t": 36.47,
+   "klip": "z_heli",
+   "bas": 1.2,
+   "hiz": 1.15,
+   "oyun_sesi_db": -7
+  },
+  {
+   "t": 37.69,
+   "klip": "z_l5_liman",
+   "bas": 6.9,
+   "oyun_sesi_db": -8
+  },
+  {
+   "t": 39.3,
+   "klip": "l2_peron",
+   "bas": 5.5,
+   "oyun_sesi_db": -6
+  },
+  {
+   "t": 40.4,
+   "klip": "l3_ocak",
+   "bas": 2.5,
+   "oyun_sesi_db": -7
+  },
+  {
+   "t": 42.1,
+   "klip": "l1_fenerci",
+   "bas": 4.0,
+   "oyun_sesi_db": -6,
+   "kirp": [
+    100,
+    200,
+    1280,
+    720
+   ]
+  },
+  {
+   "t": 43.98,
+   "klip": "l1_pres",
+   "bas": 1.05,
+   "oyun_sesi_db": -4,
+   "kirp": [
+    240,
+    240,
+    1240,
+    698
+   ]
+  },
+  {
+   "t": 45.18,
+   "klip": "l3_bant",
+   "bas": 0.4,
+   "oyun_sesi_db": -7
+  },
+  {
+   "t": 46.38,
+   "klip": "l5_final",
+   "bas": 2.1,
+   "oyun_sesi_db": -8,
+   "kirp": [
+    810,
+    270,
+    1110,
+    624
+   ]
+  },
+  {
+   "t": 47.55,
+   "klip": "boss",
+   "bas": 2.4,
+   "kirp": [
+    400,
+    120,
+    1520,
+    855
+   ],
+   "oyun_sesi_db": -4
+  },
+  {
+   "t": 49.61,
+   "klip": "boss",
+   "bas": 32.4,
+   "kirp": [
+    400,
+    120,
+    1520,
+    855
+   ],
+   "oyun_sesi_db": -3
+  },
+  {
+   "t": 50.77,
+   "klip": "boss",
+   "bas": 42.78,
+   "oyun_sesi_db": -3
+  },
+  {
+   "t": 52.37,
+   "klip": "ara_son",
+   "bas": 0.26,
+   "kirp": [
+    231,
+    140,
+    1458,
+    820
+   ],
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "odak": [
+    0.5,
+    0.45
+   ],
+   "cikis": "karar",
+   "gecis_sn": 0.5,
+   "oyun_sesi_db": 4,
+   "ek_ses": {
+    "klip": "boss",
+    "bas": 44.38,
+    "db": -3
+   }
+  },
+  {
+   "t": 57.6,
+   "klip": "SIYAH",
+   "bas": 0.0
+  },
+  {
+   "t": 58.2,
+   "klip": "l5_final",
+   "bas": 4.8,
+   "hiz": 0.814,
+   "kirp": [
+    0,
+    0,
+    1290,
+    726
+   ],
+   "oyun_sesi_db": -20
+  }
+ ],
+ "yazilar": [
+  {
+   "metin": "Herkes ışığa koşar.",
+   "bas": 9.65,
+   "son": 11.85,
+   "stil": "slogan",
+   "konum": "ust"
+  },
+  {
+   "metin": "Sen ışıkta erirsin.",
+   "bas": 22.12,
+   "son": 24.2,
+   "stil": "slogan",
+   "konum": "ust"
+  },
+  {
+   "metin": "Gölgelerden ayrılma.",
+   "bas": 27.7,
+   "son": 29.72,
+   "stil": "slogan",
+   "konum": "ust"
+  },
+  {
+   "metin": "Renk, tek silahın.",
+   "bas": 31.6,
+   "son": 34.75,
+   "stil": "slogan",
+   "konum": "ust"
+  },
+  {
+   "metin": "KATRAN",
+   "bas": 60.93,
+   "son": 65.2,
+   "stil": "logo",
+   "alt": "Işıkta eriyen bir şey.",
+   "jam": "Game Jam · Tema: Zıtlık"
+  }
+ ]
+}

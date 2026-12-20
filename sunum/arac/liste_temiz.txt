@@ -1,0 +1,25 @@
+onsoz_a|--sahne=res://scenes/level_00.tscn --hudsuz --plan="0.1:Z=1.25,1.0:R+" --temiz --sure=9
+onsoz_donusum|--sahne=res://scenes/level_00.tscn --hudsuz --plan="0.1:Z=1.6,0.2:P=1880;-10,0.8:R+,2.6:R-,9.0:L+" --temiz --sure=16
+l1_fenerci|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.2:P=2650;-10,1.0:R+,3.0:F,3.2:R-,4.5:F,6.0:F" --temiz --sure=10
+l1_erime|--sahne=res://scenes/level_01.tscn --hudsuz --plan="3.5:R+" --temiz --sure=12
+l1_pres|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.2:P=1380;470,1.0:R+" --temiz --sure=9
+l2_peron|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.2:P=4350;-10,1.0:R+" --temiz --sure=10
+z_l2_gaz|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.1:Z=1.0,0.2:P=9160;-10,0.6:R+,1.0:R-" --temiz --sure=16
+z_dron|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.1:Z=1.2,0.2:P=1650;-10,1.0:R+,2.2:R-,3.5:L+" --temiz --sure=10
+l3_ocak|--sahne=res://scenes/level_03.tscn --hudsuz --plan="0.2:P=1980;-10,0.8:R+,1.9:R-" --temiz --sure=11
+l3_bant|--sahne=res://scenes/level_03.tscn --hudsuz --plan="0.1:Z=1.2,0.2:P=740;-10,1.0:R+" --temiz --sure=10
+z_l4_simsek|--sahne=res://scenes/level_04.tscn --hudsuz --plan="0.1:Z=1.2,0.2:P=1000;-10,1.0:R+,3.0:R-" --temiz --sure=14
+z_heli|--sahne=res://scenes/level_04.tscn --hudsuz --plan="0.1:Z=0.9,0.2:P=4650;-150,1.0:R+" --temiz --sure=12
+l5_liman|--sahne=res://scenes/level_05.tscn --hudsuz --plan="0.2:P=1080;-10,1.0:R+" --temiz --sure=10
+z_l5_liman|--sahne=res://scenes/level_05.tscn --hudsuz --plan="0.1:Z=1.2,0.2:P=1100;-10,1.0:R+,1.7:R-" --temiz --sure=10
+l5_final|--sahne=res://scenes/level_05.tscn --hudsuz --plan="0.2:P=7100;-790,0.8:L+,1.6:L-,2.0:E,4.0:O=-380;-60" --temiz --sure=11
+y_ak|--sahne=res://scenes/level_00.tscn --hudsuz --plan="0.1:Z=2.0,1.0:R+,6.0:R-" --temiz --sure=8
+y_fenerci|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=2.0,0.2:P=2800;-10,1.0:R+,2.3:R-,2.8:F,4.2:F,5.6:F" --temiz --sure=9
+y_erime|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=2.1,0.2:P=3160;470,1.0:R+,1.6:R-,5.0:R+" --temiz --sure=9
+y_guve|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=1.9,0.2:P=1120;470,1.0:R+,2.2:R-" --temiz --sure=9
+y_gardiyan|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=1.9,0.2:P=4000;-10,1.0:R+,1.8:R-,2.3:F,3.4:F,4.5:F,5.6:F" --temiz --sure=9
+y_kapak|--sahne=res://scenes/level_05.tscn --hudsuz --plan="0.1:Z=2.2,0.2:P=1180;-10" --temiz --sure=6
+y_gaz|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.1:Z=1.7,0.2:P=9160;-10,0.6:R+,1.0:R-" --temiz --sure=14
+y_peron|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.1:Z=1.8,0.2:P=4380;-10,1.0:R+" --temiz --sure=10
+boss|--sahne=res://scenes/level_06.tscn --boss --hudsuz --plan="0.2:P=820;-10" --temiz --sure=80
+y_sivi|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=1.9,0.2:P=840;-10,1.0:L+,2.5:L-,4.2:R+,5.0:R-" --temiz --sure=9

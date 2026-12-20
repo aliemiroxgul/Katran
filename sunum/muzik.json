@@ -1,0 +1,87 @@
+{
+ "parcalar": [
+  {
+   "dosya": "menu.mp3",
+   "kaynak_bas": 0.0,
+   "kaynak_son": 10.0,
+   "fragman_bas": 0.0,
+   "giris_gecis": 0.5,
+   "cikis_gecis": 0.6,
+   "ses_db": -4.0
+  },
+  {
+   "dosya": "level_01.mp3",
+   "kaynak_bas": 52.9,
+   "kaynak_son": 61.5,
+   "fragman_bas": 9.4,
+   "giris_gecis": 0.6,
+   "cikis_gecis": 0.0,
+   "ses_db": 3.0
+  },
+  {
+   "dosya": "level_03.mp3",
+   "kaynak_bas": 39.9,
+   "kaynak_son": 49.4,
+   "fragman_bas": 18.0,
+   "giris_gecis": 0.0,
+   "cikis_gecis": 0.5,
+   "ses_db": -2.0
+  },
+  {
+   "dosya": "level_04.mp3",
+   "kaynak_bas": 74.5,
+   "kaynak_son": 85.5,
+   "fragman_bas": 27.0,
+   "giris_gecis": 0.5,
+   "cikis_gecis": 0.4,
+   "ses_db": -1.5
+  },
+  {
+   "dosya": "catisma.mp3",
+   "kaynak_bas": 28.4,
+   "kaynak_son": 38.4,
+   "fragman_bas": 37.6,
+   "giris_gecis": 0.4,
+   "cikis_gecis": 0.0,
+   "ses_db": 0.0
+  },
+  {
+   "dosya": "level_05.mp3",
+   "kaynak_bas": 72.5,
+   "kaynak_son": 82.5,
+   "fragman_bas": 47.6,
+   "giris_gecis": 0.0,
+   "cikis_gecis": 0.6,
+   "ses_db": 0.0
+  },
+  {
+   "dosya": "menu.mp3",
+   "kaynak_bas": 52.0,
+   "kaynak_son": 59.0,
+   "fragman_bas": 58.2,
+   "giris_gecis": 0.3,
+   "cikis_gecis": 1.5,
+   "ses_db": -2.5
+  }
+ ],
+ "vurus_noktalari": [
+  7.5,
+  9.4,
+  18.1,
+  22.1,
+  26.1,
+  36.5,
+  42.1,
+  44.0,
+  45.2,
+  46.4,
+  47.3,
+  48.2,
+  50.1,
+  53.3,
+  54.6,
+  59.3
+ ],
+ "toplam": 65.2,
+ "not": "Masalsi menu.mp3 girisiyle acilip ayni temanın karanlik yankisiyla kapanan 65.2 sn'lik kesintisiz yukselen kurgu; 18.0 ve 47.6 sn'lerde sert kesme, 57.6-58.2 sn arasinda isiklarin sonusu icin 0.6 sn tam sessizlik birakilmistir. ses_db degerleri her bolumun gercek RMS/pik seviyesine gore clipping'i onleyip finalde en yuksek dinamik zirveyi verecek sekilde dengelenmistir."
+}
