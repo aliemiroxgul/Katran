@@ -308,16 +308,18 @@ func _kare_sec() -> String:
 			# öne eğilip bakar (fenerciye en yakın poz); dik "ileri bakış" pozu oyunda kullanılmıyor
 			return Pal.ak("fenerf", 2.0)
 		FARK:
-			# öne eğilip görür, ara kareyle doğrulup fenerini kaldırır (fenerf_4 -> 5 -> 6)
-			if _st < 0.3:
-				return Pal.ak("fenerf", 2.0)
-			return Pal.ak("fenerf", 2.5 if _st < 0.42 else 3)
+			# öne eğilip görür (fenerf_4). Eski pozdan gelen fener kaldırma kareleri (fenerf_5-6) fenerci
+			# modelinden kopuk olduğu için kullanılmıyor; alarmı "!" işareti ve sarsıntı veriyor.
+			return Pal.ak("fenerf", 2.0)
 		ARAMA:
 			if _hiz == 0.0:
 				# öne eğilip bakar; sağa sola dönüşü yön değişimi verir
 				return Pal.ak("fenerf", 2.0)
 	if _hiz > 0.0:
 		return Pal.ak("fenerci", _adim)
+	# kovalarken ya da ararken durdu: yürüme karesinde (topuk havada) donmasın, öne eğilip baksın
+	if _durum in [TAKIP, ARAMA]:
+		return Pal.ak("fenerf", 2.0)
 	return "fenerci_0"
 
 func _process(delta: float) -> void:
