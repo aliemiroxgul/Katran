@@ -23,11 +23,14 @@ var _t := 0.0
 var _sec_a: Array[float] = []   # satır başına seçilme canlandırması
 var _ac_a: Array[float] = []    # anahtarların yeri
 var _surukle := -1
+var _boy := 0.0                 # > 0: görünen yükseklik (uzun liste kayar)
+var _kay := 0.0                 # kaydırma (px)
 var _cubuk := Vector2i.ZERO     # sol çubuğun son yönü (basılı tutunca bir kez sayılır)
 
-## n satır verilen yüksekliğe sığsın: aralığı ve yazıyı gerekirse küçült.
+## n satır verilen yüksekliğe sığsın: aralığı ve yazıyı gerekirse küçült; yine sığmazsa liste kayar.
 func sigdir(n: int, yukseklik: float) -> void:
-	aralik = minf(46.0, yukseklik / maxi(n, 1))
+	aralik = clampf(yukseklik / maxi(n, 1), 38.0, 46.0)
+	_boy = yukseklik if n * aralik > yukseklik + 1.0 else 0.0   # sığmayan liste kayar
 	yazi_boyu = 22 if aralik > 40.0 else (20 if aralik > 34.0 else 18)
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func kur(liste: Array, ilk := 0) -> void:
 	secili = clampi(ilk, 0, maxi(ogeler.size() - 1, 0))
 	if not ayni:   # yeni sayfa: satırlar sönük başlar, seçili olana fırça yeniden çekilir
 		_surukle = -1
+		_kay = maxf(0.0, (secili - 4) * aralik) if ogeler.size() > 14 else 0.0
 		_sec_a.clear()
 		_ac_a.clear()
 		for o in ogeler:
@@ -49,6 +53,11 @@ func kur(liste: Array, ilk := 0) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	var hedef := 0.0
+	if _boy > 0.0:   # seçili satır üstte ve altta bir satır payla görünsün
+		hedef = clampf(_kay, (secili + 2.0) * aralik - _boy, (secili - 1.0) * aralik)
+		hedef = clampf(hedef, 0.0, maxf(0.0, (ogeler.size() - 0.5) * aralik - _boy))
+	_kay = lerpf(_kay, hedef, 1.0 - exp(-12.0 * delta))
 	for i in ogeler.size():
 		_sec_a[i] = move_toward(_sec_a[i], 1.0 if i == secili else 0.0, delta * (6.0 if i == secili else 9.0))
 		_ac_a[i] = move_toward(_ac_a[i], 1.0 if ogeler[i].get("acik", false) else 0.0, delta * 8.0)
@@ -146,6 +155,12 @@ func _input(e: InputEvent) -> void:
 		if i >= 0 and i != secili:
 			secili = i
 			Ses.cal("menu_gez")
+	elif e is InputEventMouseButton and e.pressed and _boy > 0.0 and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var y := clampi(secili + (1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1), 0, ogeler.size() - 1)
+		if y != secili:
+			secili = y
+			Ses.cal("menu_gez")
+		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if not e.pressed:
 			_surukle = -1
@@ -183,7 +198,9 @@ func _cubuga(i: int, x: float) -> void:
 func _oge_at(p: Vector2) -> int:
 	if p.x < -30 or p.x > size.x + 20:
 		return -1
-	var i := int(floor((p.y + aralik * 0.5) / aralik))
+	if _boy > 0.0 and (p.y < -aralik * 0.5 or p.y > _boy):
+		return -1
+	var i := int(floor((p.y + _kay + aralik * 0.5) / aralik))
 	return i if i >= 0 and i < ogeler.size() else -1
 
 func _draw() -> void:
@@ -192,7 +209,12 @@ func _draw() -> void:
 	var vurgu := Arayuz.vurgu(_t, renkli)
 	for i in ogeler.size():
 		var o: Dictionary = ogeler[i]
-		var y := i * aralik
+		var y := i * aralik - _kay
+		var sol := 1.0   # kayan listenin üst ve alt ucunda satırlar sönümlenir
+		if _boy > 0.0:
+			sol = clampf((y + aralik * 0.8) / (aralik * 0.8), 0.0, 1.0) * clampf((_boy - y) / (aralik * 0.8), 0.0, 1.0)
+			if sol <= 0.0:
+				continue
 		var ty := y + yazi_boyu * 0.36
 		var kil: bool = o.get("kilitli", false)
 		var s := 1.0 - pow(1.0 - _sec_a[i], 3.0)
@@ -200,17 +222,18 @@ func _draw() -> void:
 		var x := 10.0 * s
 		if s > 0.01:
 			var h := minf(aralik * 0.94, yazi_boyu * 1.9)
-			Arayuz.firca(self, Rect2(-22.0, y - h * 0.5, (tw + 74.0) * s, h), Pal.g(0.3, s) if kil else Color(vurgu, s))
+			Arayuz.firca(self, Rect2(-22.0, y - h * 0.5, (tw + 74.0) * s, h), Pal.g(0.3, s * sol) if kil else Color(vurgu, s * sol))
 		var c := Pal.g(0.3 if kil else 0.85).lerp(Pal.g(0.015), s)
+		c.a = sol
 		draw_string(font, Vector2(x, ty), o["yazi"], HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu, c)
 		if o.has("deger"):
 			_deger_ciz(o, i, ty, y, font, vurgu, s)
 			continue
 		var nx := tw + 22.0 + 44.0 * s
 		if kil:
-			Arayuz.kilit(self, Vector2(nx + 6.0, y + 2.0), yazi_boyu * 0.75, Pal.g(0.35 + 0.3 * s))
+			Arayuz.kilit(self, Vector2(nx + 6.0, y + 2.0), yazi_boyu * 0.75, Pal.g(0.35 + 0.3 * s, sol))
 		elif o.has("ek"):
-			draw_string(ince, Vector2(nx, ty), o["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu - 6, Pal.g(0.6 + 0.3 * s))
+			draw_string(ince, Vector2(nx, ty), o["ek"], HORIZONTAL_ALIGNMENT_LEFT, -1, yazi_boyu - 6, Pal.g(0.6 + 0.3 * s, sol))
 
 func _deger_ciz(o: Dictionary, i: int, ty: float, y: float, font: Font, vurgu: Color, s: float) -> void:
 	var c := Pal.g(0.5).lerp(vurgu, s)

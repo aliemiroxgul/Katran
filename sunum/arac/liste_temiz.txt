@@ -21,5 +21,5 @@ y_gardiyan|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=1.9,0.2:P=4
 y_kapak|--sahne=res://scenes/level_05.tscn --hudsuz --plan="0.1:Z=2.2,0.2:P=1180;-10" --temiz --sure=6
 y_gaz|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.1:Z=1.7,0.2:P=9160;-10,0.6:R+,1.0:R-" --temiz --sure=14
 y_peron|--sahne=res://scenes/level_02.tscn --hudsuz --plan="0.1:Z=1.8,0.2:P=4380;-10,1.0:R+" --temiz --sure=10
-boss|--sahne=res://scenes/level_06.tscn --boss --hudsuz --plan="0.2:P=820;-10" --temiz --sure=80
+boss|--sahne=res://scenes/level_21.tscn --boss --hudsuz --plan="0.2:P=820;-10" --temiz --sure=80
 y_sivi|--sahne=res://scenes/level_01.tscn --hudsuz --plan="0.1:Z=1.9,0.2:P=840;-10,1.0:L+,2.5:L-,4.2:R+,5.0:R-" --temiz --sure=9

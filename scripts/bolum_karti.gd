@@ -4,10 +4,14 @@ class_name BolumKarti
 ## Kareler arka planda yüklenir, menü takılmaz.
 
 const KARE := {"level_00": "g3_ak_lab", "level_01": "g8_yola_cik", "level_02": "a2_metro", "level_03": "a3_dokum",
-	"level_04": "a4_firtina", "level_05": "a5_fener", "level_06": "b1_boss",
+	"level_04": "a4_firtina", "level_05": "a5_fener", "level_06": "k06", "level_07": "k07", "level_08": "k08", "level_09": "k09", "level_10": "k10",
+	"level_11": "k11", "level_12": "k12", "level_13": "k13", "level_14": "k14", "level_15": "k15",
+	"level_16": "k16", "level_17": "k17", "level_18": "k18", "level_19": "k19", "level_20": "k20", "level_21": "b1_boss",
 	"ek_01": "e1_tahliye", "ek_02": "e2_kapilar", "ek_03": "e3_buhar", "ek_04": "e4_kale"}
 const ALT := {"level_00": "Ak ile oynanır", "level_01": "Kanalizasyon", "level_02": "Metro", "level_03": "Dökümhane",
-	"level_04": "Çatılar", "level_05": "Deniz Feneri", "level_06": "Renk Makinesi",
+	"level_04": "Çatılar", "level_05": "Deniz Feneri", "level_06": "Cüruf Yolu", "level_07": "Pres Hattı", "level_08": "Taşkın Tüneli", "level_09": "Karanlık Depo", "level_10": "Büyük Ocak",
+	"level_11": "Hurda Mıknatısı", "level_12": "Vakum Hattı", "level_13": "Buzhane", "level_14": "Çark Kulesi", "level_15": "Mancınık Avlusu",
+	"level_16": "Türbin Dairesi", "level_17": "Bıçkıhane", "level_18": "Yıldırım Santrali", "level_19": "Aynalı Salon", "level_20": "Haddehane", "level_21": "Renk Makinesi",
 	"ek_01": "Kayıp Damlalar  1", "ek_02": "Kayıp Damlalar  2", "ek_03": "Kayıp Damlalar  3", "ek_04": "Kayıp Damlalar  4"}
 
 var _t := 0.0

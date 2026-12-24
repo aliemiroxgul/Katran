@@ -1,14 +1,27 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/tower_back.gd" id="tower"]
 [ext_resource type="Script" path="res://scripts/block.gd" id="block"]
-[ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
-[ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
+[ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
 [ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
-[ext_resource type="Script" path="res://scripts/boss.gd" id="boss"]
+[ext_resource type="Script" path="res://scripts/crusher.gd" id="crusher"]
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="damla"]
+[ext_resource type="Script" path="res://scripts/decor.gd" id="decor"]
+[ext_resource type="Script" path="res://scripts/door.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/factory_back.gd" id="factory"]
+[ext_resource type="Script" path="res://scripts/fog.gd" id="fog"]
+[ext_resource type="Script" path="res://scripts/grate.gd" id="grate"]
+[ext_resource type="Script" path="res://scripts/ampul_guve.gd" id="guve"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/kalip.gd" id="kalip"]
+[ext_resource type="Script" path="res://scripts/vinc_kancasi.gd" id="kanca"]
+[ext_resource type="Script" path="res://scripts/kilit.gd" id="kilit"]
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://scripts/lever.gd" id="lever"]
+[ext_resource type="Script" path="res://scripts/erimis_metal.gd" id="metal"]
+[ext_resource type="Script" path="res://scripts/sicak_oda.gd" id="sicak"]
 [ext_resource type="Script" path="res://scripts/sign.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/steam_vent.gd" id="steam"]
+[ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
 
 [sub_resource type="Environment" id="env"]
@@ -26,184 +39,1307 @@ glow_levels/6 = 0.35
 [sub_resource type="ShaderMaterial" id="vigmat"]
 shader = ExtResource("vig")
 
-[sub_resource type="RectangleShape2D" id="govde_sekli"]
-size = Vector2(640, 228)
-
 [node name="Level06" type="Node2D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
-[node name="Tower" type="Node2D" parent="."]
-script = ExtResource("tower")
-position = Vector2(-40, 0)
-width = 2000.0
-height = 800.0
-floors = PackedFloat32Array(0.0)
+[node name="Arka1" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(-200, -820)
 z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(500, 640, 780, 1500)
+window_size = Vector2(110, 230)
+window_top = 530
+truss_y = 520
+shade = 1.35
+
+[node name="Arka2" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(1720, -820)
+z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(960)
+window_size = Vector2(420, 240)
+window_top = 530
+truss_y = 520
+shade = 1.35
+
+[node name="Arka3" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(3640, -820)
+z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(160, 1180, 1330)
+window_size = Vector2(130, 210)
+window_top = 530
+truss_y = 520
+shade = 1.35
+
+[node name="Arka4" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(5560, -820)
+z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(210, 850, 1490)
+window_size = Vector2(220, 230)
+window_top = 230
+truss_y = 220
+shade = 1.35
+
+[node name="Arka5" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(7480, -820)
+z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(120, 700)
+window_size = Vector2(300, 200)
+window_top = 530
+truss_y = 520
+shade = 1.35
+
+[node name="Arka6" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(9400, -820)
+z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(500, 640, 780, 1500)
+window_size = Vector2(110, 230)
+window_top = 530
+truss_y = 520
+shade = 1.35
+
+[node name="Arka7" type="Node2D" parent="."]
+script = ExtResource("factory")
+position = Vector2(11320, -820)
+z_index = -5
+size = Vector2(1920, 1020)
+windows = PackedFloat32Array(960)
+window_size = Vector2(420, 240)
+window_top = 530
+truss_y = 520
+shade = 1.35
 
 [node name="World" type="Node2D" parent="."]
 
-[node name="WallL" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(-80, -1000)
-size = Vector2(80, 1040)
-style = 5
-
-[node name="WallR" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1950, -1000)
-size = Vector2(80, 1040)
-style = 5
-
-[node name="Floor" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(-40, 0)
-size = Vector2(2000, 40)
-style = 8
-
-[node name="Ceiling" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(-40, -800)
-size = Vector2(2000, 40)
-style = 8
-
-[node name="P1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(240, -110)
-size = Vector2(230, 16)
-style = 8
-
-[node name="P2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(620, -205)
-size = Vector2(210, 16)
-style = 8
-
-[node name="P3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(960, -110)
-size = Vector2(210, 16)
-style = 8
-
-[node name="CrateA" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(500, -90)
-size = Vector2(70, 90)
-style = 2
-
-[node name="CrateB" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(860, -90)
-size = Vector2(70, 90)
-style = 2
-
-[node name="CrateC" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1190, -64)
-size = Vector2(60, 64)
-style = 2
-
-[node name="MakineGovde" type="StaticBody2D" parent="World"]
-position = Vector2(1620, -114)
-
-[node name="Sekil" type="CollisionShape2D" parent="World/MakineGovde"]
-shape = SubResource("govde_sekli")
-
-[node name="Mercek" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(1252, -140)
-length = 1500.0
-spread_deg = 16.0
-direction_deg = 180.0
-swing_deg = 20.0
-swing_speed = 0.55
-fixture = 2
-intensity = 1.25
-off = true
-
-[node name="Tavan1" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(355, -760)
-length = 900.0
-spread_deg = 52.0
-fixture = 3
-cycle_on = 1.0
-cycle_off = 7.5
-off = true
-
-[node name="Tavan2" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(725, -760)
-length = 900.0
-spread_deg = 52.0
-fixture = 3
-cycle_on = 1.3
-cycle_off = 6.0
-off = true
-
-[node name="Tavan3" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(1065, -760)
-length = 900.0
-spread_deg = 52.0
-fixture = 3
-cycle_on = 1.3
-cycle_off = 6.0
-off = true
-
-[node name="Makine" type="Node2D" parent="World"]
-script = ExtResource("boss")
-position = Vector2(1600, 0)
-isin_path = NodePath("../Mercek")
-flas_paths = Array[NodePath]([NodePath("../Tavan1"), NodePath("../Tavan2"), NodePath("../Tavan3")])
-yedek_yerler = PackedVector2Array(60, -40, 355, -40, 1075, -40, 720, -240)
-
-[node name="S0" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(420, -330)
-konu = "nisan"
-text = "F basılı: nişan  ·  bırak: at
-W/S ya da fare: açı
-Ak'ın toplarından kaç  ·  kapaklı depoya işlemez"
-
-[node name="Cp0" type="Area2D" parent="World"]
+[node name="Cp1" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(110, 0)
+position = Vector2(40, 0)
 
-[node name="D1" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(300, -150)
-gecici = true
-zemine_otur = false
+[node name="DuvarL1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-80, -1300)
+size = Vector2(80, 1700)
+style = 3
 
-[node name="D2" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(700, -245)
-gecici = true
-zemine_otur = false
+[node name="Zemin1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(0, 0)
+size = Vector2(420, 40)
+style = 0
 
-[node name="D3" type="Area2D" parent="World"]
+[node name="Dolgu1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(0, 40)
+size = Vector2(420, 460)
+style = 3
+
+[node name="Tavan1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(0, -344)
+size = Vector2(420, 24)
+style = 8
+
+[node name="TavanDolgu1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(0, -944)
+size = Vector2(420, 600)
+style = 3
+
+[node name="Lamba1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(250, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+melts = false
+intensity = 0.5
+
+[node name="Yazi1" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(210, -215)
+text = "Fenerin altında koca bir fabrika var"
+
+[node name="Cp2" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(460, 0)
+
+[node name="Zemin2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(420, 0)
+size = Vector2(650, 40)
+style = 0
+
+[node name="Dolgu2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(420, 40)
+size = Vector2(650, 460)
+style = 3
+
+[node name="Tavan2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(420, -344)
+size = Vector2(650, 24)
+style = 8
+
+[node name="TavanDolgu2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(420, -944)
+size = Vector2(650, 600)
+style = 3
+
+[node name="Yazi2" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(510, -215)
+text = "Işıklar sönünce geç"
+konu = "isik"
+
+[node name="Lamba2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(620, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+cycle_on = 2.0
+cycle_off = 2.2
+cycle_phase = 0.0
+burn = 1.7
+
+[node name="Lamba3" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(870, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+cycle_on = 2.0
+cycle_off = 2.2
+cycle_phase = 1.3
+burn = 1.7
+
+[node name="Cp3" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1110, 0)
+
+[node name="Zemin3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1070, 0)
+size = Vector2(520, 40)
+style = 0
+
+[node name="Dolgu3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1070, 40)
+size = Vector2(520, 460)
+style = 3
+
+[node name="Tavan3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1070, -344)
+size = Vector2(520, 24)
+style = 8
+
+[node name="TavanDolgu3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1070, -944)
+size = Vector2(520, 600)
+style = 3
+
+[node name="Pres1" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(1250, -320)
+width = 84.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 1.3
+hold = 0.5
+up_time = 0.7
+phase = 0.0
+
+[node name="Pres2" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(1420, -320)
+width = 84.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 1.3
+hold = 0.5
+up_time = 0.7
+phase = 0.85
+
+[node name="RenkDamla1" type="Area2D" parent="World"]
 script = ExtResource("damla")
-position = Vector2(1060, -150)
-gecici = true
-zemine_otur = false
+position = Vector2(1420, -10)
+
+[node name="Cp4" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(1630, 0)
+
+[node name="Zemin4" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1590, 0)
+size = Vector2(200, 40)
+style = 0
+
+[node name="Dolgu4" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1590, 40)
+size = Vector2(200, 460)
+style = 3
+
+[node name="Zemin5" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2230, 0)
+size = Vector2(60, 40)
+style = 0
+
+[node name="Dolgu5" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2230, 40)
+size = Vector2(60, 460)
+style = 3
+
+[node name="Tavan4" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1590, -344)
+size = Vector2(700, 24)
+style = 8
+
+[node name="TavanDolgu4" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1590, -944)
+size = Vector2(700, 600)
+style = 3
+
+[node name="Metal1" type="Node2D" parent="World"]
+script = ExtResource("metal")
+position = Vector2(1790, 110)
+size = Vector2(440, 200)
+
+[node name="Dolgu6" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1790, 310)
+size = Vector2(440, 150)
+style = 3
+
+[node name="Kanca1" type="Node2D" parent="World"]
+script = ExtResource("kanca")
+position = Vector2(1870, -308)
+mesafe = 280.0
+hiz = 95.0
+bekle = 1.3
+plaka_y = 308.0
+
+[node name="Cp5" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(2330, 0)
+
+[node name="Zemin6" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2290, 0)
+size = Vector2(550, 40)
+style = 0
+
+[node name="Dolgu7" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2290, 40)
+size = Vector2(550, 460)
+style = 3
+
+[node name="Tavan5" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2290, -344)
+size = Vector2(550, 24)
+style = 8
+
+[node name="TavanDolgu5" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2290, -944)
+size = Vector2(550, 600)
+style = 3
+
+[node name="Lamba4" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(2480, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+burn = 1.6
+
+[node name="Yazi3" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(2400, -215)
+text = "Eri, yarıktan sız"
+konu = "sizma"
+
+[node name="Yarik1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2630, -320)
+size = Vector2(130, 298)
+style = 8
+
+[node name="RenkDamla2" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(2695, -10)
+
+[node name="Cp6" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(2880, 0)
+
+[node name="Zemin7" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2840, 0)
+size = Vector2(780, 40)
+style = 0
+
+[node name="Dolgu8" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2840, 40)
+size = Vector2(780, 460)
+style = 3
+
+[node name="Tavan6" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2840, -344)
+size = Vector2(780, 24)
+style = 8
+
+[node name="TavanDolgu6" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(2840, -944)
+size = Vector2(780, 600)
+style = 3
+
+[node name="SicakOda1" type="Area2D" parent="World"]
+script = ExtResource("sicak")
+position = Vector2(3210, 0)
+size = Vector2(500, 300)
+
+[node name="Kalip1" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(3030, 0)
+yon = 1
+silindir = 80.0
+
+[node name="Kapi1" type="StaticBody2D" parent="World"]
+script = ExtResource("door")
+position = Vector2(3470, -320)
+size = Vector2(44, 320)
+art = "kare/kepenk"
+
+[node name="Kol1" type="Area2D" parent="World"]
+script = ExtResource("lever")
+position = Vector2(3360, 0)
+door_path = NodePath("../Kapi1")
+
+[node name="Zemin8" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3620, 0)
+size = Vector2(200, 40)
+style = 0
+
+[node name="Dolgu9" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3620, 40)
+size = Vector2(200, 460)
+style = 3
+
+[node name="Tavan7" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3620, -344)
+size = Vector2(200, 24)
+style = 8
+
+[node name="TavanDolgu7" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3620, -944)
+size = Vector2(200, 600)
+style = 3
+
+[node name="Lamba5" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(3720, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+melts = false
+intensity = 0.4
+
+[node name="Cp7" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(3860, 0)
+
+[node name="Zemin9" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3820, 0)
+size = Vector2(520, 40)
+style = 0
+
+[node name="Dolgu10" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3820, 40)
+size = Vector2(520, 460)
+style = 3
+
+[node name="Yazi4" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(3950, -170)
+text = "Ocakta eri, buhar ol, yüksel"
+konu = "ocak"
+
+[node name="Basamak1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4024, -44)
+size = Vector2(56, 44)
+style = 2
+
+[node name="OcakGovde1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4080, -88)
+size = Vector2(140, 88)
+style = 3
+
+[node name="Ocak1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(4150, -28)
+length = 630.0
+spread_deg = 70.0
+direction_deg = -90.0
+fixture = 5
+intensity = 1.2
+burn = 1.6
+mouth = Vector2(0, -62)
+
+[node name="Kat1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3820, -300)
+size = Vector2(268, 24)
+style = 8
+
+[node name="TavanDolgu8" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(3820, -1000)
+size = Vector2(268, 700)
+style = 3
+
+[node name="Izgara1" type="StaticBody2D" parent="World"]
+script = ExtResource("grate")
+position = Vector2(4088, -300)
+size = Vector2(124, 12)
+style = 0
+shaft = 0.0
+
+[node name="Zemin10" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4212, -300)
+size = Vector2(468, 40)
+style = 0
+
+[node name="Dolgu11" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4212, -260)
+size = Vector2(468, 460)
+style = 3
+
+[node name="Dolgu12" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4340, 200)
+size = Vector2(340, 60)
+style = 3
+
+[node name="Tavan8" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4088, -644)
+size = Vector2(592, 24)
+style = 8
+
+[node name="TavanDolgu9" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4088, -1244)
+size = Vector2(592, 600)
+style = 3
+
+[node name="RenkDamla3" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(3880, -10)
+
+[node name="Cp8" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(4720, -300)
+
+[node name="Zemin11" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4680, -300)
+size = Vector2(140, 40)
+style = 0
+
+[node name="Dolgu13" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4680, -260)
+size = Vector2(140, 460)
+style = 3
+
+[node name="Zemin12" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5540, -300)
+size = Vector2(90, 40)
+style = 0
+
+[node name="Dolgu14" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5540, -260)
+size = Vector2(90, 460)
+style = 3
+
+[node name="Tavan9" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4680, -644)
+size = Vector2(950, 24)
+style = 8
+
+[node name="TavanDolgu10" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4680, -1244)
+size = Vector2(950, 600)
+style = 3
+
+[node name="Metal2" type="Node2D" parent="World"]
+script = ExtResource("metal")
+position = Vector2(4820, -190)
+size = Vector2(720, 200)
+
+[node name="Dolgu15" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(4820, 10)
+size = Vector2(720, 150)
+style = 3
+
+[node name="Yazi5" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(4800, -515)
+text = "Kalaslar çürük · durma"
+konu = "curuk"
+
+[node name="Kalas1" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(4879, -300)
+size = Vector2(96, 14)
+style = 10
+delay = 0.55
+regrow = 4.0
+
+[node name="Kalas2" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(5044, -300)
+size = Vector2(96, 14)
+style = 10
+delay = 0.55
+regrow = 4.0
+
+[node name="Kalas3" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(5209, -300)
+size = Vector2(96, 14)
+style = 10
+delay = 0.55
+regrow = 4.0
+
+[node name="Kalas4" type="StaticBody2D" parent="World"]
+script = ExtResource("cokme")
+position = Vector2(5374, -300)
+size = Vector2(96, 14)
+style = 10
+delay = 0.55
+regrow = 4.0
+
+[node name="Cp9" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(5670, -300)
+
+[node name="Zemin13" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5630, -300)
+size = Vector2(900, 40)
+style = 0
+
+[node name="Dolgu16" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5630, -260)
+size = Vector2(900, 460)
+style = 3
+
+[node name="Tavan10" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5630, -644)
+size = Vector2(900, 24)
+style = 8
+
+[node name="TavanDolgu11" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5630, -1244)
+size = Vector2(900, 600)
+style = 3
+
+[node name="Kasa1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(5870, -344)
+size = Vector2(56, 44)
+style = 2
+
+[node name="Guve1" type="Node2D" parent="World"]
+script = ExtResource("guve")
+position = Vector2(6125, -500)
+
+[node name="RenkDamla4" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(6400, -310)
+
+[node name="Cp10" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(6570, -300)
+
+[node name="Zemin14" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6530, -300)
+size = Vector2(130, 40)
+style = 0
+
+[node name="Dolgu17" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6530, -260)
+size = Vector2(130, 460)
+style = 3
+
+[node name="Tavan11" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6530, -644)
+size = Vector2(490, 24)
+style = 8
+
+[node name="TavanDolgu12" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6530, -1244)
+size = Vector2(490, 600)
+style = 3
+
+[node name="Zemin15" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6660, -200)
+size = Vector2(120, 40)
+style = 0
+
+[node name="Dolgu18" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6660, -160)
+size = Vector2(120, 460)
+style = 3
+
+[node name="Zemin16" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6780, -100)
+size = Vector2(120, 40)
+style = 0
+
+[node name="Dolgu19" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6780, -60)
+size = Vector2(120, 460)
+style = 3
+
+[node name="Zemin17" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6900, 0)
+size = Vector2(120, 40)
+style = 0
+
+[node name="Dolgu20" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(6900, 40)
+size = Vector2(120, 460)
+style = 3
+
+[node name="Cp11" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(7060, 0)
+
+[node name="Zemin18" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7020, 0)
+size = Vector2(130, 40)
+style = 0
+
+[node name="Dolgu21" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7020, 40)
+size = Vector2(130, 460)
+style = 3
+
+[node name="Zemin19" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7630, 0)
+size = Vector2(90, 40)
+style = 0
+
+[node name="Dolgu22" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7630, 40)
+size = Vector2(90, 460)
+style = 3
+
+[node name="Tavan12" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7020, -344)
+size = Vector2(700, 24)
+style = 8
+
+[node name="TavanDolgu13" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7020, -944)
+size = Vector2(700, 600)
+style = 3
+
+[node name="Bant1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7150, 0)
+size = Vector2(480, 40)
+style = 7
+belt_speed = -150.0
+
+[node name="Dolgu23" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7150, 40)
+size = Vector2(480, 460)
+style = 3
+
+[node name="Yazi6" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(7140, -215)
+text = "Bant geri çeker, koş"
+konu = "bant"
+
+[node name="Pres3" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(7270, -320)
+width = 76.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 2.2
+phase = 0.0
+
+[node name="Pres4" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(7450, -320)
+width = 76.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 2.2
+phase = 0.6
+
+[node name="Cp12" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(7760, 0)
+
+[node name="Zemin20" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7720, 0)
+size = Vector2(760, 40)
+style = 0
+
+[node name="Dolgu24" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7720, 40)
+size = Vector2(760, 460)
+style = 3
+
+[node name="Tavan13" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7720, -344)
+size = Vector2(760, 24)
+style = 8
+
+[node name="TavanDolgu14" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(7720, -944)
+size = Vector2(760, 600)
+style = 3
+
+[node name="SicakOda2" type="Area2D" parent="World"]
+script = ExtResource("sicak")
+position = Vector2(8060, 0)
+size = Vector2(500, 300)
+
+[node name="Kalip2" type="Area2D" parent="World"]
+script = ExtResource("kalip")
+position = Vector2(7910, 0)
+yon = 1
+silindir = 80.0
+anahtar = true
+koruma = 8.0
+
+[node name="Pres5" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(8080, -320)
+width = 80.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 1.5
+phase = 0.0
+
+[node name="Kapi2" type="StaticBody2D" parent="World"]
+script = ExtResource("door")
+position = Vector2(8330, -320)
+size = Vector2(44, 320)
+art = "kare/kepenk"
+
+[node name="Kilit1" type="Node2D" parent="World"]
+script = ExtResource("kilit")
+position = Vector2(8296, -62)
+kapi_path = NodePath("../Kapi2")
+
+[node name="Cp13" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(8520, 0)
+
+[node name="Zemin21" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8480, 0)
+size = Vector2(900, 40)
+style = 0
+
+[node name="Dolgu25" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8480, 40)
+size = Vector2(900, 460)
+style = 3
+
+[node name="Tavan14" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8480, -344)
+size = Vector2(900, 24)
+style = 8
+
+[node name="TavanDolgu15" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(8480, -944)
+size = Vector2(900, 600)
+style = 3
+
+[node name="Yazi7" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(8570, -215)
+text = "Işıklar sönünce geç"
+konu = "isik"
+
+[node name="Lamba6" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(8680, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+cycle_on = 2.0
+cycle_off = 2.2
+cycle_phase = 0.0
+burn = 1.7
+
+[node name="Lamba7" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(8930, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+cycle_on = 2.0
+cycle_off = 2.2
+cycle_phase = 1.3
+burn = 1.7
+
+[node name="Lamba8" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(9180, -306)
+length = 340.0
+spread_deg = 34.0
+fixture = 3
+wire_length = 14.0
+cycle_on = 2.0
+cycle_off = 2.2
+cycle_phase = 2.6
+burn = 1.7
+
+[node name="RenkDamla5" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(9180, -10)
+
+[node name="Cp14" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(9420, 0)
+
+[node name="Zemin22" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(9380, 0)
+size = Vector2(200, 40)
+style = 0
+
+[node name="Dolgu26" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(9380, 40)
+size = Vector2(200, 460)
+style = 3
+
+[node name="Zemin23" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10100, 0)
+size = Vector2(60, 40)
+style = 0
+
+[node name="Dolgu27" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10100, 40)
+size = Vector2(60, 460)
+style = 3
+
+[node name="Tavan15" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(9380, -344)
+size = Vector2(780, 24)
+style = 8
+
+[node name="TavanDolgu16" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(9380, -944)
+size = Vector2(780, 600)
+style = 3
+
+[node name="Metal3" type="Node2D" parent="World"]
+script = ExtResource("metal")
+position = Vector2(9580, 110)
+size = Vector2(520, 200)
+
+[node name="Dolgu28" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(9580, 310)
+size = Vector2(520, 150)
+style = 3
+
+[node name="Kanca2" type="Node2D" parent="World"]
+script = ExtResource("kanca")
+position = Vector2(9660, -308)
+mesafe = 360.0
+hiz = 95.0
+bekle = 1.3
+plaka_y = 308.0
+
+[node name="Cp15" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(10200, 0)
+
+[node name="Zemin24" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10160, 0)
+size = Vector2(690, 40)
+style = 0
+
+[node name="Dolgu29" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10160, 40)
+size = Vector2(690, 460)
+style = 3
+
+[node name="Tavan16" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10160, -344)
+size = Vector2(690, 24)
+style = 8
+
+[node name="TavanDolgu17" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10160, -944)
+size = Vector2(690, 600)
+style = 3
+
+[node name="Pres6" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(10340, -320)
+width = 84.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 1.3
+hold = 0.5
+up_time = 0.7
+phase = 0.0
+
+[node name="Pres7" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(10510, -320)
+width = 84.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 1.3
+hold = 0.5
+up_time = 0.7
+phase = 0.85
+
+[node name="Pres8" type="Node2D" parent="World"]
+script = ExtResource("crusher")
+position = Vector2(10680, -320)
+width = 84.0
+rest_bottom = 170.0
+low_bottom = 304.0
+wait_up = 1.3
+hold = 0.5
+up_time = 0.7
+phase = 1.7
+
+[node name="Cp16" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(10890, 0)
+
+[node name="Zemin25" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10850, 0)
+size = Vector2(420, 40)
+style = 0
+
+[node name="Dolgu30" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10850, 40)
+size = Vector2(420, 460)
+style = 3
+
+[node name="Tavan17" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10850, -344)
+size = Vector2(220, 24)
+style = 8
+
+[node name="TavanDolgu18" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(10850, -944)
+size = Vector2(220, 600)
+style = 3
+
+[node name="GokIzgara1" type="StaticBody2D" parent="World"]
+script = ExtResource("grate")
+position = Vector2(11070, -332)
+size = Vector2(100, 12)
+style = 1
+shaft = 0.0
+
+[node name="TavanDolgu19" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(11170, -944)
+size = Vector2(100, 624)
+style = 3
+
+[node name="DuvarR1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(11270, -1100)
+size = Vector2(60, 1200)
+style = 3
+
+[node name="Yazi8" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(10970, -215)
+text = "Çıkış"
+
+[node name="GokIsin1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(11120, -380)
+length = 480.0
+spread_deg = 4.0
+fixture = 2
+melts = false
+blink = true
+beam_width = 40.0
+intensity = 1.1
+
+[node name="Cikis1" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(11120, 0)
+size = Vector2(110, 90)
+kind = 1
+next_scene = "res://scenes/level_07.tscn"
+beam_path = NodePath("../GokIsin1")
+
+[node name="Sus1" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(861.136, -225.972)
+art = "kare/zincir"
+width = 26.0
+shade = 0.55
+z_index = -2
+
+[node name="Sus2" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1398.66, -222.91)
+art = "kare/disli"
+width = 80.032
+spin = 0.5
+shade = 0.55
+z_index = -2
+
+[node name="Sus3" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(1461.09, -167.931)
+art = "kare/disli"
+width = 48.019
+spin = -0.8
+shade = 0.55
+z_index = -2
+
+[node name="Sus4" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(2042.72, -191.493)
+art = "kare/zincir"
+width = 26.0
+shade = 0.55
+z_index = -2
+
+[node name="Sus5" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(2479.99, -220.095)
+art = "kare/zincir"
+width = 26.0
+shade = 0.55
+z_index = -2
+
+[node name="Sus6" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(2921.57, 0)
+art = "kare/varil"
+width = 42.246
+shade = 0.7
+z_index = -2
+
+[node name="Sus7" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(4274.31, -193.556)
+art = "kare/zincir"
+width = 26.0
+shade = 0.55
+z_index = -2
+
+[node name="Sus8" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(4767.43, -300)
+art = "kare/kalip"
+width = 45.383
+shade = 0.7
+z_index = -2
+
+[node name="Sus9" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(5793.33, -509.503)
+art = "kare/zincir"
+width = 26.0
+shade = 0.55
+z_index = -2
+
+[node name="Buhar1" type="Node2D" parent="World"]
+script = ExtResource("steam")
+position = Vector2(6567.5, -300)
+width = 40.0
+rate = 4.0
+strength = 0.35
+
+[node name="Buhar2" type="Node2D" parent="World"]
+script = ExtResource("steam")
+position = Vector2(7113.71, 0)
+width = 40.0
+rate = 4.0
+strength = 0.35
+
+[node name="Sus10" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(7872.68, -172.096)
+art = "kare/disli"
+width = 121.2
+spin = 0.5
+shade = 0.55
+z_index = -2
+
+[node name="Sus11" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(7967.21, -139.202)
+art = "kare/disli"
+width = 72.72
+spin = -0.8
+shade = 0.55
+z_index = -2
+
+[node name="Sus12" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(9146.25, -220.903)
+art = "kare/disli"
+width = 116.026
+spin = -0.5
+shade = 0.55
+z_index = -2
+
+[node name="Sus13" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(9236.75, -148.009)
+art = "kare/disli"
+width = 69.615
+spin = -0.8
+shade = 0.55
+z_index = -2
+
+[node name="Sus14" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(9617.14, -214.784)
+art = "kare/kanca"
+width = 40.0
+shade = 0.55
+z_index = -2
+
+[node name="Sus15" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(10536.9, -224.648)
+art = "kare/disli"
+width = 115.011
+spin = -0.5
+shade = 0.55
+z_index = -2
+
+[node name="Sus16" type="Node2D" parent="World"]
+script = ExtResource("decor")
+position = Vector2(10626.6, -117.009)
+art = "kare/disli"
+width = 69.007
+spin = -0.8
+shade = 0.55
+z_index = -2
 
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
-position = Vector2(110, 0)
+position = Vector2(60, 0)
 z_index = 2
-cool_time = 8.0
 
 [node name="Camera2D" type="Camera2D" parent="World/Katran"]
-position = Vector2(0, -60)
-zoom = Vector2(0.8, 0.8)
+position = Vector2(0, -95)
+zoom = Vector2(1.35, 1.35)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
-limit_left = -40
+limit_left = -60
 limit_top = -820
-limit_right = 1990
-limit_bottom = 60
+limit_right = 11320
+limit_bottom = 200
 
 [node name="FX" type="CanvasLayer" parent="."]
 layer = 10
@@ -219,10 +1355,11 @@ mouse_filter = 2
 
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
-title = "FİNAL"
-subtitle = "Renk Makinesi"
-end_title = "RENKLER GERİ DÖNDÜ"
-end_sub = "SON"
+title = "BÖLÜM 6"
+subtitle = "CÜRUF YOLU"
+end_title = "Ocaklar arkanda kaldı"
+end_sub = "Bölüm 6 bitti  ·  R  tekrar"
+next_title = "BÖLÜM 7"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

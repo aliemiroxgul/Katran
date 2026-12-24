@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tower_back.gd" id="tower"]
+[ext_resource type="Script" path="res://scripts/block.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
+[ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/boss.gd" id="boss"]
+[ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="damla"]
+[ext_resource type="Script" path="res://scripts/sign.gd" id="sign"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 1.1
+glow_strength = 1.05
+glow_bloom = 0.04
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+glow_levels/2 = 0.3
+glow_levels/4 = 0.6
+glow_levels/6 = 0.35
+
+[sub_resource type="ShaderMaterial" id="vigmat"]
+shader = ExtResource("vig")
+
+[sub_resource type="RectangleShape2D" id="govde_sekli"]
+size = Vector2(640, 228)
+
+[node name="Level21" type="Node2D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Tower" type="Node2D" parent="."]
+script = ExtResource("tower")
+position = Vector2(-40, 0)
+width = 2000.0
+height = 800.0
+floors = PackedFloat32Array(0.0)
+z_index = -5
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="WallL" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-80, -1000)
+size = Vector2(80, 1040)
+style = 5
+
+[node name="WallR" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1950, -1000)
+size = Vector2(80, 1040)
+style = 5
+
+[node name="Floor" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-40, 0)
+size = Vector2(2000, 40)
+style = 8
+
+[node name="Ceiling" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(-40, -800)
+size = Vector2(2000, 40)
+style = 8
+
+[node name="P1" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(240, -110)
+size = Vector2(230, 16)
+style = 8
+
+[node name="P2" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(620, -205)
+size = Vector2(210, 16)
+style = 8
+
+[node name="P3" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(960, -110)
+size = Vector2(210, 16)
+style = 8
+
+[node name="CrateA" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(500, -90)
+size = Vector2(70, 90)
+style = 2
+
+[node name="CrateB" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(860, -90)
+size = Vector2(70, 90)
+style = 2
+
+[node name="CrateC" type="StaticBody2D" parent="World"]
+script = ExtResource("block")
+position = Vector2(1190, -64)
+size = Vector2(60, 64)
+style = 2
+
+[node name="MakineGovde" type="StaticBody2D" parent="World"]
+position = Vector2(1620, -114)
+
+[node name="Sekil" type="CollisionShape2D" parent="World/MakineGovde"]
+shape = SubResource("govde_sekli")
+
+[node name="Mercek" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(1252, -140)
+length = 1500.0
+spread_deg = 16.0
+direction_deg = 180.0
+swing_deg = 20.0
+swing_speed = 0.55
+fixture = 2
+intensity = 1.25
+off = true
+
+[node name="Tavan1" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(355, -760)
+length = 900.0
+spread_deg = 52.0
+fixture = 3
+cycle_on = 1.0
+cycle_off = 7.5
+off = true
+
+[node name="Tavan2" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(725, -760)
+length = 900.0
+spread_deg = 52.0
+fixture = 3
+cycle_on = 1.3
+cycle_off = 6.0
+off = true
+
+[node name="Tavan3" type="Node2D" parent="World"]
+script = ExtResource("lamp")
+position = Vector2(1065, -760)
+length = 900.0
+spread_deg = 52.0
+fixture = 3
+cycle_on = 1.3
+cycle_off = 6.0
+off = true
+
+[node name="Makine" type="Node2D" parent="World"]
+script = ExtResource("boss")
+position = Vector2(1600, 0)
+isin_path = NodePath("../Mercek")
+flas_paths = Array[NodePath]([NodePath("../Tavan1"), NodePath("../Tavan2"), NodePath("../Tavan3")])
+yedek_yerler = PackedVector2Array(60, -40, 355, -40, 1075, -40, 720, -240)
+
+[node name="S0" type="Node2D" parent="World"]
+script = ExtResource("sign")
+position = Vector2(420, -330)
+konu = "nisan"
+text = "F basılı: nişan  ·  bırak: at
+W/S ya da fare: açı
+Ak'ın toplarından kaç  ·  kapaklı depoya işlemez"
+
+[node name="Cp0" type="Area2D" parent="World"]
+script = ExtResource("zone")
+position = Vector2(110, 0)
+
+[node name="D1" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(300, -150)
+gecici = true
+zemine_otur = false
+
+[node name="D2" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(700, -245)
+gecici = true
+zemine_otur = false
+
+[node name="D3" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(1060, -150)
+gecici = true
+zemine_otur = false
+
+[node name="Katran" type="CharacterBody2D" parent="World"]
+script = ExtResource("creature")
+position = Vector2(110, 0)
+z_index = 2
+cool_time = 8.0
+
+[node name="Camera2D" type="Camera2D" parent="World/Katran"]
+position = Vector2(0, -60)
+zoom = Vector2(0.8, 0.8)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+limit_left = -40
+limit_top = -820
+limit_right = 1990
+limit_bottom = 60
+
+[node name="FX" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Vignette" type="ColorRect" parent="FX"]
+material = SubResource("vigmat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="FX"]
+script = ExtResource("hud")
+title = "FİNAL"
+subtitle = "Renk Makinesi"
+end_title = "RENKLER GERİ DÖNDÜ"
+end_sub = "SON"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -24,8 +24,11 @@ const DONGU_DB := {"lamba_vizilti": -26.0, "trafo": -10.0, "buhar": -16.0, "cozu
 	"tren": -3.0, "ocak": -9.0, "bant": -17.0, "alarm": -12.0, "gozcu": -14.0, "sel": -8.0}
 
 ## Kendi müziği / ortam sesi olmayan sahneler bunları ödünç alır (aynı adda dosya eklenince o çalar).
-const ODUNC := {"level_00": "level_01", "level_06": "catisma", "ek_01": "level_02", "ek_02": "level_02", "ek_03": "level_03",
-	"ek_04": "level_05", "jenerik": "menu"}
+const ODUNC := {"level_00": "level_01", "level_21": "catisma", "ek_01": "level_02", "ek_02": "level_02", "ek_03": "level_03",
+	"ek_04": "level_05", "jenerik": "menu",
+	"level_06": "level_03", "level_07": "level_03", "level_08": "level_01", "level_09": "level_02", "level_10": "level_03",
+	"level_11": "level_05", "level_12": "level_02", "level_13": "level_04", "level_14": "level_03", "level_15": "level_04",
+	"level_16": "level_05", "level_17": "level_03", "level_18": "level_04", "level_19": "level_05", "level_20": "level_03"}
 
 static var _i: Ses
 
@@ -236,7 +239,7 @@ func _ortam_gec(sahne_ad: String) -> void:
 	_ortam.clear()
 	_yagmurlu = false
 	var dosyalar := _liste("res://ses/ortam")
-	if sahne_ad.begins_with("ek_") or sahne_ad == "jenerik":
+	if ODUNC.has(sahne_ad) and sahne_ad not in ["level_00", "level_21"]:
 		sahne_ad = ODUNC.get(sahne_ad, sahne_ad)
 	for f in dosyalar:
 		if not f.begins_with(sahne_ad + "_"):
@@ -286,7 +289,7 @@ func _process(_delta: float) -> void:
 			get_tree().create_timer(randf_range(0.6, 2.2)).timeout.connect(func(): _cal(uzak, null, randf_range(-4.0, 0.0), 0.1))
 
 func _kovalamaca(delta: float) -> void:
-	if _sahne_muzik == "" or not _sahne_muzik.begins_with("level_") or _sahne_muzik == "level_06":
+	if _sahne_muzik == "" or not _sahne_muzik.begins_with("level_") or _sahne_muzik == "level_21":
 		return
 	if get_tree().get_first_node_in_group("alarm") != null:
 		_alarm_t = ALARM_SON

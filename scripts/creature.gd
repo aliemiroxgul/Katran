@@ -79,6 +79,16 @@ var _don_t := 0.0     # final: kontroller kapalı (ışıklar sönerken)
 var ascending := false    # bölüm sonu: ışık sütununda yükseliş
 var _ascend_x := 0.0
 
+# --- makineler (Bölüm 11-20): her fizik adımında makine yeniden yazar
+## Mıknatıs katıyı tutuyor: beden asili_hedef'e çekilir. Zıplama tuşu bırakır.
+var asili := false
+var asili_hedef := Vector2.ZERO
+var asili_yasak := 0.0
+## Piston mancınık fırlattı: yere değene kadar hava kontrolü çok zayıf (yay bozulmasın).
+var firlatildi := false
+## Buzun üstünde: yavaş hızlanır, yavaş durur.
+var kaygan := false
+
 var _shape: RectangleShape2D
 var _col: CollisionShape2D
 var _t := 0.0
@@ -280,7 +290,9 @@ func _physics_process(delta: float) -> void:
 	var spd := speed_solid * lerpf(1.0, 0.6, heat) if form == Form.SOLID else (speed_liquid if form == Form.LIQUID else speed_gas)
 	var ruz := ruzgar * (1.0 if form == Form.GAS else (0.35 if form == Form.LIQUID else 0.22))
 	ruzgar = Vector2.ZERO
-	velocity.x = move_toward(velocity.x, dir * spd + ruz.x, accel * delta)
+	var ivme := accel * ((0.08 if dir != 0.0 else 0.0) if firlatildi else (0.24 if kaygan and is_on_floor() else 1.0))
+	kaygan = false
+	velocity.x = move_toward(velocity.x, dir * spd + ruz.x, ivme * delta)
 	if dir != 0.0:
 		if signf(dir) != facing and is_on_floor():
 			_sq_v += 1.2    # dönüşte gövde hafifçe basılır
@@ -317,14 +329,27 @@ func _physics_process(delta: float) -> void:
 		_sq_v -= 4.0      # kalkışta yukarı esneme
 		for i in 3:
 			_spawn_drip(Vector2(randf_range(-10, 10), -3), Vector2(randf_range(-70, 70), randf_range(-140, -60)), randf_range(1.0, 2.0))
-	if form != Form.GAS and velocity.y < 0.0 and not Input.is_action_pressed("jump"):
+	if form != Form.GAS and velocity.y < 0.0 and not firlatildi and not Input.is_action_pressed("jump"):
 		velocity.y += gravity * delta * 1.2
 
 	if not is_on_floor():
 		_fall_v = maxf(_fall_v, velocity.y)
 		_air_t += delta
+	asili_yasak = maxf(0.0, asili_yasak - delta)
+	if asili and form == Form.SOLID and not finished and not kilitli:
+		if Oyun.tus("jump"):
+			asili_yasak = 0.8   # kendini bıraktı
+			velocity = Vector2(dir * spd, 0.0)
+			_jump_buf = 0.0
+			Ses.cal("zipla", global_position, -6.0)
+		else:
+			velocity = ((asili_hedef - global_position) * 11.0).limit_length(640.0)
+			firlatildi = false
+	asili = false
 	var vy_once := velocity.y
 	move_and_slide()
+	if firlatildi and (is_on_floor() or form == Form.GAS):
+		firlatildi = false
 	if form == Form.SOLID and dir != 0.0 and is_on_floor():
 		_kasa_it(dir, delta)
 	if vy_once < -20.0 and is_on_ceiling():
@@ -593,6 +618,26 @@ func trigger_electric_shock() -> void:
 	Pal.add_shake(2.5)
 	respawn()
 
+## Makine parçaladı (testere, hadde, tesla): son kontrol noktasına dön.
+func makine_oldur(ses := "ezilme") -> void:
+	if finished or ascending or kilitli or in_pipe:
+		return
+	Ses.cal(ses, global_position, 2.0)
+	Pal.add_shake(3.0)
+	respawn()
+
+## Piston mancınık: verilen hızla havalanır (yalnız katı).
+func firlat(hiz: Vector2) -> void:
+	if form != Form.SOLID or finished or kilitli or in_pipe:
+		return
+	velocity = hiz
+	position.y -= 2.0
+	firlatildi = true
+	_coyote = 0.0
+	_jump_buf = 0.0
+	_zipladi = true
+	_sq_v -= 6.0
+
 ## Isı lazeri: katıyı ve sıvıyı yok eder, gaz içinden geçer.
 func trigger_laser_kill() -> void:
 	if form == Form.GAS or finished or ascending or kilitli or in_pipe:
@@ -746,6 +791,9 @@ func respawn() -> void:
 	in_heater = false
 	get_tree().call_group("heavy_crates", "reset_to_start")
 	serin = 0.0
+	asili = false
+	firlatildi = false
+	modulate.a = 1.0
 	global_position = respawn_point
 	Ses.cal("geri", respawn_point)
 	_toplanma.clear()

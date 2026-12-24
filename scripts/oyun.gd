@@ -11,6 +11,8 @@ const JENERIK := "res://scenes/jenerik.tscn"
 
 ## Bölüm başına renk damlası sayısı (menüde "3/7" gösterimi; test sahneleri sayıp karşılaştırır).
 const DAMLA := {"level_01": 5, "level_02": 7, "level_03": 7, "level_04": 6, "level_05": 10,
+	"level_06": 5, "level_07": 6, "level_08": 7, "level_09": 7, "level_10": 7, "level_11": 7, "level_12": 8, "level_13": 8,
+	"level_14": 7, "level_15": 7, "level_16": 8, "level_17": 7, "level_18": 8, "level_19": 7, "level_20": 8,
 	"ek_01": 3, "ek_02": 3, "ek_03": 3, "ek_04": 4}
 const EK_ADLAR := {"ek_01": "AĞIR GÖLGE", "ek_02": "ÜÇ KAPININ YALANI", "ek_03": "BUHAR KUYUSU", "ek_04": "ZITLIK KALESİ"}
 
@@ -332,16 +334,20 @@ static func _cfg() -> ConfigFile:
 ## Önsöz (level_00) listenin başına girdi: eski kayıtlardaki bölüm sırası bir kaydı. Bir kez taşınır.
 static func _kayit_tasi() -> void:
 	var c := _cfg()
-	if c.has_section_key("ilerleme", "surum"):
+	var surum := int(c.get_value("ilerleme", "surum", 0))
+	if surum >= 3:
 		return
-	if c.has_section("ilerleme") and bolumler().size() > 0 and bolumler()[0].get_file() == "level_00.tscn":
+	# surum 3: final level_06'dan level_21'e taşındı; eski finalin kontrol noktası yeni Bölüm 6'ya uymaz
+	if String(c.get_value("nokta", "yol", "")).ends_with("level_06.tscn"):
+		c.erase_section("nokta")
+	if surum < 2 and c.has_section("ilerleme") and bolumler().size() > 0 and bolumler()[0].get_file() == "level_00.tscn":
 		for k in ["en_son", "son_oynanan"]:
 			if c.has_section_key("ilerleme", k):
 				c.set_value("ilerleme", k, int(c.get_value("ilerleme", k)) + 1)
-	c.set_value("ilerleme", "surum", 2)
+	c.set_value("ilerleme", "surum", 3)
 	c.save(AYAR)
 
-## Menüde görünen bölüm adı: level_00 ÖNSÖZ, level_06 FİNAL (makine), diğerleri dosya numarası.
+## Menüde görünen bölüm adı: level_00 ÖNSÖZ, level_21 FİNAL (makine), diğerleri dosya numarası.
 static func bolum_adi(yol: String) -> String:
 	var ek := yol.get_file().get_basename()
 	if ek.begins_with("ek_"):
@@ -349,7 +355,7 @@ static func bolum_adi(yol: String) -> String:
 	var no := int(yol.get_file().substr(6, 2))
 	if no == 0:
 		return "ÖNSÖZ · YANSIMA"
-	return "FİNAL · MAKİNE" if no == 6 else "BÖLÜM %d" % no
+	return "FİNAL · MAKİNE" if no == 21 else "BÖLÜM %d" % no
 
 # ------------------------------------------------------------------ öğretici yazılar
 

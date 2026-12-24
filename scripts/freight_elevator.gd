@@ -13,6 +13,8 @@ signal elevator_activated
 @export var travel_offset := Vector2(0, -240)
 @export var speed := 95.0
 @export var active := true
+## İki uçta bekleme (sn): binmeye zaman tanır.
+@export var mola := 0.0
 ## Asansör çalışınca açılan zemin kapağı (Block).
 @export var hatch_path: NodePath
 
@@ -20,6 +22,7 @@ var _col: CollisionShape2D
 var _origin := Vector2.ZERO
 var _progress := 0.0
 var _dir := 1.0
+var _dur := 0.0
 
 func _ready() -> void:
 	collision_layer = 1
@@ -51,6 +54,9 @@ func activate() -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not active:
 		return
+	if _dur > 0.0:
+		_dur -= delta
+		return
 	if _creature_in_way():
 		_dir = -_dir   # altında kalan oyuncuyu zemine gömme: geri dön
 	var dist := maxf(travel_offset.length(), 1.0)
@@ -58,9 +64,11 @@ func _physics_process(delta: float) -> void:
 	if _progress >= 1.0:
 		_progress = 1.0
 		_dir = -1.0
+		_dur = mola
 	elif _progress <= 0.0:
 		_progress = 0.0
 		_dir = 1.0
+		_dur = mola
 	position = _origin.lerp(_origin + travel_offset, _progress)
 
 ## Asansör oyuncuyu ezmek üzere mi? İnerken tabanın altında kalan, çıkarken platformun üstünde

@@ -111,7 +111,10 @@ func _physics_process(delta: float) -> void:
 				_cikar()
 	elif _durum == 2 and _d >= DINLEN:
 		_durum = 0
-	elif _durum == 0 and randf() < 1.2 * delta:
+	elif _durum == 0:
+		for b in get_overlapping_bodies():   # serinken girip içeride eriyen de alınsın
+			_girdi(b)
+	if _durum == 0 and randf() < 1.2 * delta:
 		# boşta: üst havalıktan ince buhar
 		_buhar_ekle(Vector2(-yon * 22.0, -BOY - 4.0), Vector2(randf_range(-8, 8), -30), 6.0)
 	for b in _buhar:

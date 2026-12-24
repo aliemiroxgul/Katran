@@ -37,8 +37,15 @@
 - Bölüm 1–5'te her kontrol noktasının biraz ilerisinde bir damla (toplam 35). Açılışta zemine oturur.
 - Toplanan damla kayda yazılır (`ayar.cfg [damla]`), Yeni Oyun sıfırlar. Sağ üstte sayaç (`Oyun.cephane`).
 
-## Final (`scenes/level_06.tscn`, `scripts/boss.gd`)
-- Bölüm 5'in son şalteri artık finale geçer (`lever.gd next_scene`).
+## Bölüm 6–20: fenerin altındaki fabrika
+- Bölüm 5'in sonunda Ak kapağı açar, Katran fenerin altındaki fabrikaya düşer; Bölüm 20'den tekrar tepeye çıkar.
+- 6–10 mevcut makineler (döküm kalıbı, pres, pota...). 11 mıknatıs, 12 vakum borusu, 13 buz makinesi, 14 çark, 15 mancınık,
+  16 türbin, 17 testere, 18 tesla, 19 ayna, 20 hadde silindiri.
+- Sahneler elle değil `araclar/bolum/bolumler.py` ile üretilir (oda kataloğu: `odalar.py`). Yeniden üretince `.tscn` ezilir.
+- Geçilebilirlik testi: `bash araclar/bolum/tek.sh level_11` (tüm bölüm) ya da `tek.sh level_11 4 7` (yalnız o odalar).
+
+## Final (`scenes/level_21.tscn`, `scripts/boss.gd`)
+- Bölüm 20'nin çıkışı finale geçer.
 - **F** (ya da J / sol tık) basılı: nişan, bırakınca atış. Açı W/S ya da fare; güç çubuğu dolup boşalır. Yalnız katıyken.
 - Her depo 3 damlada kırılır; kapağı inik depoya damla işlemez.
 - **Ak** Katran'ın durduğu yere renkli boya topu atar (`scripts/ak_top.gd`). Düşeceği yer yerde işaretlenir.

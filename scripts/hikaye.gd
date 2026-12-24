@@ -29,7 +29,9 @@ const ONCE := {
 	"level_03": "dokum",
 	"level_04": "firtina",
 	"level_05": "fener",
-	"level_06": "boss",
+	"level_06": "dusus",
+	"level_11": "derin",
+	"level_21": "boss",
 	"ek_01": "ek_giris",
 	"ek_02": "ek_kapilar",
 	"ek_03": "ek_buhar",
@@ -77,6 +79,18 @@ const SAHNELER := {
 	"fener": [{"paneller": [
 		{"r": [0.099, 0.0, 0.802, 1.0], "img": "a5_fener", "sure": 5.0, "yazi_alt": true,
 			"yazi": "Sonunda fener. Ak, tepedeki camın ardından onu izliyordu."},
+	]}],
+	"dusus": [{"paneller": [
+		{"r": [0.0, 0.0, 0.5, 1.0], "img": "a5_fener", "sure": 5.0, "hiza": [0.5, 0.5], "ses": "salter",
+			"yazi": "Fener söndü. Ama tepeye bir adım kala Ak yerdeki kapağı açtı."},
+		{"r": [0.5, 0.0, 0.5, 1.0], "img": "a3_dokum", "sure": 5.5, "hiza": [0.5, 0.5], "yazi_alt": true,
+			"yazi": "Katran, fenerin altındaki dev fabrikaya düştü.\nYukarı çıkan yol bütün makinelerin içinden geçiyordu."},
+	]}],
+	"derin": [{"paneller": [
+		{"r": [0.0, 0.0, 0.4, 1.0], "img": "c1_ak_salter", "sure": 4.5, "hiza": [0.62, 0.5], "ses": "salter",
+			"konus": ["Ak", "Ocaklar yetmediyse\nsana yeni makinelerim var.", [0.2, 0.84], [0.21, 0.42]]},
+		{"r": [0.4, 0.0, 0.6, 1.0], "img": "g8_yola_cik", "sure": 5.0, "hiza": [0.75, 0.5], "yazi_alt": true,
+			"yazi": "Mıknatıslar, bıçaklar, yıldırımlar...\nHer katta başka bir makine onu bekliyordu."},
 	]}],
 	"boss": [{"paneller": [
 		{"r": [0.0, 0.0, 0.72, 1.0], "img": "b1_boss", "sure": 5.0, "hiza": [0.4, 0.5],
