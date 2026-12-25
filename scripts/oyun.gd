@@ -11,8 +11,8 @@ const JENERIK := "res://scenes/jenerik.tscn"
 
 ## Bölüm başına renk damlası sayısı (menüde "3/7" gösterimi; test sahneleri sayıp karşılaştırır).
 const DAMLA := {"level_01": 5, "level_02": 7, "level_03": 7, "level_04": 6, "level_05": 10,
-	"level_06": 5, "level_07": 6, "level_08": 7, "level_09": 7, "level_10": 7, "level_11": 7, "level_12": 8, "level_13": 8,
-	"level_14": 7, "level_15": 7, "level_16": 8, "level_17": 7, "level_18": 8, "level_19": 7, "level_20": 8,
+	"level_06": 5, "level_07": 4, "level_08": 4, "level_09": 4, "level_10": 4, "level_11": 4, "level_12": 4, "level_13": 4,
+	"level_14": 4, "level_15": 4, "level_16": 4, "level_17": 4, "level_18": 4, "level_19": 4, "level_20": 5,
 	"ek_01": 3, "ek_02": 3, "ek_03": 3, "ek_04": 4}
 const EK_ADLAR := {"ek_01": "AĞIR GÖLGE", "ek_02": "ÜÇ KAPININ YALANI", "ek_03": "BUHAR KUYUSU", "ek_04": "ZITLIK KALESİ"}
 
@@ -188,6 +188,14 @@ func _noktaya_koy(s: Node) -> void:
 		if n and n.has_method("kayittan"):
 			n.kayittan()
 	var yer: Vector2 = c.get_value("nokta", "yer", p.global_position)
+	# bölüm sonradan değiştiyse kayıtlı yer duvarın içinde kalabilir: o noktada fener yoksa baştan başla
+	var var_mi := false
+	for z in s.find_children("*", "Area2D", true, false):
+		if z is Zone and z.kind == 0 and z.global_position.distance_to(yer) < 6.0:
+			var_mi = true
+			break
+	if not var_mi:
+		return
 	p.respawn_point = yer
 	p.global_position = yer
 	p.velocity = Vector2.ZERO

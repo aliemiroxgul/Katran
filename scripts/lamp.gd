@@ -37,6 +37,8 @@ class_name Lamp
 @export var mouth := Vector2.ZERO
 
 const RAYS := 48
+## Işığı geçiren katı gövdeler (Cam).
+static var cam: Array[RID] = []
 var fan := PackedVector2Array()   # global koordinat: [kaynak, kenar noktaları...]
 var _parlamaz := PackedByteArray()   # fan noktası parlamaz bir gövdeye mi değdi (yolcu silüeti)
 var _t := 0.0
@@ -211,7 +213,7 @@ func _update_fan() -> void:
 		var ang := a - sp * 0.5 + sp * float(i) / RAYS
 		var to := o + Vector2.from_angle(ang) * length
 		if space:
-			var q := PhysicsRayQueryParameters2D.create(o, to, 1)
+			var q := PhysicsRayQueryParameters2D.create(o, to, 1, cam)
 			var hit := space.intersect_ray(q)
 			if not hit.is_empty():
 				to = hit.position
@@ -235,7 +237,7 @@ func _update_beam() -> void:
 		var s0 := o + side * beam_width * (float(i) / RAYS - 0.5)
 		var to := s0 + d * length
 		if space:
-			var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(s0, to, 1))
+			var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(s0, to, 1, cam))
 			if not hit.is_empty():
 				to = hit.position
 		ends.append(to)

@@ -1,0 +1,36 @@
+[node name="Katran" type="CharacterBody2D" parent="World"]
+script = ExtResource("creature")
+position = Vector2(@BX, @BY)
+z_index = 2
+
+[node name="Camera2D" type="Camera2D" parent="World/Katran"]
+limit_left = @X0
+limit_top = @Y0
+limit_right = @X1
+limit_bottom = @Y1
+
+[node name="FX" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Vignette" type="ColorRect" parent="FX"]
+material = SubResource("vigmat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="FX"]
+script = ExtResource("hud")
+title = "BÖLÜM @NO"
+subtitle = @ALT
+end_title = @SON
+end_sub = "Bölüm @NO bitti  ·  R  tekrar"
+next_title = "@SNR"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

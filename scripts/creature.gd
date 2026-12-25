@@ -88,6 +88,11 @@ var asili_yasak := 0.0
 var firlatildi := false
 ## Buzun üstünde: yavaş hızlanır, yavaş durur.
 var kaygan := false
+## Bulmaca bölümleri: aynı anda bırakılabilecek parça sayısı (0: yetenek kapalı). OdaYonetici yazar.
+var parca_hak := 0
+## Kamera odaya oturur (Bolme): bakış kayması yok.
+var kamera_sabit := false
+var parcalar: Array[Parca] = []
 
 var _shape: RectangleShape2D
 var _col: CollisionShape2D
@@ -199,6 +204,7 @@ static func _ensure_inputs() -> void:
 		"move_down": [KEY_S, KEY_DOWN],
 		"jump": [KEY_SPACE, KEY_W, KEY_UP],
 		"interact": [KEY_E],
+		"parca": [KEY_Q],
 		"restart": [KEY_R],
 	}
 	# oyun kolu: yön tuşları / sol çubuk, A zıpla, X kullan, Back son nokta
@@ -208,6 +214,7 @@ static func _ensure_inputs() -> void:
 		"move_down": [JOY_BUTTON_DPAD_DOWN],
 		"jump": [JOY_BUTTON_A, JOY_BUTTON_DPAD_UP],
 		"interact": [JOY_BUTTON_X],
+		"parca": [JOY_BUTTON_Y],
 		"restart": [JOY_BUTTON_BACK],
 	}
 	var eksen := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0]}
@@ -274,6 +281,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if Oyun.tus("restart") and not finished and not kilitli:
 		respawn()
+	if parca_hak > 0 and Oyun.tus("parca") and not finished and not kilitli:
+		_parca_tusu()
 	if in_pipe:
 		in_light = false
 		_update_camera(delta)
@@ -380,6 +389,46 @@ func _physics_process(delta: float) -> void:
 		respawn()
 	_update_camera(delta)
 
+## Q: elde parça varsa olduğu yere bırakır (Katran üstünde kalır), yoksa (ya da S basılıyken) son bırakılanı geri çağırır.
+func _parca_tusu() -> void:
+	parcalar = parcalar.filter(func(p): return is_instance_valid(p))
+	if parcalar.size() >= parca_hak or (Input.is_action_pressed("move_down") and not parcalar.is_empty()):
+		parca_topla(false)
+		return
+	if form != Form.SOLID or not is_on_floor() or in_pipe:
+		return
+	if test_move(global_transform, Vector2(0, -Parca.KATI.y - 2.0)):
+		Ses.cal("menu_geri", null, -8.0)   # tavan alçak: parçanın üstüne sığmaz
+		return
+	var p := Parca.new()
+	get_parent().add_child(p)
+	p.global_position = global_position
+	for dx in [0.0, 4.0, -4.0]:   # duvara yaslıyken (parça Katran'dan geniş) içine girmesin
+		if not p.test_move(Transform2D(0.0, global_position + Vector2(dx, -1.0)), Vector2.ZERO):
+			p.global_position.x = global_position.x + dx
+			break
+	parcalar.append(p)
+	global_position.y -= Parca.KATI.y + 1.0
+	velocity.y = 0.0
+	reset_physics_interpolation()
+	_sq_v += 3.0
+	Ses.cal("inis_sivi", global_position, 0.0)
+	for i in 10:
+		_spawn_drip(Vector2(randf_range(-14, 14), randf_range(-6, 20)), Vector2(randf_range(-80, 80), randf_range(-90, 0)), randf_range(1.2, 2.8))
+
+func parca_topla(hepsi: bool) -> void:
+	while not parcalar.is_empty():
+		var p: Parca = parcalar.pop_back()
+		if not is_instance_valid(p):
+			continue
+		for i in 14:   # katran damlaları Katran'a geri uçar
+			_toplanma.append({"from": p.global_position + Vector2(randf_range(-18, 18), randf_range(-40, 0)), "t": -randf() * 0.12, "r": randf_range(2.0, 4.0)})
+		p.collision_layer = 0
+		p.queue_free()
+		if not hepsi:
+			Ses.cal("yogus", global_position, 2.0)
+			break
+	
 ## Katı beden yürürken dayandığı ağır kasayı iter (heavy_crate_shadow_cover.gd).
 func _kasa_it(dir: float, delta: float) -> void:
 	for i in get_slide_collision_count():
@@ -790,6 +839,8 @@ func respawn() -> void:
 	in_pipe = false
 	in_heater = false
 	get_tree().call_group("heavy_crates", "reset_to_start")
+	parca_topla(true)
+	get_tree().call_group("bulmaca", "sifirla")
 	serin = 0.0
 	asili = false
 	firlatildi = false
@@ -1039,6 +1090,8 @@ func _update_camera(delta: float) -> void:
 		look.y = clampf((velocity.y - 250.0) * 0.12, 0.0, 70.0)
 	if bakis != Vector2.ZERO:
 		look = bakis
+	elif kamera_sabit:
+		look = Vector2.ZERO
 	_cam_off = _cam_off.lerp(look, 1.0 - exp(-2.2 * minf(delta, 0.1)))
 	var sh := Vector2.ZERO
 	if Pal.darbe > 0.01:

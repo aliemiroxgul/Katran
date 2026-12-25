@@ -39,10 +39,16 @@
 
 ## Bölüm 6–20: fenerin altındaki fabrika
 - Bölüm 5'in sonunda Ak kapağı açar, Katran fenerin altındaki fabrikaya düşer; Bölüm 20'den tekrar tepeye çıkar.
-- 6–10 mevcut makineler (döküm kalıbı, pres, pota...). 11 mıknatıs, 12 vakum borusu, 13 buz makinesi, 14 çark, 15 mancınık,
-  16 türbin, 17 testere, 18 tesla, 19 ayna, 20 hadde silindiri.
-- Sahneler elle değil `araclar/bolum/bolumler.py` ile üretilir (oda kataloğu: `odalar.py`). Yeniden üretince `.tscn` ezilir.
-- Geçilebilirlik testi: `bash araclar/bolum/tek.sh level_11` (tüm bölüm) ya da `tek.sh level_11 4 7` (yalnız o odalar).
+- 6–20 bulmaca bölümleridir: her oda tek ekran, her bölümün kendi mekaniği var, koridor yok.
+  6 Bölünme (Q: parça bırak / geri çağır), 7 Terazi, 8 Taşkın (su seviyesi), 9 Karanlık Depo (raylı fener, ışık gözü),
+  10 Büyük Ocak (parçayı kütüğe çeviren kalıp), 11 Vinç (mıknatıs kütüğü, parçayı ve Katran'ı taşır), 12 Vakum (makaslı boru),
+  13 Donma (buz, su çekilse de asılı kalır), 14 Dönen Oda, 15 Mancınık (açısı ayarlanır), 16 Sigorta (sayılı, elde taşınır),
+  17 Yankı (hareketini kaydedip tekrarlayan gölge), 18 Akım (devreyi sıvı katran ya da kütük kapatır), 19 Ayna (huzme),
+  20 Fenere Çıkış (hepsinin birleşimi).
+- Odalar `araclar/bolum/b/bNN.py` dosyalarındadır: `python araclar/bolum/yap.py 11` sahneyi ve bot planını yeniden yazar.
+- Çözüm botu: `bash araclar/bolum/tek.sh level_11` (tüm bölüm) ya da `tek.sh level_11 0 2` (yalnız o odalar).
+  Kestirme araması (rastgele oyuncu): `bash araclar/bolum/maymun.sh "6 7" 400 1`. Resimler: `bash araclar/bolum/bak.sh 11 cikti.jpg`.
+- `bolumler.py` / `odalar.py` eski koridor bölümlerinin üreticisidir, artık kullanılmaz.
 
 ## Final (`scenes/level_21.tscn`, `scripts/boss.gd`)
 - Bölüm 20'nin çıkışı finale geçer.

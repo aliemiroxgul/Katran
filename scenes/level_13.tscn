@@ -1,31 +1,18 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/block.gd" id="block"]
-[ext_resource type="Script" path="res://scripts/buz_makinesi.gd" id="buz"]
-[ext_resource type="Script" path="res://scripts/cokme.gd" id="cokme"]
+[ext_resource type="Script" path="res://scripts/bolme.gd" id="bolme"]
 [ext_resource type="Script" path="res://scripts/creature.gd" id="creature"]
-[ext_resource type="Script" path="res://scripts/crusher.gd" id="crusher"]
 [ext_resource type="Script" path="res://scripts/renk_damlasi.gd" id="damla"]
-[ext_resource type="Script" path="res://scripts/decor.gd" id="decor"]
-[ext_resource type="Script" path="res://scripts/door.gd" id="door"]
-[ext_resource type="Script" path="res://scripts/factory_back.gd" id="factory"]
-[ext_resource type="Script" path="res://scripts/fog.gd" id="fog"]
-[ext_resource type="Script" path="res://scripts/grate.gd" id="grate"]
-[ext_resource type="Script" path="res://scripts/ampul_guve.gd" id="guve"]
+[ext_resource type="Script" path="res://scripts/fon.gd" id="fon"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
-[ext_resource type="Script" path="res://scripts/kalip.gd" id="kalip"]
-[ext_resource type="Script" path="res://scripts/vinc_kancasi.gd" id="kanca"]
-[ext_resource type="Script" path="res://scripts/kilit.gd" id="kilit"]
+[ext_resource type="Script" path="res://scripts/kumanda.gd" id="kumanda"]
+[ext_resource type="Script" path="res://scripts/kutle.gd" id="kutle"]
 [ext_resource type="Script" path="res://scripts/lamp.gd" id="lamp"]
-[ext_resource type="Script" path="res://scripts/lever.gd" id="lever"]
-[ext_resource type="Script" path="res://scripts/erimis_metal.gd" id="metal"]
-[ext_resource type="Script" path="res://scripts/miknatis.gd" id="miknatis"]
-[ext_resource type="Script" path="res://scripts/sicak_oda.gd" id="sicak"]
-[ext_resource type="Script" path="res://scripts/sign.gd" id="sign"]
-[ext_resource type="Script" path="res://scripts/steam_vent.gd" id="steam"]
-[ext_resource type="Script" path="res://scripts/su_havuzu.gd" id="su"]
-[ext_resource type="Script" path="res://scripts/takip_cephesi.gd" id="takip"]
-[ext_resource type="Script" path="res://scripts/vakum_boru.gd" id="vakum"]
+[ext_resource type="Script" path="res://scripts/plaka.gd" id="plaka"]
+[ext_resource type="Script" path="res://scripts/rol.gd" id="rol"]
+[ext_resource type="Script" path="res://scripts/surgu.gd" id="surgu"]
+[ext_resource type="Script" path="res://scripts/su_seviye.gd" id="suseviye"]
+[ext_resource type="Script" path="res://scripts/tel.gd" id="tel"]
 [ext_resource type="Script" path="res://scripts/zones.gd" id="zone"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="vig"]
 
@@ -50,2048 +37,255 @@ shader = ExtResource("vig")
 environment = SubResource("env")
 
 [node name="Arka1" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(-200, -790)
+script = ExtResource("fon")
+position = Vector2(0, 0)
 z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(160, 1180, 1330)
-window_size = Vector2(130, 210)
-window_top = 500
-truss_y = 490
-shade = 1.55
+size = Vector2(1000, 520)
+tur = 5
+tohum = 221
 
 [node name="Arka2" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(1720, -790)
+script = ExtResource("fon")
+position = Vector2(1000, 80)
 z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(210, 850, 1490)
-window_size = Vector2(220, 230)
-window_top = 500
-truss_y = 490
-shade = 1.55
+size = Vector2(1080, 640)
+tur = 5
+tohum = 222
 
 [node name="Arka3" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(3640, -790)
+script = ExtResource("fon")
+position = Vector2(2080, 320)
 z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(120, 700)
-window_size = Vector2(300, 200)
-window_top = 500
-truss_y = 490
-shade = 1.55
+size = Vector2(1200, 520)
+tur = 5
+tohum = 223
 
 [node name="Arka4" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(5560, -790)
+script = ExtResource("fon")
+position = Vector2(3280, 280)
 z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(500, 640, 780, 1500)
-window_size = Vector2(110, 230)
-window_top = 500
-truss_y = 490
-shade = 1.55
-
-[node name="Arka5" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(7480, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(960)
-window_size = Vector2(420, 240)
-window_top = 510
-truss_y = 500
-shade = 1.55
-
-[node name="Arka6" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(9400, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(160, 1180, 1330)
-window_size = Vector2(130, 210)
-window_top = 510
-truss_y = 500
-shade = 1.55
-
-[node name="Arka7" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(11320, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(210, 850, 1490)
-window_size = Vector2(220, 230)
-window_top = 510
-truss_y = 500
-shade = 1.55
-
-[node name="Arka8" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(13240, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(120, 700)
-window_size = Vector2(300, 200)
-window_top = 510
-truss_y = 500
-shade = 1.55
-
-[node name="Arka9" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(15160, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(500, 640, 780, 1500)
-window_size = Vector2(110, 230)
-window_top = 230
-truss_y = 220
-shade = 1.55
-
-[node name="Arka10" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(17080, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(960)
-window_size = Vector2(420, 240)
-window_top = 510
-truss_y = 500
-shade = 1.55
-
-[node name="Arka11" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(19000, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(160, 1180, 1330)
-window_size = Vector2(130, 210)
-window_top = 510
-truss_y = 500
-shade = 1.55
-
-[node name="Arka12" type="Node2D" parent="."]
-script = ExtResource("factory")
-position = Vector2(20920, -790)
-z_index = -5
-size = Vector2(1920, 1000)
-windows = PackedFloat32Array(210, 850, 1490)
-window_size = Vector2(220, 230)
-window_top = 510
-truss_y = 500
-shade = 1.55
+size = Vector2(1200, 600)
+tur = 5
+tohum = 224
 
 [node name="World" type="Node2D" parent="."]
 
+[node name="Bolme" type="Node2D" parent="World"]
+script = ExtResource("bolme")
+odalar = Array[Rect2]([Rect2(0, 0, 1000, 520), Rect2(1000, 80, 1080, 640), Rect2(2080, 320, 1200, 520), Rect2(3280, 280, 1200, 600)])
+haklar = PackedInt32Array(1, 1, 1, 2)
+ipuclari = PackedStringArray("Kol suyu dondurur", "Su çekilince buz yerinde kalır. Parçanı çağırınca erir", "Tek su iki havuza yetmez. Buzun altında su olması gerekmez", "Soldaki plaka doluyken ışık söner, su iner, kapı kapanır. Hangisi ne zaman lazım?")
+
+[node name="O1_kutle" type="StaticBody2D" parent="World"]
+script = ExtResource("kutle")
+position = Vector2(0, 0)
+harita = PackedStringArray("#########################", "#########################", "#.......................#", "#.......................#", "#.......................#", "#.......................#", "#.......................#", "#........................", "#........................", "########..........#######", "########..........#######", "########..........#######", "#########################")
+motif = 5
+tohum = 404
+
+[node name="O1_e" type="Node2D" parent="World"]
+script = ExtResource("kumanda")
+position = Vector2(180, 360)
+basla = false
+
+[node name="O1_w" type="Node2D" parent="World"]
+script = ExtResource("suseviye")
+position = Vector2(320, 366)
+size = Vector2(400, 114)
+dusuk = 0.0
+dondur = PackedStringArray("../O1_e")
+
+[node name="O1_d" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(820, 350)
+
 [node name="Cp1" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(40, 0)
+position = Vector2(60, 360)
 
-[node name="DuvarL1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(-80, -1300)
-size = Vector2(80, 1700)
-style = 3
+[node name="O2_kutle" type="StaticBody2D" parent="World"]
+script = ExtResource("kutle")
+position = Vector2(1000, 80)
+harita = PackedStringArray("###########################", "###########################", "#....................######", "#....................######", "#....................######", ".....................######", ".....................######", "#######..........##########", "#######..........##########", "#######..........##########", "#######..........##########", "#######..........##########", "#######....................", "#######....................", "###########################", "###########################")
+motif = 5
+tohum = 405
 
-[node name="Zemin1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(0, 0)
-size = Vector2(420, 40)
-style = 0
+[node name="O2_p" type="Node2D" parent="World"]
+script = ExtResource("plaka")
+position = Vector2(1140, 360)
+gen = 64.0
+gerek = 1
 
-[node name="Dolgu1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(0, 40)
-size = Vector2(420, 460)
-style = 3
+[node name="O2_e" type="Node2D" parent="World"]
+script = ExtResource("kumanda")
+position = Vector2(1780, 360)
+basla = true
 
-[node name="Tavan1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(0, -344)
-size = Vector2(420, 24)
-style = 8
+[node name="O2_w" type="Node2D" parent="World"]
+script = ExtResource("suseviye")
+position = Vector2(1280, 366)
+size = Vector2(400, 274)
+dusuk = 276.0
+dondur = PackedStringArray("../O2_p")
+dolu_basla = true
+girdi = PackedStringArray("../O2_e")
 
-[node name="TavanDolgu1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(0, -944)
-size = Vector2(420, 600)
-style = 3
+[node name="Tel1" type="Node2D" parent="World"]
+script = ExtResource("tel")
+kaynak = "../O2_e"
+yol = PackedVector2Array(1780, 352, 1780, 366, 1280, 366)
 
-[node name="Lamba1" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(250, -306)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-melts = false
-intensity = 0.5
+[node name="O2_D" type="StaticBody2D" parent="World"]
+script = ExtResource("surgu")
+position = Vector2(1700, 560)
+boy = 80.0
+girdi = PackedStringArray("../O2_w~")
 
-[node name="Yazi1" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(210, -215)
-text = "Soğuk burada işine yarar"
+[node name="O2_d" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(1860, 630)
 
 [node name="Cp2" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(460, 0)
+position = Vector2(1060, 360)
 
-[node name="Zemin2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(420, 0)
-size = Vector2(200, 40)
-style = 0
+[node name="O3_kutle" type="StaticBody2D" parent="World"]
+script = ExtResource("kutle")
+position = Vector2(2080, 320)
+harita = PackedStringArray("##############################", "##############################", "#............................#", "#............................#", "#............................#", "#............................#", "..............................", "..............................", "#######........####........###", "#######........####........###", "#######........####........###", "#######........####........###", "##############################")
+motif = 5
+tohum = 406
 
-[node name="Dolgu2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(420, 40)
-size = Vector2(200, 460)
-style = 3
+[node name="O3_p" type="Node2D" parent="World"]
+script = ExtResource("plaka")
+position = Vector2(2220, 640)
+gen = 64.0
+gerek = 1
 
-[node name="Zemin3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1040, 0)
-size = Vector2(110, 40)
-style = 0
+[node name="O3_e" type="Node2D" parent="World"]
+script = ExtResource("kumanda")
+position = Vector2(2300, 640)
+basla = true
 
-[node name="Dolgu3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1040, 40)
-size = Vector2(110, 460)
-style = 3
+[node name="O3_w" type="Node2D" parent="World"]
+script = ExtResource("suseviye")
+position = Vector2(2360, 646)
+size = Vector2(320, 154)
+dusuk = 136.0
+dondur = PackedStringArray("../O3_p")
+dolu_basla = true
+girdi = PackedStringArray("../O3_e")
 
-[node name="Tavan2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(420, -344)
-size = Vector2(730, 24)
-style = 8
+[node name="Tel2" type="Node2D" parent="World"]
+script = ExtResource("tel")
+kaynak = "../O3_e"
+yol = PackedVector2Array(2300, 632, 2300, 646, 2360, 646)
 
-[node name="TavanDolgu2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(420, -944)
-size = Vector2(730, 600)
-style = 3
+[node name="O3_q" type="Node2D" parent="World"]
+script = ExtResource("plaka")
+position = Vector2(2740, 640)
+gen = 64.0
+gerek = 1
 
-[node name="Su1" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(620, 8)
-size = Vector2(420, 200)
+[node name="O3_u" type="Node2D" parent="World"]
+script = ExtResource("suseviye")
+position = Vector2(2840, 646)
+size = Vector2(320, 154)
+dusuk = 136.0
+dondur = PackedStringArray("../O3_q")
+girdi = PackedStringArray("../O3_e!")
 
-[node name="Dolgu4" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(620, 208)
-size = Vector2(420, 252)
-style = 3
+[node name="Tel3" type="Node2D" parent="World"]
+script = ExtResource("tel")
+kaynak = "../O3_e!"
+yol = PackedVector2Array(2300, 632, 2300, 646, 2840, 646)
 
-[node name="Buz1" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(620, 0)
-genislik = 420.0
-sure = 7.0
-kol = Vector2(-70, 0)
-
-[node name="Yazi2" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(520, -235)
-text = "Buz kaygandır, çabuk erir"
-konu = "buz_y"
+[node name="O3_d" type="Area2D" parent="World"]
+script = ExtResource("damla")
+position = Vector2(3180, 630)
 
 [node name="Cp3" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(1190, 0)
+position = Vector2(2140, 640)
 
-[node name="Zemin4" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1150, 0)
-size = Vector2(900, 40)
-style = 0
+[node name="O4_kutle" type="StaticBody2D" parent="World"]
+script = ExtResource("kutle")
+position = Vector2(3280, 280)
+harita = PackedStringArray("##########################.###", "##########################.###", "#......................#.....#", "#......................#.....#", "#......................#.....#", "#......................#.....#", "#......................#.....#", ".............................#", ".............................#", "#########...........##########", "#########...........##########", "#########..........###########", "#########..........###########", "#########..........###########", "##############################")
+motif = 5
+tohum = 407
 
-[node name="Dolgu5" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1150, 40)
-size = Vector2(900, 460)
-style = 3
+[node name="O4_p" type="Node2D" parent="World"]
+script = ExtResource("plaka")
+position = Vector2(3420, 640)
+gen = 64.0
+gerek = 1
 
-[node name="Tavan3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1150, -344)
-size = Vector2(900, 24)
-style = 8
+[node name="O4_q" type="Node2D" parent="World"]
+script = ExtResource("plaka")
+position = Vector2(3540, 640)
+gen = 64.0
+gerek = 1
 
-[node name="TavanDolgu3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(1150, -944)
-size = Vector2(900, 600)
-style = 3
+[node name="O4_w" type="Node2D" parent="World"]
+script = ExtResource("suseviye")
+position = Vector2(3640, 646)
+size = Vector2(400, 194)
+dusuk = 80.0
+dondur = PackedStringArray("../O4_q")
+dolu_basla = true
+girdi = PackedStringArray("../O4_p!")
 
-[node name="Yazi3" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(1240, -215)
-text = "Işıklar sönünce geç"
-konu = "isik"
+[node name="Tel4" type="Node2D" parent="World"]
+script = ExtResource("tel")
+kaynak = "../O4_p!"
+yol = PackedVector2Array(3420, 632, 3420, 646, 3640, 646)
 
-[node name="Lamba2" type="Node2D" parent="World"]
+[node name="O4_l" type="Node2D" parent="World"]
 script = ExtResource("lamp")
-position = Vector2(1350, -306)
-length = 340.0
+position = Vector2(3860, 368)
+length = 480.0
 spread_deg = 34.0
+direction_deg = 90.0
 fixture = 3
-wire_length = 14.0
-cycle_on = 2.0
-cycle_off = 2.2
-cycle_phase = 0.0
-burn = 1.7
+wire_length = 10.0
+beam_width = 114.0
+intensity = 1.35
 
-[node name="Lamba3" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(1600, -306)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-cycle_on = 2.0
-cycle_off = 2.2
-cycle_phase = 1.3
-burn = 1.7
+[node name="O4_lrol" type="Node" parent="World"]
+script = ExtResource("rol")
+girdi = PackedStringArray("../O4_p!")
+hedef = NodePath("../O4_l")
+veya = false
 
-[node name="Lamba4" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(1850, -306)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-cycle_on = 2.0
-cycle_off = 2.2
-cycle_phase = 2.6
-burn = 1.7
+[node name="Tel5" type="Node2D" parent="World"]
+script = ExtResource("tel")
+kaynak = "../O4_p!"
+yol = PackedVector2Array(3420, 632, 3420, 368, 3860, 368)
 
-[node name="RenkDamla1" type="Area2D" parent="World"]
+[node name="O4_D" type="StaticBody2D" parent="World"]
+script = ExtResource("surgu")
+position = Vector2(4220, 560)
+boy = 80.0
+girdi = PackedStringArray("../O4_p!")
+
+[node name="Tel6" type="Node2D" parent="World"]
+script = ExtResource("tel")
+kaynak = "../O4_p!"
+yol = PackedVector2Array(3420, 632, 3420, 548, 4220, 548)
+
+[node name="O4_d" type="Area2D" parent="World"]
 script = ExtResource("damla")
-position = Vector2(1850, -10)
+position = Vector2(4140, 630)
 
 [node name="Cp4" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(2090, 0)
-
-[node name="Zemin5" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2050, 0)
-size = Vector2(200, 40)
-style = 0
-
-[node name="Dolgu6" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2050, 40)
-size = Vector2(200, 460)
-style = 3
-
-[node name="Zemin6" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2810, 0)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu7" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2810, 40)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Tavan4" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2050, -344)
-size = Vector2(870, 24)
-style = 8
-
-[node name="TavanDolgu4" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2050, -944)
-size = Vector2(870, 600)
-style = 3
-
-[node name="Su2" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(2250, 8)
-size = Vector2(560, 200)
-
-[node name="Dolgu8" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2250, 208)
-size = Vector2(560, 252)
-style = 3
-
-[node name="Buz2" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(2250, 0)
-genislik = 560.0
-sure = 7.0
-kol = Vector2(-70, 0)
-
-[node name="Yazi4" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(2150, -235)
-text = "Buz kaygandır, çabuk erir"
-konu = "buz_y"
-
-[node name="Direk1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2414.67, -42)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Direk2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2601.33, -42)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Cp5" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(2960, 0)
-
-[node name="Zemin7" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2920, 0)
-size = Vector2(690, 40)
-style = 0
-
-[node name="Dolgu9" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2920, 40)
-size = Vector2(690, 460)
-style = 3
-
-[node name="Tavan5" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2920, -344)
-size = Vector2(690, 24)
-style = 8
-
-[node name="TavanDolgu5" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(2920, -944)
-size = Vector2(690, 600)
-style = 3
-
-[node name="Pres1" type="Node2D" parent="World"]
-script = ExtResource("crusher")
-position = Vector2(3100, -320)
-width = 84.0
-rest_bottom = 170.0
-low_bottom = 304.0
-wait_up = 1.3
-hold = 0.5
-up_time = 0.7
-phase = 0.0
-
-[node name="Pres2" type="Node2D" parent="World"]
-script = ExtResource("crusher")
-position = Vector2(3270, -320)
-width = 84.0
-rest_bottom = 170.0
-low_bottom = 304.0
-wait_up = 1.3
-hold = 0.5
-up_time = 0.7
-phase = 0.85
-
-[node name="Pres3" type="Node2D" parent="World"]
-script = ExtResource("crusher")
-position = Vector2(3440, -320)
-width = 84.0
-rest_bottom = 170.0
-low_bottom = 304.0
-wait_up = 1.3
-hold = 0.5
-up_time = 0.7
-phase = 1.7
-
-[node name="Cp6" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(3650, 0)
-
-[node name="Zemin8" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(3610, 0)
-size = Vector2(150, 40)
-style = 0
-
-[node name="Dolgu10" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(3610, 40)
-size = Vector2(150, 460)
-style = 3
-
-[node name="Tavan6" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(3610, -344)
-size = Vector2(1330, 24)
-style = 8
-
-[node name="TavanDolgu6" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(3610, -944)
-size = Vector2(1330, 600)
-style = 3
-
-[node name="Su3" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(3760, 8)
-size = Vector2(270, 200)
-
-[node name="Dolgu11" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(3760, 208)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin9" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4030, 0)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu12" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4030, 40)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Buz3" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(3760, 0)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 0.0
-
-[node name="Su4" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(4140, 8)
-size = Vector2(270, 200)
-
-[node name="Dolgu13" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4140, 208)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin10" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4410, 0)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu14" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4410, 40)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Buz4" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(4140, 0)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 1.7
-
-[node name="RenkDamla2" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(4465, -10)
-
-[node name="Su5" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(4520, 8)
-size = Vector2(270, 200)
-
-[node name="Dolgu15" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4520, 208)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin11" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4790, 0)
-size = Vector2(150, 40)
-style = 0
-
-[node name="Dolgu16" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4790, 40)
-size = Vector2(150, 460)
-style = 3
-
-[node name="Buz5" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(4520, 0)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 3.4
-
-[node name="Cp7" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(4980, 0)
-
-[node name="Zemin12" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4940, 0)
-size = Vector2(590, 40)
-style = 0
-
-[node name="Dolgu17" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4940, 40)
-size = Vector2(590, 460)
-style = 3
-
-[node name="Tavan7" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4940, -344)
-size = Vector2(590, 24)
-style = 8
-
-[node name="TavanDolgu7" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(4940, -944)
-size = Vector2(590, 600)
-style = 3
-
-[node name="Lamba5" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(5130, -306)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-burn = 1.6
-
-[node name="Yazi5" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(5050, -215)
-text = "Eri, yarıktan sız"
-konu = "sizma"
-
-[node name="Yarik1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(5280, -320)
-size = Vector2(170, 298)
-style = 8
-
-[node name="Cp8" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(5570, 0)
-
-[node name="Zemin13" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(5530, 0)
-size = Vector2(200, 40)
-style = 0
-
-[node name="Dolgu18" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(5530, 40)
-size = Vector2(200, 460)
-style = 3
-
-[node name="Zemin14" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6210, 0)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu19" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6210, 40)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Tavan8" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(5530, -344)
-size = Vector2(790, 24)
-style = 8
-
-[node name="TavanDolgu8" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(5530, -944)
-size = Vector2(790, 600)
-style = 3
-
-[node name="Su6" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(5730, 8)
-size = Vector2(480, 200)
-
-[node name="Dolgu20" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(5730, 208)
-size = Vector2(480, 252)
-style = 3
-
-[node name="Buz6" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(5730, 0)
-genislik = 480.0
-sure = 7.0
-kol = Vector2(-70, 0)
-
-[node name="Yazi6" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(5630, -235)
-text = "Buz kaygandır, çabuk erir"
-konu = "buz_y"
-
-[node name="Lamba6" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(5970, -306)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-cycle_on = 1.7
-cycle_off = 2.6
-burn = 2.4
-
-[node name="Cp9" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(6360, 0)
-
-[node name="Zemin15" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6320, 0)
-size = Vector2(260, 40)
-style = 0
-
-[node name="Dolgu21" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6320, 40)
-size = Vector2(260, 460)
-style = 3
-
-[node name="Tavan9" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6320, -344)
-size = Vector2(260, 24)
-style = 8
-
-[node name="TavanDolgu9" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6320, -944)
-size = Vector2(260, 600)
-style = 3
-
-[node name="Miknatis1" type="Node2D" parent="World"]
-script = ExtResource("miknatis")
-position = Vector2(6510, -308)
-mesafe = 0.0
-asim = 60.0
-boy = 262.0
-acik = 2.6
-kapali = 1.5
-faz = 0.0
-
-[node name="Zemin16" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6558, -125)
-size = Vector2(260, 40)
-style = 0
-
-[node name="Dolgu22" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6558, -85)
-size = Vector2(260, 460)
-style = 3
-
-[node name="Tavan10" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6580, -469)
-size = Vector2(238, 24)
-style = 8
-
-[node name="TavanDolgu10" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6580, -1069)
-size = Vector2(238, 600)
-style = 3
-
-[node name="Miknatis2" type="Node2D" parent="World"]
-script = ExtResource("miknatis")
-position = Vector2(6770, -433)
-mesafe = 0.0
-asim = 60.0
-boy = 262.0
-acik = 2.6
-kapali = 1.5
-faz = 1.3
-
-[node name="Zemin17" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6818, -250)
-size = Vector2(232, 40)
-style = 0
-
-[node name="Dolgu23" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6818, -210)
-size = Vector2(232, 460)
-style = 3
-
-[node name="Tavan11" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6840, -594)
-size = Vector2(210, 24)
-style = 8
-
-[node name="TavanDolgu11" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(6840, -1194)
-size = Vector2(210, 600)
-style = 3
-
-[node name="Cp10" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(7090, -250)
-
-[node name="Zemin18" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7050, -250)
-size = Vector2(860, 40)
-style = 0
-
-[node name="Dolgu24" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7050, -210)
-size = Vector2(860, 460)
-style = 3
-
-[node name="Tavan12" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7050, -594)
-size = Vector2(860, 24)
-style = 8
-
-[node name="TavanDolgu12" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7050, -1194)
-size = Vector2(860, 600)
-style = 3
-
-[node name="Lamba7" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(7240, -556)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-burn = 1.8
-
-[node name="Yazi7" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(7150, -465)
-text = "Boru yalnız sıvıyı emer"
-konu = "vakum"
-
-[node name="Bolme1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7500, -570)
-size = Vector2(50, 320)
-style = 8
-
-[node name="Vakum1" type="Node2D" parent="World"]
-script = ExtResource("vakum")
-position = Vector2(7430, -250)
-yol = PackedVector2Array(0, -14, 0, -210, 260, -210, 260, -84)
-cek_sure = 1.5
-dur_sure = 2.4
-
-[node name="RenkDamla3" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(7610, -260)
-
-[node name="Cp11" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(7950, -250)
-
-[node name="Zemin19" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7910, -250)
-size = Vector2(130, 40)
-style = 0
-
-[node name="Dolgu25" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7910, -210)
-size = Vector2(130, 460)
-style = 3
-
-[node name="Tavan13" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7910, -594)
-size = Vector2(490, 24)
-style = 8
-
-[node name="TavanDolgu13" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(7910, -1194)
-size = Vector2(490, 600)
-style = 3
-
-[node name="Zemin20" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8040, -163.333)
-size = Vector2(120, 40)
-style = 0
-
-[node name="Dolgu26" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8040, -123.333)
-size = Vector2(120, 460)
-style = 3
-
-[node name="Zemin21" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8160, -76.667)
-size = Vector2(120, 40)
-style = 0
-
-[node name="Dolgu27" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8160, -36.667)
-size = Vector2(120, 460)
-style = 3
-
-[node name="Zemin22" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8280, 10)
-size = Vector2(120, 40)
-style = 0
-
-[node name="Dolgu28" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8280, 50)
-size = Vector2(120, 460)
-style = 3
-
-[node name="Cp12" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(8440, 10)
-
-[node name="Zemin23" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8400, 10)
-size = Vector2(330, 40)
-style = 0
-
-[node name="Dolgu29" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8400, 50)
-size = Vector2(330, 460)
-style = 3
-
-[node name="Zemin24" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9030, 10)
-size = Vector2(370, 40)
-style = 0
-
-[node name="Dolgu30" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9030, 50)
-size = Vector2(370, 460)
-style = 3
-
-[node name="Tavan14" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8400, -334)
-size = Vector2(1000, 24)
-style = 8
-
-[node name="TavanDolgu14" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8400, -934)
-size = Vector2(1000, 600)
-style = 3
-
-[node name="Su7" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(8730, 18)
-size = Vector2(300, 200)
-
-[node name="Dolgu31" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(8730, 218)
-size = Vector2(300, 252)
-style = 3
-
-[node name="SicakOda1" type="Area2D" parent="World"]
-script = ExtResource("sicak")
-position = Vector2(8930, 10)
-size = Vector2(560, 300)
-
-[node name="Buz7" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(8730, 10)
-genislik = 300.0
-sure = 8.0
-dongu = true
-dongu_ara = 1.4
-
-[node name="Kapi1" type="StaticBody2D" parent="World"]
-script = ExtResource("door")
-position = Vector2(9230, -310)
-size = Vector2(44, 320)
-art = "kare/kepenk"
-
-[node name="Kol1" type="Area2D" parent="World"]
-script = ExtResource("lever")
-position = Vector2(9110, 10)
-door_path = NodePath("../Kapi1")
-
-[node name="Yazi8" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(8590, -205)
-text = "Buza değen sıvı donar"
-konu = "buz_sicak"
-
-[node name="Cp13" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(9440, 10)
-
-[node name="Zemin25" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9400, 10)
-size = Vector2(900, 40)
-style = 0
-
-[node name="Dolgu32" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9400, 50)
-size = Vector2(900, 460)
-style = 3
-
-[node name="Tavan15" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9400, -334)
-size = Vector2(900, 24)
-style = 8
-
-[node name="TavanDolgu15" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9400, -934)
-size = Vector2(900, 600)
-style = 3
-
-[node name="Kasa1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(9640, -34)
-size = Vector2(56, 44)
-style = 2
-
-[node name="Guve1" type="Node2D" parent="World"]
-script = ExtResource("guve")
-position = Vector2(9895, -190)
-
-[node name="RenkDamla4" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(10170, 0)
-
-[node name="Cp14" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(10340, 10)
-
-[node name="Zemin26" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10300, 10)
-size = Vector2(200, 40)
-style = 0
-
-[node name="Dolgu33" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10300, 50)
-size = Vector2(200, 460)
-style = 3
-
-[node name="Zemin27" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(11160, 10)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu34" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(11160, 50)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Tavan16" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10300, -334)
-size = Vector2(970, 24)
-style = 8
-
-[node name="TavanDolgu16" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10300, -934)
-size = Vector2(970, 600)
-style = 3
-
-[node name="Su8" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(10500, 18)
-size = Vector2(660, 200)
-
-[node name="Dolgu35" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10500, 218)
-size = Vector2(660, 252)
-style = 3
-
-[node name="Buz8" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(10500, 10)
-genislik = 660.0
-sure = 7.0
-kol = Vector2(-70, 0)
-
-[node name="Yazi9" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(10400, -225)
-text = "Buz kaygandır, çabuk erir"
-konu = "buz_y"
-
-[node name="Direk3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10643, -32)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Direk4" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10808, -32)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Direk5" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(10973, -32)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Cp15" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(11310, 10)
-
-[node name="Zemin28" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(11270, 10)
-size = Vector2(930, 40)
-style = 0
-
-[node name="Dolgu36" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(11270, 50)
-size = Vector2(930, 460)
-style = 3
-
-[node name="Tavan17" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(11270, -334)
-size = Vector2(930, 24)
-style = 8
-
-[node name="TavanDolgu17" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(11270, -934)
-size = Vector2(930, 600)
-style = 3
-
-[node name="SicakOda2" type="Area2D" parent="World"]
-script = ExtResource("sicak")
-position = Vector2(11695, 10)
-size = Vector2(670, 300)
-
-[node name="Kalip1" type="Area2D" parent="World"]
-script = ExtResource("kalip")
-position = Vector2(11460, 10)
-yon = 1
-silindir = 80.0
-anahtar = true
-koruma = 8.0
-
-[node name="Pres4" type="Node2D" parent="World"]
-script = ExtResource("crusher")
-position = Vector2(11630, -310)
-width = 80.0
-rest_bottom = 170.0
-low_bottom = 304.0
-wait_up = 1.5
-phase = 0.0
-
-[node name="Pres5" type="Node2D" parent="World"]
-script = ExtResource("crusher")
-position = Vector2(11800, -310)
-width = 80.0
-rest_bottom = 170.0
-low_bottom = 304.0
-wait_up = 1.5
-phase = 1.1
-
-[node name="Kapi2" type="StaticBody2D" parent="World"]
-script = ExtResource("door")
-position = Vector2(12050, -310)
-size = Vector2(44, 320)
-art = "kare/kepenk"
-
-[node name="Kilit1" type="Node2D" parent="World"]
-script = ExtResource("kilit")
-position = Vector2(12016, -52)
-kapi_path = NodePath("../Kapi2")
-
-[node name="Cp16" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(12240, 10)
-
-[node name="Zemin29" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12200, 10)
-size = Vector2(200, 40)
-style = 0
-
-[node name="Dolgu37" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12200, 50)
-size = Vector2(200, 460)
-style = 3
-
-[node name="Zemin30" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12900, 10)
-size = Vector2(60, 40)
-style = 0
-
-[node name="Dolgu38" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12900, 50)
-size = Vector2(60, 460)
-style = 3
-
-[node name="Tavan18" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12200, -334)
-size = Vector2(760, 24)
-style = 8
-
-[node name="TavanDolgu18" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12200, -934)
-size = Vector2(760, 600)
-style = 3
-
-[node name="Metal1" type="Node2D" parent="World"]
-script = ExtResource("metal")
-position = Vector2(12400, 120)
-size = Vector2(500, 200)
-
-[node name="Dolgu39" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12400, 320)
-size = Vector2(500, 150)
-style = 3
-
-[node name="Kanca1" type="Node2D" parent="World"]
-script = ExtResource("kanca")
-position = Vector2(12480, -298)
-mesafe = 340.0
-hiz = 95.0
-bekle = 1.3
-plaka_y = 308.0
-
-[node name="Cp17" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(13000, 10)
-
-[node name="Zemin31" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12960, 10)
-size = Vector2(150, 40)
-style = 0
-
-[node name="Dolgu40" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12960, 50)
-size = Vector2(150, 460)
-style = 3
-
-[node name="Tavan19" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12960, -334)
-size = Vector2(1710, 24)
-style = 8
-
-[node name="TavanDolgu19" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(12960, -934)
-size = Vector2(1710, 600)
-style = 3
-
-[node name="Su9" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(13110, 18)
-size = Vector2(270, 200)
-
-[node name="Dolgu41" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13110, 218)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin32" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13380, 10)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu42" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13380, 50)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Buz9" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(13110, 10)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 0.0
-
-[node name="Su10" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(13490, 18)
-size = Vector2(270, 200)
-
-[node name="Dolgu43" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13490, 218)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin33" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13760, 10)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu44" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13760, 50)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Buz10" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(13490, 10)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 1.7
-
-[node name="RenkDamla5" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(13815, 0)
-
-[node name="Su11" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(13870, 18)
-size = Vector2(270, 200)
-
-[node name="Dolgu45" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(13870, 218)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin34" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14140, 10)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu46" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14140, 50)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Buz11" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(13870, 10)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 3.4
-
-[node name="Su12" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(14250, 18)
-size = Vector2(270, 200)
-
-[node name="Dolgu47" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14250, 218)
-size = Vector2(270, 252)
-style = 3
-
-[node name="Zemin35" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14520, 10)
-size = Vector2(150, 40)
-style = 0
-
-[node name="Dolgu48" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14520, 50)
-size = Vector2(150, 460)
-style = 3
-
-[node name="Buz12" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(14250, 10)
-genislik = 270.0
-sure = 4.2
-dongu = true
-dongu_ara = 1.6
-faz = 5.1
-
-[node name="Cp18" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(14710, 10)
-
-[node name="Zemin36" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14670, 10)
-size = Vector2(460, 40)
-style = 0
-
-[node name="Dolgu49" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14670, 50)
-size = Vector2(460, 460)
-style = 3
-
-[node name="Tavan20" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14670, -250)
-size = Vector2(460, 24)
-style = 8
-
-[node name="TavanDolgu20" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14670, -850)
-size = Vector2(460, 600)
-style = 3
-
-[node name="Lamba8" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(14850, -212)
-length = 256.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-burn = 1.8
-
-[node name="TavanDolgu21" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(14670, -970)
-size = Vector2(460, 720)
-style = 3
-
-[node name="Zemin37" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15130, -270)
-size = Vector2(340, 40)
-style = 0
-
-[node name="Dolgu50" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15130, -230)
-size = Vector2(340, 460)
-style = 3
-
-[node name="Tavan21" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15130, -614)
-size = Vector2(340, 24)
-style = 8
-
-[node name="TavanDolgu22" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15130, -1214)
-size = Vector2(340, 600)
-style = 3
-
-[node name="Vakum2" type="Node2D" parent="World"]
-script = ExtResource("vakum")
-position = Vector2(15060, 10)
-yol = PackedVector2Array(0, -14, 0, -470, 170, -470, 170, -364)
-
-[node name="Cp19" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(15510, -270)
-
-[node name="Zemin38" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15470, -270)
-size = Vector2(260, 40)
-style = 0
-
-[node name="Dolgu51" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15470, -230)
-size = Vector2(260, 460)
-style = 3
-
-[node name="Zemin39" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16250, -270)
-size = Vector2(200, 40)
-style = 0
-
-[node name="Dolgu52" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16250, -230)
-size = Vector2(200, 460)
-style = 3
-
-[node name="Tavan22" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15470, -614)
-size = Vector2(980, 24)
-style = 8
-
-[node name="TavanDolgu23" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15470, -1214)
-size = Vector2(980, 600)
-style = 3
-
-[node name="Metal2" type="Node2D" parent="World"]
-script = ExtResource("metal")
-position = Vector2(15730, -160)
-size = Vector2(520, 200)
-
-[node name="Dolgu53" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(15730, 40)
-size = Vector2(520, 150)
-style = 3
-
-[node name="Miknatis3" type="Node2D" parent="World"]
-script = ExtResource("miknatis")
-position = Vector2(15670, -578)
-mesafe = 660.0
-hiz = 180.0
-bekle = 1.5
-asim = 64.0
-boy = 260.0
-
-[node name="Yazi10" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(15580, -460)
-text = "Mıknatıs katıyı kapar\nZıpla: kendini bırak"
-konu = "miknatis"
-
-[node name="Lamba9" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(15990, -576)
-length = 340.0
-spread_deg = 36.0
-fixture = 3
-wire_length = 14.0
-cycle_on = 1.239
-cycle_off = 2.404
-cycle_phase = 2.787
-burn = 2.6
-
-[node name="Cp20" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(16490, -270)
-
-[node name="Zemin40" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16450, -270)
-size = Vector2(130, 40)
-style = 0
-
-[node name="Dolgu54" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16450, -230)
-size = Vector2(130, 460)
-style = 3
-
-[node name="Tavan23" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16450, -614)
-size = Vector2(490, 24)
-style = 8
-
-[node name="TavanDolgu24" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16450, -1214)
-size = Vector2(490, 600)
-style = 3
-
-[node name="Zemin41" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16580, -176.667)
-size = Vector2(120, 40)
-style = 0
-
-[node name="Dolgu55" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16580, -136.667)
-size = Vector2(120, 460)
-style = 3
-
-[node name="Zemin42" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16700, -83.333)
-size = Vector2(120, 40)
-style = 0
-
-[node name="Dolgu56" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16700, -43.333)
-size = Vector2(120, 460)
-style = 3
-
-[node name="Zemin43" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16820, 10)
-size = Vector2(120, 40)
-style = 0
-
-[node name="Dolgu57" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16820, 50)
-size = Vector2(120, 460)
-style = 3
-
-[node name="RenkDamla6" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(16640, -186.667)
-
-[node name="Cp21" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(16980, 10)
-
-[node name="Zemin44" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16940, 10)
-size = Vector2(330, 40)
-style = 0
-
-[node name="Dolgu58" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16940, 50)
-size = Vector2(330, 460)
-style = 3
-
-[node name="Zemin45" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17570, 10)
-size = Vector2(370, 40)
-style = 0
-
-[node name="Dolgu59" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17570, 50)
-size = Vector2(370, 460)
-style = 3
-
-[node name="Tavan24" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16940, -334)
-size = Vector2(1000, 24)
-style = 8
-
-[node name="TavanDolgu25" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(16940, -934)
-size = Vector2(1000, 600)
-style = 3
-
-[node name="Su13" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(17270, 18)
-size = Vector2(300, 200)
-
-[node name="Dolgu60" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17270, 218)
-size = Vector2(300, 252)
-style = 3
-
-[node name="SicakOda3" type="Area2D" parent="World"]
-script = ExtResource("sicak")
-position = Vector2(17470, 10)
-size = Vector2(560, 300)
-
-[node name="Buz13" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(17270, 10)
-genislik = 300.0
-sure = 8.0
-dongu = true
-dongu_ara = 1.4
-
-[node name="Kapi3" type="StaticBody2D" parent="World"]
-script = ExtResource("door")
-position = Vector2(17770, -310)
-size = Vector2(44, 320)
-art = "kare/kepenk"
-
-[node name="Kol2" type="Area2D" parent="World"]
-script = ExtResource("lever")
-position = Vector2(17650, 10)
-door_path = NodePath("../Kapi3")
-
-[node name="Yazi11" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(17130, -205)
-text = "Buza değen sıvı donar"
-konu = "buz_sicak"
-
-[node name="Cp22" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(17980, 10)
-
-[node name="Zemin46" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17940, 10)
-size = Vector2(140, 40)
-style = 0
-
-[node name="Dolgu61" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17940, 50)
-size = Vector2(140, 460)
-style = 3
-
-[node name="Zemin47" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(18965, 10)
-size = Vector2(90, 40)
-style = 0
-
-[node name="Dolgu62" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(18965, 50)
-size = Vector2(90, 460)
-style = 3
-
-[node name="Tavan25" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17940, -334)
-size = Vector2(1115, 24)
-style = 8
-
-[node name="TavanDolgu26" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(17940, -934)
-size = Vector2(1115, 600)
-style = 3
-
-[node name="Su14" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(18080, 120)
-size = Vector2(885, 200)
-
-[node name="Dolgu63" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(18080, 320)
-size = Vector2(885, 150)
-style = 3
-
-[node name="Yazi12" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(18060, -205)
-text = "Kalaslar çürük · durma"
-konu = "curuk"
-
-[node name="Kalas1" type="StaticBody2D" parent="World"]
-script = ExtResource("cokme")
-position = Vector2(18139, 10)
-size = Vector2(96, 14)
-style = 10
-delay = 0.55
-regrow = 4.0
-
-[node name="Kalas2" type="StaticBody2D" parent="World"]
-script = ExtResource("cokme")
-position = Vector2(18304, 10)
-size = Vector2(96, 14)
-style = 10
-delay = 0.55
-regrow = 4.0
-
-[node name="Kalas3" type="StaticBody2D" parent="World"]
-script = ExtResource("cokme")
-position = Vector2(18469, 10)
-size = Vector2(96, 14)
-style = 10
-delay = 0.55
-regrow = 4.0
-
-[node name="Kalas4" type="StaticBody2D" parent="World"]
-script = ExtResource("cokme")
-position = Vector2(18634, 10)
-size = Vector2(96, 14)
-style = 10
-delay = 0.55
-regrow = 4.0
-
-[node name="Kalas5" type="StaticBody2D" parent="World"]
-script = ExtResource("cokme")
-position = Vector2(18799, 10)
-size = Vector2(96, 14)
-style = 10
-delay = 0.55
-regrow = 4.0
-
-[node name="Cp23" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(19095, 10)
-
-[node name="Zemin48" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19055, 10)
-size = Vector2(200, 40)
-style = 0
-
-[node name="Dolgu64" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19055, 50)
-size = Vector2(200, 460)
-style = 3
-
-[node name="Zemin49" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19875, 10)
-size = Vector2(110, 40)
-style = 0
-
-[node name="Dolgu65" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19875, 50)
-size = Vector2(110, 460)
-style = 3
-
-[node name="Tavan26" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19055, -334)
-size = Vector2(930, 24)
-style = 8
-
-[node name="TavanDolgu27" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19055, -934)
-size = Vector2(930, 600)
-style = 3
-
-[node name="Su15" type="Node2D" parent="World"]
-script = ExtResource("su")
-position = Vector2(19255, 18)
-size = Vector2(620, 200)
-
-[node name="Dolgu66" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19255, 218)
-size = Vector2(620, 252)
-style = 3
-
-[node name="Buz14" type="Node2D" parent="World"]
-script = ExtResource("buz")
-position = Vector2(19255, 10)
-genislik = 620.0
-sure = 7.0
-kol = Vector2(-70, 0)
-
-[node name="Yazi13" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(19155, -225)
-text = "Buz kaygandır, çabuk erir"
-konu = "buz_y"
-
-[node name="Direk6" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19439.7, -32)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Direk7" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19646.3, -32)
-size = Vector2(44, 260)
-style = 8
-
-[node name="Lamba10" type="Node2D" parent="World"]
-script = ExtResource("lamp")
-position = Vector2(19565, -296)
-length = 340.0
-spread_deg = 34.0
-fixture = 3
-wire_length = 14.0
-cycle_on = 1.7
-cycle_off = 2.6
-burn = 2.4
-
-[node name="RenkDamla7" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(19565, -120)
-zemine_otur = false
-
-[node name="Cp24" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(20025, 10)
-
-[node name="Zemin50" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19985, 10)
-size = Vector2(1700, 40)
-style = 0
-
-[node name="Dolgu67" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19985, 50)
-size = Vector2(1700, 460)
-style = 3
-
-[node name="Tavan27" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19985, -334)
-size = Vector2(1700, 24)
-style = 8
-
-[node name="TavanDolgu28" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(19985, -934)
-size = Vector2(1700, 600)
-style = 3
-
-[node name="Sel1" type="Node2D" parent="World"]
-script = ExtResource("takip")
-position = Vector2(19965, 10)
-tur = 0
-hazir = true
-tetik_x = 150.0
-tetik_gen = 300.0
-son_x = 1640.0
-hiz = 150.0
-gecikme = 1.1
-boy = 360.0
-uyari = "BORULAR PATLADI · KOŞ!"
-
-[node name="Kasa2" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(20315, -34)
-size = Vector2(56, 44)
-style = 2
-
-[node name="Kasa3" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(20545, -34)
-size = Vector2(56, 44)
-style = 2
-
-[node name="Kasa4" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(20805, -62)
-size = Vector2(60, 72)
-style = 2
-
-[node name="Kasa5" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(21105, -34)
-size = Vector2(56, 44)
-style = 2
-
-[node name="Kasa6" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(21335, -34)
-size = Vector2(56, 44)
-style = 2
-
-[node name="RenkDamla8" type="Area2D" parent="World"]
-script = ExtResource("damla")
-position = Vector2(20505, 0)
-
-[node name="Cp25" type="Area2D" parent="World"]
-script = ExtResource("zone")
-position = Vector2(21725, 10)
-
-[node name="Zemin51" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(21685, 10)
-size = Vector2(420, 40)
-style = 0
-
-[node name="Dolgu68" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(21685, 50)
-size = Vector2(420, 460)
-style = 3
-
-[node name="Tavan28" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(21685, -334)
-size = Vector2(220, 24)
-style = 8
-
-[node name="TavanDolgu29" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(21685, -934)
-size = Vector2(220, 600)
-style = 3
-
-[node name="GokIzgara1" type="StaticBody2D" parent="World"]
-script = ExtResource("grate")
-position = Vector2(21905, -322)
-size = Vector2(100, 12)
-style = 1
-shaft = 0.0
-
-[node name="TavanDolgu30" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(22005, -934)
-size = Vector2(100, 624)
-style = 3
-
-[node name="DuvarR1" type="StaticBody2D" parent="World"]
-script = ExtResource("block")
-position = Vector2(22105, -1090)
-size = Vector2(60, 1200)
-style = 3
-
-[node name="Yazi14" type="Node2D" parent="World"]
-script = ExtResource("sign")
-position = Vector2(21805, -205)
-text = "Çıkış"
+position = Vector2(3340, 640)
 
 [node name="GokIsin1" type="Node2D" parent="World"]
 script = ExtResource("lamp")
-position = Vector2(21955, -370)
-length = 480.0
+position = Vector2(4340, 284)
+length = 400.0
 spread_deg = 4.0
 fixture = 2
 melts = false
@@ -2101,281 +295,22 @@ intensity = 1.1
 
 [node name="Cikis1" type="Area2D" parent="World"]
 script = ExtResource("zone")
-position = Vector2(21955, 10)
-size = Vector2(110, 90)
+position = Vector2(4340, 640)
+size = Vector2(44, 90)
 kind = 1
 next_scene = "res://scenes/level_14.tscn"
 beam_path = NodePath("../GokIsin1")
 
-[node name="Buhar1" type="Node2D" parent="World"]
-script = ExtResource("steam")
-position = Vector2(522.763, 0)
-width = 40.0
-rate = 4.0
-strength = 0.35
-
-[node name="Sus1" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(1795.36, -223.28)
-art = "kare/disli"
-width = 125.641
-spin = -0.5
-shade = 0.55
-z_index = -2
-
-[node name="Sus2" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(1893.36, -148.457)
-art = "kare/disli"
-width = 75.384
-spin = -0.8
-shade = 0.55
-z_index = -2
-
-[node name="Sus3" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(2271.79, -173.53)
-art = "kare/disli"
-width = 117.192
-spin = 0.5
-shade = 0.55
-z_index = -2
-
-[node name="Sus4" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(2363.2, -111.798)
-art = "kare/disli"
-width = 70.315
-spin = -0.8
-shade = 0.55
-z_index = -2
-
-[node name="Buhar2" type="Node2D" parent="World"]
-script = ExtResource("steam")
-position = Vector2(2998.67, 0)
-width = 40.0
-rate = 4.0
-strength = 0.35
-
-[node name="Sus5" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(3726.02, -188.281)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus6" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(5071.43, -189.513)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus7" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(6089.45, -207.447)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus8" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(6642.75, -178.238)
-art = "kare/disli"
-width = 135.564
-spin = -0.5
-shade = 0.55
-z_index = -2
-
-[node name="Sus9" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(6748.49, -139.207)
-art = "kare/disli"
-width = 81.338
-spin = -0.8
-shade = 0.55
-z_index = -2
-
-[node name="Sus10" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(7149.26, -250)
-art = "kare/varil"
-width = 46.012
-shade = 0.7
-z_index = -2
-
-[node name="Sus11" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(8126.05, -447.237)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus12" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(8491.93, 10)
-art = "kare/kalip"
-width = 53.2
-shade = 0.7
-z_index = -2
-
-[node name="Buhar3" type="Node2D" parent="World"]
-script = ExtResource("steam")
-position = Vector2(9508.97, 10)
-width = 40.0
-rate = 4.0
-strength = 0.35
-
-[node name="Buhar4" type="Node2D" parent="World"]
-script = ExtResource("steam")
-position = Vector2(10365.5, 10)
-width = 40.0
-rate = 4.0
-strength = 0.35
-
-[node name="Sus13" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(11495.4, -179.187)
-art = "kare/disli"
-width = 92.559
-spin = 0.5
-shade = 0.55
-z_index = -2
-
-[node name="Sus14" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(11567.6, -127.568)
-art = "kare/disli"
-width = 55.535
-spin = -0.8
-shade = 0.55
-z_index = -2
-
-[node name="Sus15" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(12627, -175.537)
-art = "kare/kanca"
-width = 40.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus16" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(13029.4, 10)
-art = "kare/varil"
-width = 57.506
-shade = 0.7
-z_index = -2
-
-[node name="Sus17" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(14105.3, -211.635)
-art = "kare/disli"
-width = 85.129
-spin = 0.5
-shade = 0.55
-z_index = -2
-
-[node name="Sus18" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(14171.7, -123.381)
-art = "kare/disli"
-width = 51.078
-spin = -0.8
-shade = 0.55
-z_index = -2
-
-[node name="Sus19" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(15187, -217.84)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus20" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(15677.7, -465.093)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus21" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(16670.2, -492.012)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus22" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(17362.5, -207.436)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus23" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(18720.2, -209.847)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Sus24" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(19761.1, -193.982)
-art = "kare/zincir"
-width = 26.0
-shade = 0.55
-z_index = -2
-
-[node name="Buhar5" type="Node2D" parent="World"]
-script = ExtResource("steam")
-position = Vector2(20063.3, 10)
-width = 40.0
-rate = 4.0
-strength = 0.35
-
-[node name="Sus25" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(21154.6, -144.682)
-art = "kare/disli"
-width = 140.31
-spin = -0.5
-shade = 0.55
-z_index = -2
-
-[node name="Sus26" type="Node2D" parent="World"]
-script = ExtResource("decor")
-position = Vector2(21264.1, -121.561)
-art = "kare/disli"
-width = 84.186
-spin = -0.8
-shade = 0.55
-z_index = -2
-
 [node name="Katran" type="CharacterBody2D" parent="World"]
 script = ExtResource("creature")
-position = Vector2(60, 0)
+position = Vector2(60, 360)
 z_index = 2
 
 [node name="Camera2D" type="Camera2D" parent="World/Katran"]
-position = Vector2(0, -95)
-zoom = Vector2(1.35, 1.35)
-position_smoothing_enabled = true
-position_smoothing_speed = 6.0
-limit_left = -60
-limit_top = -790
-limit_right = 22155
-limit_bottom = 210
+limit_left = -900
+limit_top = -900
+limit_right = 5380
+limit_bottom = 1780
 
 [node name="FX" type="CanvasLayer" parent="."]
 layer = 10
@@ -2392,8 +327,8 @@ mouse_filter = 2
 [node name="HUD" type="Control" parent="FX"]
 script = ExtResource("hud")
 title = "BÖLÜM 13"
-subtitle = "BUZHANE"
-end_title = "Buzlar çözüldü"
+subtitle = "DONMA"
+end_title = "Su gitti, buz kaldı"
 end_sub = "Bölüm 13 bitti  ·  R  tekrar"
 next_title = "BÖLÜM 14"
 anchors_preset = 15

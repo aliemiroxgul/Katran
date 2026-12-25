@@ -124,7 +124,8 @@ def b20():
 
 
 if __name__ == "__main__":
-    for no in ([int(a) for a in sys.argv[1:]] or range(6, 21)):
+    if not sys.argv[1:]: sys.exit("Eski üretici: 6-20 artık yap.py ile yapılıyor. Yine de istiyorsan bölüm numarası ver (sahnenin üstüne yazar).")
+    for no in ([int(a) for a in sys.argv[1:]] or range(11, 21)):
         b = globals()[f"b{no}"]()
         w, oda, dam = b.kaydet()
         print(f"{no:2d} {b.ad:18s} en={w:.0f} oda={oda} damla={dam}")

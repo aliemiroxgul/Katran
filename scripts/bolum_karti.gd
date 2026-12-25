@@ -9,9 +9,9 @@ const KARE := {"level_00": "g3_ak_lab", "level_01": "g8_yola_cik", "level_02": "
 	"level_16": "k16", "level_17": "k17", "level_18": "k18", "level_19": "k19", "level_20": "k20", "level_21": "b1_boss",
 	"ek_01": "e1_tahliye", "ek_02": "e2_kapilar", "ek_03": "e3_buhar", "ek_04": "e4_kale"}
 const ALT := {"level_00": "Ak ile oynanır", "level_01": "Kanalizasyon", "level_02": "Metro", "level_03": "Dökümhane",
-	"level_04": "Çatılar", "level_05": "Deniz Feneri", "level_06": "Cüruf Yolu", "level_07": "Pres Hattı", "level_08": "Taşkın Tüneli", "level_09": "Karanlık Depo", "level_10": "Büyük Ocak",
-	"level_11": "Hurda Mıknatısı", "level_12": "Vakum Hattı", "level_13": "Buzhane", "level_14": "Çark Kulesi", "level_15": "Mancınık Avlusu",
-	"level_16": "Türbin Dairesi", "level_17": "Bıçkıhane", "level_18": "Yıldırım Santrali", "level_19": "Aynalı Salon", "level_20": "Haddehane", "level_21": "Renk Makinesi",
+	"level_04": "Çatılar", "level_05": "Deniz Feneri", "level_06": "Bölünme", "level_07": "Terazi", "level_08": "Taşkın", "level_09": "Karanlık Depo", "level_10": "Büyük Ocak",
+	"level_11": "Vinç", "level_12": "Vakum", "level_13": "Donma", "level_14": "Dönen Oda", "level_15": "Mancınık",
+	"level_16": "Sigorta", "level_17": "Yankı", "level_18": "Akım", "level_19": "Ayna", "level_20": "Fenere Çıkış", "level_21": "Renk Makinesi",
 	"ek_01": "Kayıp Damlalar  1", "ek_02": "Kayıp Damlalar  2", "ek_03": "Kayıp Damlalar  3", "ek_04": "Kayıp Damlalar  4"}
 
 var _t := 0.0

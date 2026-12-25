@@ -17,6 +17,7 @@ var _tek := false
 var _ad := ""
 var _hava := false
 var _cikis := 0.0
+var _dt := 0.0
 var _ifade := {}
 var _sure := []
 var _log := ""
@@ -112,7 +113,13 @@ func _dene(s: String) -> bool:
 			print("İFADE HATASI ", s, e.get_error_text())
 			_hata += 1
 		_ifade[s] = e
-	return bool(_ifade[s].execute([], self))
+	var v: Variant = _ifade[s].execute([], self)
+	if _ifade[s].has_execute_failed() or v == null:
+		if not _ifade.has("!" + s):
+			_ifade["!" + s] = true
+			print("SCRIPT ERROR ifade: ", s, " ", _ifade[s].get_error_text())
+		return false
+	return bool(v)
 
 func _yon(d: float) -> void:
 	for a in ["move_left", "move_right"]:
@@ -136,6 +143,7 @@ func _physics_process(delta: float) -> bool:
 	_ot += delta
 	_at += delta
 	Input.action_release("interact")
+	Input.action_release("parca")
 	var p := _p.global_position
 	# ölüm: konum kontrol noktasına sıçradı
 	if p.distance_to(_son) > 45.0 and p.distance_to(_p.respawn_point) < 12.0 and not _p.in_pipe:
@@ -144,7 +152,7 @@ func _physics_process(delta: float) -> bool:
 		if _oolum <= 3:
 			_log += "\n      olum %s adim=%d %s nereden=(%.0f,%.0f)" % [_oda[_i]["ad"], _k, str(_oda[_i]["adim"][mini(_k, _oda[_i]["adim"].size() - 1)]), _son.x - _oda[_i]["x"], _son.y - _oda[_i]["y"]]
 		for j in _oda.size():
-			if absf(_oda[j]["x"] - _p.respawn_point.x) < 4.0:
+			if Vector2(_oda[j]["x"], _oda[j]["y"]).distance_to(_p.respawn_point) < 6.0:
 				_i = j
 		_k = 0
 		_at = 0.0
@@ -222,6 +230,46 @@ func _adimla(a: Array, p: Vector2, _delta: float) -> void:
 			if _at > 0.12:
 				Input.action_press("interact")
 				_sonraki()
+		"q":
+			_yon(0)
+			if _at > 0.15 and (_p.is_on_floor() or not _p.parcalar.is_empty()):
+				Input.action_press("parca")
+				_sonraki()
+		"zipla":  # yerinde zıpla, a[1] sn sonra a[2] x'ine yönel, yere değince bitir
+			if _at < 0.4: Input.action_press("jump")
+			else: Input.action_release("jump")
+			var dd: float = a[2] - p.x
+			_yon(dd if _at > a[1] and absf(dd) > 7.0 else 0.0)
+			if _at > 0.25 and _p.is_on_floor():
+				Input.action_release("jump")
+				_yon(0)
+				_sonraki()
+		"sur":    # sürücü kumandasında: a[1] sn boyunca a[2] yönüne sür
+			_yon(a[2])
+			if _at >= a[1]: _yon(0); _sonraki()
+		"bosluk":
+			if _at < 0.1: Input.action_press("jump")
+			else: Input.action_release("jump"); _sonraki()
+		"sq":
+			if _at < 0.12: Input.action_press("move_down")
+			elif _at < 0.18: Input.action_press("parca")
+			elif _at > 0.3:
+				Input.action_release("move_down")
+				_sonraki()
+		"tut":    # a[1] sn boyunca a[2] yönüne bas
+			_yon(a[2])
+			if _at >= a[1]: _yon(0); _sonraki()
+		"se":
+			_yon(0)
+			if _at < 0.12: Input.action_press("move_down")
+			elif _at < 0.18: Input.action_press("interact")
+			elif _at > 0.3:
+				Input.action_release("move_down")
+				_sonraki()
+		"dur":    # yere basıp durana kadar bekle
+			_yon(0)
+			_dt = _dt + _delta if _p.is_on_floor() and _p.velocity.length() < 5.0 and not _p.kilitli else 0.0
+			if _at > 0.2 and _dt > 0.12: _dt = 0.0; _sonraki()
 		"olum":   # sınama: bir kez öl, sonra sürdür
 			_yon(0)
 			if _oolum > 0: _sonraki()
@@ -302,3 +350,9 @@ func _volan(a: Array, p: Vector2) -> void:
 			_cikis = 0.8
 		return
 	_yon((h.x - p.x) if absf(h.x - p.x) > 6.0 else 0.0)
+
+## Sınama: sandık/kütüklerin yeri (karo).
+func parcalar() -> Array:
+	return get_nodes_in_group("parcalar").map(func(s): return [(s.global_position / 4.0).round() / 10.0, s.kati, s.in_pipe])
+func kutukler() -> Array:
+	return get_nodes_in_group("sandiklar").map(func(s): return (s.global_position / 4.0).round() / 10.0)
